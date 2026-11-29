@@ -109,7 +109,8 @@ function laterArrived(i: any, d = 0, o?: any): boolean {
 }
 const canAnswer = (o: any, i: any) => !i.ans && !!problem(o, i) && !(o.recvDone && laterArrived(i, 0, o)) && (o.recvDone || (i.qc === "bad" && !!o.qcAt) || i.techRes === "bad" || !!i.unav || !!i.notFound);
 const ansSince = (o: any, i: any) => (i.unav && i.unav.at) || (i.notFound && i.notFound.at) || (i.qc === "bad" ? o.qcAt : "") || (i.techRes === "bad" ? (i.techAt || o.last_move) : "") || o.recvAt || o.last_move || o.created;
-const ansLeftH = (o: any, i: any) => ANS_H - (Date.now() - new Date(ansSince(o, i)).getTime()) / H;
+// v100: gəlməyən mala Satınalmadan səbəb tələb olunmur — vaxt həddi yoxdur, yalnız hər gün xatırlatma
+const ansLeftH = (_o: any, _i: any) => 1e9;
 const lateOpen = (o: any) => o.status === "yolda" && !!o.eta && o.eta < today();
 const lateEntry = (o: any) => (o.lates || []).find((x: any) => x.eta === o.eta);
 const techReady = (o: any, i: any) => i.tech && !i.techRes && i.qc !== "bad" && i.qc !== "none" && !i.unav && !i.notFound && o.recvDone && i.got > 0;
@@ -129,7 +130,7 @@ function stageTxt(o: any) {
 }
 function board(orders: any[]) {
   const acc = orders.filter((o) => o.status === "acik"), hl = orders.filter(held);
-  const late = orders.filter((o) => lateOpen(o) && !(lateEntry(o) || {}).note);
+  const late: any[] = [];   // v100: gecikməyə açıqlama tələb olunmur
   const un = orders.flatMap((o) => o.items.filter((i: any) => canAnswer(o, i)).map((i: any) => ({ o, i })));
   const unLate = un.filter((r) => ansLeftH(r.o, r.i) < 0).length;
   const qc = orders.filter((o) => o.status === "anbar" && hasQC(o) && !o.qcAt);
@@ -138,7 +139,7 @@ function board(orders: any[]) {
   const tp = orders.filter((o) => o.items.some((i: any) => techReady(o, i))).length;
   const L = (name: string, parts: string[]) => `${parts.length ? "🔸" : "✅"} <b>${name}</b>: ${parts.length ? parts.join(", ") : "işi yoxdur"}`;
   return [
-    L("Satınalma", [hl.length ? `⛔ ${hl.length} xəbərsiz / qaiməsiz mala cavab verməyib` : "", acc.length ? `${acc.length} sifariş qəbul edilməyib` : "", late.length ? `${late.length} gecikməyə açıqlama yoxdur` : "", un.length ? `${un.length} mala cavab yoxdur` + (unLate ? ` (⚠ ${unLate}-i 12 saatı keçib)` : "") : ""].filter(Boolean)),
+    L("Satınalma", [hl.length ? `⛔ ${hl.length} xəbərsiz / qaiməsiz mala cavab verməyib` : "", acc.length ? `${acc.length} sifariş qəbul edilməyib` : "", late.length ? `${late.length} gecikməyə açıqlama yoxdur` : "", un.length ? `${un.length} mal gəlməyib (xatırlatma)` + (unLate ? "" : "") : ""].filter(Boolean)),
     L("Keyfiyyət", [qc.length ? `${qc.length} sifarişi yoxlamayıb` : ""].filter(Boolean)),
     L("Anbar", wh("Anbar") ? [`${wh("Anbar")} sifarişin qəbulunu bitirməyib`] : []),
     L("İnqilab", wh("Anbar (İnqilab)") ? [`${wh("Anbar (İnqilab)")} sifarişin qəbulunu bitirməyib`] : []),
@@ -159,7 +160,7 @@ function cmdGeciken(d: Awaited<ReturnType<typeof load>>) {
 }
 function cmdProblemler(d: Awaited<ReturnType<typeof load>>) {
   const rs = d.orders.flatMap((o) => o.items.filter((i: any) => canAnswer(o, i) && ansLeftH(o, i) < 0).map((i: any) => ({ o, i })));
-  const ls = d.orders.filter((o) => lateOpen(o) && !(lateEntry(o) || {}).note && (Date.now() - new Date(o.eta + "T23:59:00+04:00").getTime()) / H > ANS_H);
+  const ls: any[] = [];   // v100
   const hl = d.orders.filter(held);
   if (!rs.length && !ls.length && !hl.length) return "✅ Problem yoxdur — Satınalma hamısına vaxtında cavab verib.";
   return `⚠️ <b>Problemlər · ${rs.length + ls.length + hl.length}</b>\n` +
@@ -306,9 +307,10 @@ function plan(d: Awaited<ReturnType<typeof load>>, eve: boolean) {
   // Satınalma
   add("Satınalma", eve ? "Qəbul etmədiyiniz sifarişlər" : "Qəbul edin, gəliş günü yazın", O.filter((o) => o.status === "acik").map(oLine));
   add("Satınalma", eve ? "Cavab vermədiyiniz xəbərsiz / qaiməsiz mallar" : "Xəbərsiz / qaiməsiz mallara cavab verin", O.filter(held).map((o) => holdLine(o).replace(/^⛔ /, "")));
-  add("Satınalma", eve ? "Gecikməyə açıqlama yazmadınız" : "Gecikən sifarişlərə açıqlama və yeni tarix yazın", O.filter((o) => lateOpen(o) && !(lateEntry(o) || {}).note).map((o) => `${oLine(o)} · ${fmtD(o.eta)} gəlməli idi`));
-  add("Satınalma", eve ? "Cavab vermədiyiniz mallar" : "Gəlməyən / qəbul olunmayan mallara cavab verin",
-    O.flatMap((o) => o.items.filter((i: any) => canAnswer(o, i)).map((i: any) => `${link(o.id)} ${esc(d.pname(i.pid))} — ${esc(problem(o, i))}${ansLeftH(o, i) < 0 ? " · <b>vaxtı keçib</b>" : ""}`)));
+  // v100: səbəb tələb olunmur — gəlməyənlər hər gün xatırladılır
+  add("Satınalma", "⏰ Gəliş günü keçib, hələ gəlməyib (xatırlatma)", O.filter((o) => lateOpen(o)).map((o) => `${oLine(o)} · ${fmtD(o.eta)} gəlməli idi`));
+  add("Satınalma", "⛔ Gəlməyən mallar (xatırlatma)",
+    O.flatMap((o) => o.items.filter((i: any) => canAnswer(o, i)).map((i: any) => `${link(o.id)} ${esc(d.pname(i.pid))} — ${esc(problem(o, i))}${o.supplier ? " · " + esc(o.supplier) : ""}`)));
   add("Satınalma", eve ? "Bu gün gəlməli idi, gəlmədi — sabah firmaya zəng edin" : "Bu gün gələcək — izləyin", O.filter((o) => o.status === "yolda" && o.eta === t).map(oLine));
   // Keyfiyyət
   add("Keyfiyyət", eve ? "Yoxlamadığınız mallar" : "Gələn malları yoxlayın", O.filter((o) => o.status === "anbar" && hasQC(o) && !o.qcAt).map(oLine));
@@ -394,7 +396,7 @@ async function stuckRun(force: boolean) {
       push(`acik-${o.id}`, (now - due) / H, ["Satınalma", "Rəhbərlik", o.from], `#${o.id} · Satınalma sifarişi qəbul etməyib · ${hTxt((now - new Date(o.created).getTime()) / H)}`, `${name} · ${o.items.length} mal — firma və gəliş günü yazılmayıb`, o.id);
     }
     if (held(o) && o.hold?.at) push(`hold-${o.id}`, (now - new Date(o.hold.at).getTime()) / H - (o.rep ? ANS_H : 2), ["Satınalma", "Rəhbərlik"], `#${o.id} · ${HOLDN[o.hold.t || "sample"]} — Satınalma cavab verməyib`, `${esc(o.wh)} · ${esc(o.hold.desc || "")}`, o.id);
-    if (lateOpen(o) && !(lateEntry(o) || {}).note) push(`late-${o.id}`, (now - new Date(o.eta + "T23:59:00+04:00").getTime()) / H - ANS_H, ["Satınalma", "Rəhbərlik"], `#${o.id} · gəlmədi, Satınalma açıqlama yazmayıb`, `${esc(o.supplier || "Firmasız")} · ${fmtD(o.eta)} gəlməli idi → ${esc(o.wh)}`, o.id);
+    if (false && lateOpen(o)) push(`late-${o.id}`, (now - new Date(o.eta + "T23:59:00+04:00").getTime()) / H - ANS_H, ["Satınalma", "Rəhbərlik"], `#${o.id} · gəlmədi, Satınalma açıqlama yazmayıb`, `${esc(o.supplier || "Firmasız")} · ${fmtD(o.eta)} gəlməli idi → ${esc(o.wh)}`, o.id);
     const un = o.items.filter((i: any) => canAnswer(o, i) && ansLeftH(o, i) < 0);
     if (un.length) push(`ans-${o.id}`, -Math.max(...un.map((i: any) => ansLeftH(o, i))), ["Satınalma", "Rəhbərlik"], `#${o.id} · Satınalma ${ANS_H} saatda cavab verməyib · ${un.length} mal`, un.slice(0, 6).map((i: any) => esc(d.pname(i.pid)) + ": " + esc(problem(o, i))).join(", "), o.id);
   }
