@@ -2453,6 +2453,7 @@ function purchaseSend(d){
 function vBuy(){
   const me = role==="Satınalma";
   const acc = S.orders.filter(o=>o.status==="acik").sort((a,b)=>a.created.localeCompare(b.created));
+  const tmw = S.orders.filter(o=>!o.deleted && o.status==="yolda" && o.items.some(i=>i.got==null && itemEta(o,i)===plusDays(1)));   // v101: 1 gün qabaq xəbərdarlıq
   const late = S.orders.filter(lateOpen);   // v100: xatırlatma — açıqlama tələb olunmur
   const ans = unanswered().filter(r=>canAnswer(r.o,r.i)).sort((a,b)=>ansLeftH(a.o,a.i)-ansLeftH(b.o,b.i));
   const from = plusDays(-7)+"T00:00";
@@ -2462,6 +2463,7 @@ function vBuy(){
   return (me ? '<button class="sm" data-go="new">➕ Sifariş yaz (nümunə də)</button>' : "") + '<h2>Satınalma · etməli olduqları <span class="cnt">'+todo+'</span></h2>'+
     (hl.length ? '<h3>⛔ Xəbərsiz gələnlər — cavab yazın · '+hl.length+'</h3>'+hl.map(o=>orderCard(o)).join("") : "")+
     (todo ? "" : '<div class="empty">✓ Satınalmanın gözləyən işi yoxdur</div>')+
+    (tmw.length ? '<h3>📅 Sabah gələcək — firmaya zəng edib təsdiqləyin · '+tmw.length+'</h3>'+tmw.map(o=>orderBrief(o)).join("") : "")+
     (acc.length ? '<h3>📥 Qəbul edilməli sifarişlər · '+acc.length+'</h3>'+acc.map(o=>me?orderCard(o):orderBrief(o)).join("") : "")+
     (late.length ? '<h3>⏰ Gəliş günü keçib, hələ gəlməyib (xatırlatma) · '+late.length+'</h3>'+late.map(o=>me?orderCard(o):orderBrief(o)).join("") : "")+
     (ans.length ? '<h3>⛔ Gəlməyən mallar (xatırlatma — istəsəniz yeni tarix yazın) · '+ans.length+'</h3><div class="irows">'+ans.map(resRow).join("")+'</div>' : "")+
@@ -2573,7 +2575,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v100 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v101 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
