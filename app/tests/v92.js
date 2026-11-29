@@ -9,15 +9,17 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   const r = {};
   // 1. Anbar writes a return in the ↩ Qaytarma section
   await p.evaluate(()=>{ V.reset(); role="Anbar"; tab="ret"; render(); });
-  await p.click('[data-rnew]');
-  await p.fill('[data-rfi="0|product"]','Kakao'); await p.fill('[data-rfi="0|qty"]','25 kq'); await p.fill('[data-rf="firm"]','A Agro');
-  await p.click('[data-raddrow]'); await p.fill('[data-rfi="1|product"]','Ovaleks'); await p.fill('[data-rfi="1|qty"]','3 kq'); await p.fill('[data-rf="why"]','zədəli');
-  await p.click('[data-rrepl="1"]'); await p.click('[data-rsend]'); await p.waitForTimeout(100);
-  r.two = await p.evaluate(()=>S.rets.length===2 && document.querySelectorAll('.rtm').length===2);
-  await p.evaluate(()=>{ S.rets.splice(1,1); rtList().forEach(x=>rtOpen.add(x.id)); render(); });
+  // v100: pick a received item + one manual row
+  await p.evaluate(()=>{ const o = V.order({ status:"bagli", supplier:"A Agro", items:[["Kakao","25 kq"]] }); o.recvDone = true; o.recvAt = new Date().toISOString(); o.items[0].got = 25; rtTab=""; render(); });
+  await p.click('.rpk'); 
+  await p.click('[data-raddrow]'); await p.fill('[data-rfi="1|product"]','Ovaleks'); await p.fill('[data-rfi="1|firm"]','A Agro'); await p.fill('[data-rfi="1|qty"]','3 kq');
+  await p.fill('[data-rf="why"]','zədəli'); await p.click('[data-rrepl="1"]'); await p.click('[data-rsend]'); await p.waitForTimeout(100);
+  await p.evaluate(()=>{ rtTab="open"; render(); });
+  r.two = await p.evaluate(()=>S.rets.length===2 && document.querySelectorAll('.rtm').length===2 && !!S.rets[0].oid && S.rets[0].product==="Kakao");
+  await p.evaluate(()=>{ S.rets.splice(1,1); S.rets[0].oid && (S.rets[0].why="zədəli"); rtList().forEach(x=>rtOpen.add(x.id)); render(); });
   r.created = await p.evaluate(()=>{ const x = S.rets[0]; return { st:x.status, repl:x.repl, alert:S.alerts[0].to.join(","), title:S.alerts[0].title }; });
   // 2. Satınalma sets the day
-  await p.evaluate(()=>{ role="Satınalma"; tab="ret"; render(); });
+  await p.evaluate(()=>{ role="Satınalma"; tab="ret"; rtTab="open"; render(); });
   r.spMine = await p.evaluate(()=>rtMine().length);
   const id = await p.evaluate(()=>S.rets[0].id);
   await p.fill('[data-rd="'+id+'"]', await p.evaluate(()=>today())); await p.dispatchEvent('[data-rd="'+id+'"]','input');

@@ -609,6 +609,11 @@ tr.lr-ok td:first-child{box-shadow:inset 3px 0 var(--ok)} tr.lr-warn td:first-ch
 
 @media (max-width:430px){ header .top{gap:6px} header .who{gap:4px;min-width:0;flex-wrap:nowrap} header .who select{max-width:112px;padding:6px 8px;font-size:14px} header .outb{padding:5px 7px;font-size:14px} .brand b.abrand{font-size:25px} header .net{display:none} }
 @media (max-width:380px){ header .who select{max-width:88px} header .outb{padding:4px 5px} .brand b.abrand{font-size:22px} header #thm{display:none} }
+
+.rpks{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow-y:auto;margin:6px 0}
+.rpk{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px;color:var(--fg);font-size:15px}
+.rpk small{display:block;font-size:12px;color:var(--muted)}
+.rpk.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 </style>
 
 </head>
@@ -1164,7 +1169,7 @@ const ansTxt = i => !i.ans ? "" : i.ans.closed ? "🔒 Admin bağladı" : i.ans.
 // Gəlməyən / qəbul olunmayan mala Satınalma 12 saat ərzində cavab verməlidir; vermirsə — "Problemlər"
 const ANS_H = 12;
 const ansSince = (o,i) => (i.unav&&i.unav.at) || (i.notFound&&i.notFound.at) || (i.qc==="bad" ? o.qcAt : "") || (i.techRes==="bad" ? (i.techAt||o.last_move) : "") || o.recvAt || o.last_move || o.created;
-const ansLeftH = (o,i) => ANS_H - (Date.now()-new Date(ansSince(o,i)).getTime())/HOUR;
+const ansLeftH = (o,i) => 1e9;   // v100: gəlməyən mala səbəb / cavab tələb olunmur — vaxt həddi yoxdur, Satınalmaya hər gün xatırladılır
 const ansLate = (o,i) => !i.ans && !!problem(o,i) && canAnswer(o,i) && ansLeftH(o,i) < 0;
 const needsAnswer = o => o.items.some(i=>problem(o,i) && !i.ans && !(o.recvDone && laterArrived(i,0,o)));
 // Sifariş indi kimdə gözləyir və nə qədərdir; vaxt həddini keçibsə — "ilişib"
@@ -1184,7 +1189,7 @@ function waitOn(o){
     if (noDue.length) w = { who:"Texnoloq", neg:"Texnoloq nəticə günü təyin etməyib", what:"təqvimdən nəticə gününü seçməlidir", since:o.recvAt||o.last_move, lim:24 };
     else if (over.length) w = { who:"Texnoloq", neg:"Texnoloq nəticə verməyib", what:"nəticə günü keçib", since:over.map(i=>i.techDue).sort()[0]+"T23:59:00", lim:0, noNotify:true };
   }
-  else if (needsAnswer(o)) w = { who:"Satınalma", neg:"Satınalma cavab verməyib", what:"gəlməyən / qəbul olunmayan mallara cavab verməlidir", since:o.items.filter(i=>problem(o,i)&&!i.ans).map(i=>ansSince(o,i)).sort()[0]||o.last_move, lim:ANS_H };
+  else if (false && needsAnswer(o)) w = { who:"Satınalma", neg:"Satınalma cavab verməyib", what:"gəlməyən / qəbul olunmayan mallara cavab verməlidir", since:o.items.filter(i=>problem(o,i)&&!i.ans).map(i=>ansSince(o,i)).sort()[0]||o.last_move, lim:ANS_H };
   if (!w || !w.since) return w;
   w.h = Math.max(0,(Date.now()-new Date(w.since).getTime())/HOUR); w.stuck = w.h > w.lim;
   return w;
@@ -1273,7 +1278,7 @@ function finishReceive(o, by, note){
 // Satınalmadan açıqlama və yeni tarix gözlənilir. Gecikmələr Rəhbərliyin həftəlik/aylıq hesabatına düşür.
 const lateOpen = o => o.status==="yolda" && !!o.eta && daysTo(o.eta)<0;
 const lateEntry = o => (o.lates||[]).find(x=>x.eta===o.eta);
-const lateNeedsAns = o => lateOpen(o) && !(lateEntry(o)||{}).note;
+const lateNeedsAns = o => false;   // v100: gecikməyə açıqlama tələb olunmur — gəlməyənlər siyahısında görünür və xatırladılır
 function autoMissing(){
   if (ONLINE && !(role==="Satınalma" || role==="Rəhbərlik" || (Cloud.me()||{}).is_admin)) return;   // ortaq bazada bir dəfə işləsin
   let n = 0;
@@ -1281,7 +1286,7 @@ function autoMissing(){
     if (!lateOpen(o) || lateEntry(o)) return;
     (o.lates = o.lates || []).push({ eta:o.eta, firm:o.supplier||"Firmasız", at:new Date().toISOString() }); n++;
     addLog(o, "Gəliş günü keçdi, mal gəlmədi", fmtD(o.eta), "Sistem");
-    notify(["Satınalma"], "late", (o.supplier||"Firmasız")+" "+fmtD(o.eta)+" gəlmədi · #"+o.id, o.wh+" malı gözləyir · Səbəbini və yeni tarixi yazın, gəlməyəcəksə “Gəlməyəcək” seçin", o.items.map(i=>pname(i.pid)+" ("+i.qty+")"), o.id);
+    notify(["Satınalma"], "late", (o.supplier||"Firmasız")+" "+fmtD(o.eta)+" gəlmədi · #"+o.id, o.wh+" malı gözləyir · Gəlməyənlər siyahısındadır — firmaya zəng edin", o.items.map(i=>pname(i.pid)+" ("+i.qty+")"), o.id);
   });
   S.orders.forEach(o=>o.items.forEach(i=>{
     if (!techReady(o,i) || !i.techDue || daysTo(i.techDue)>=0 || i.techLate) return;
@@ -1316,7 +1321,7 @@ function alertsHtml(full){
   return '<div class="alh"><b>🔔 Bildirişlər · '+A.length+'</b><button class="sm linkb" data-seenall="1">Hamısını oxudum</button></div>'+shown.map(a=>{
     const [ic,cl] = ALK[a.kind||"late"] || ALK.late;
     const title = a.title || (fmtD(a.eta)+" gəlməli olan "+a.items.length+" mal gəlmədi");
-    const sub = a.sub || ((a.supplier||"Firmasız")+" → "+a.wh+" · #"+a.oid+" · Satınalma cavab verməlidir");
+    const sub = a.sub || ((a.supplier||"Firmasız")+" → "+a.wh+" · #"+a.oid+" · Gəlməyənlər siyahısındadır");
     return '<div class="'+cl+'"><div class="al-t">'+ic+' <b>'+esc(title)+'</b></div><div class="al-m">'+esc(sub)+'</div>'+
       ((dec=>(a.items.length && !dec.includes("data-techres")?'<div class="al-i">'+a.items.map(esc).join(" · ")+'</div>':"")+dec)(techDecide(a)))+'</div>';
   }).join("")+(!full && A.length>3 ? '<button class="sm linkb" data-alall="1">'+(alAll?"▴ Az göstər":"▾ Daha "+(A.length-3)+" bildiriş")+'</button>' : "");
@@ -1431,10 +1436,10 @@ function resRow(r){
   let label, cls;
   if (r.cat==="ok"){ const g = gotState(i.qty,i.got||0); label = g[1]==="p-ok" ? "Tam gəldi" : fmtN(i.got)+" gəldi"; cls = "okr";
     if (techReady(o,i)) label += " · Texnoloqda"; else if (i.tech && i.techRes==="ok") label += " · Texnoloq ✓"; }
-  else { label = i.ans ? (i.ans.none ? "Tapılmadı" : "Cavab verildi") : "Cavab gözlənilir"; cls = i.ans ? "warnr" : "miss"; }
+  else { label = i.ans ? (i.ans.none ? "Tapılmadı" : "Satınalma qeyd etdi") : "Gəlməyib"; cls = i.ans ? "warnr" : "miss"; }
   const ans = i.ans ? '<div class="spn">📋 <b>Satınalma:</b> '+esc(ansTxt(i))+(i.ans.note?' · '+esc(i.ans.note):"")+(i.ans.follow?' <button class="linkb mono" data-goorder="'+i.ans.follow+'">#'+i.ans.follow+'</button>':"")+'</div>' : "";
   const left = !i.ans && r.cat!=="ok" && canAnswer(o,i) ? ansLeftH(o,i) : null;
-  const due = left==null ? "" : left<0 ? '<div class="stk">⚠ Satınalma '+ANS_H+' saat ərzində cavab vermədi · '+hTxt(-left)+' keçib — Problemlərdə</div>' : '<div class="meta">⏳ Satınalmanın cavabı üçün '+hTxt(left)+' qalıb</div>';
+  const due = true ? "" : left<0 ? '<div class="stk">⚠ Satınalma '+ANS_H+' saat ərzində cavab vermədi · '+hTxt(-left)+' keçib — Problemlərdə</div>' : '<div class="meta">⏳ Satınalmanın cavabı üçün '+hTxt(left)+' qalıb</div>';
   const form = r.cat==="ok" || i.ans ? "" : role==="Satınalma" && canAnswer(o,i) ? '<div class="cell ans"><span class="cl">Cavabınız</span>'+ansForm(key,i)+'</div>' : !canAnswer(o,i) ? '<div class="meta">'+waitWhy(o,i)+'</div>' : "";
   const rest = Math.max(0, num(i.qty)-(i.got||0));
   const lr = r.cat==="miss" && role===o.wh && !(i.ans && i.ans.follow) && !i.unav && !i.notFound
@@ -1716,8 +1721,8 @@ function sampleSend(){
   const names = items.map(i=>pname(i.pid)+" "+i.qty);
   if (d.mode==="buy"){
     addLog(o, "Satınalma nümunə yazdı", d.firm+" · "+fmtD(d.eta));
-    notify([d.wh,"Texnoloq","Keyfiyyət"], "note", "🧪 Nümunə gələcək · #"+o.id+" · "+d.firm, fmtD(d.eta)+" → "+d.wh+" · gələndə Anbar qəbul edir, Texnoloq baxış gününü təyin edib nəticə verir", names, o.id);
-    toast("Nümunə yazıldı → "+d.wh+", Texnoloq və Keyfiyyət xəbər tutdu");
+    notify([d.wh,"Texnoloq"], "note", "🧪 Nümunə gələcək · #"+o.id+" · "+d.firm, fmtD(d.eta)+" → "+d.wh+" · gələndə Anbar qəbul edir, Texnoloq baxış gününü təyin edib nəticə verir", names, o.id);
+    toast("Nümunə yazıldı → "+d.wh+" və Texnoloq xəbər tutdu");
   } else {
     addLog(o, "Xəbərsiz nümunə gəldi", d.firm+" · Satınalma xəbər verməyib");
     notify(["Satınalma","Rəhbərlik","Texnoloq"], "late", "⚠ Xəbərsiz nümunə gəldi · #"+o.id+" · "+d.firm, "Satınalma nümunəni əvvəlcədən yazmayıb → "+d.wh+" qəbul edir, Texnoloq yoxlayacaq", names, o.id);
@@ -2194,44 +2199,66 @@ function rtCard(x){
     '<div class="meta">'+esc(x.wh)+(x.why?' · <b>Səbəb:</b> '+esc(x.why):"")+'</div>'+
     '<div class="spn">'+tl.join("<br>")+'</div>'+act+'<button class="sm linkb" data-rtopen="'+x.id+'">▴ Yığ</button>'+(adminView()?'<div class="ocb"><button class="sm badb" data-rtdel="'+x.id+'">🗑 Sil (Admin)</button></div>':"")+'</article>';
 }
+let rtTab = "", rFlt = "";
+// v100: son 30 gündə bu anbara gələn mallar — qaytarmaq üçün bir neçəsini seçmək olur
+function rtRecent(){
+  const from = plusDays(-30);
+  return S.orders.filter(o=>!o.deleted && o.wh===role && o.recvDone && (o.recvAt||o.last_move||"").slice(0,10)>=from)
+    .sort((a,b)=>(b.recvAt||"").localeCompare(a.recvAt||""))
+    .flatMap(o=>o.items.map((i,k)=>({o,i,k})).filter(({i})=>(i.got||0)>0)).slice(0,80);
+}
 function rtForm(){
   const d = rDraft, fl = '<datalist id="rflist">'+(S.firms||[]).map(f=>'<option value="'+esc(f)+'">').join("")+'</datalist>';
-  return '<div class="card"><h2>↩ Qaytarma yaz</h2>'+datalist()+fl+
-    d.rows.map((r,k)=>'<div class="row" style="gap:6px"><input list="plist" data-rfi="'+k+'|product" placeholder="Məhsul *" value="'+esc(r.product)+'" style="flex:2 1 150px"><input data-rfi="'+k+'|qty" placeholder="Çəki * (25 kq)" value="'+esc(r.qty)+'" style="flex:1 1 90px">'+(d.rows.length>1?'<button class="sm" data-rdelrow="'+k+'" aria-label="Sətri sil">✕</button>':"")+'</div>').join("")+
-    '<button class="sm" data-raddrow="1">+ Daha bir məhsul</button>'+
-    '<input list="rflist" data-rf="firm" placeholder="Hansı firmadan gəlib *" value="'+esc(d.firm)+'">'+
-    '<textarea data-rf="why" placeholder="Qaytarılma səbəbi (istəyə görə: zədəli, keyfiyyətsiz, səhv mal...)">'+esc(d.why)+'</textarea>'+
-    '<div class="row wrap"><span class="hint">Yerinə yenisi:</span><button class="'+(d.repl===true?"pri":"sm")+'" data-rrepl="1">🔄 Gəlsin</button><button class="'+(d.repl===false?"pri":"sm")+'" data-rrepl="0">Lazım deyil</button></div>'+
-    '<div class="row"><button class="pri big grow" data-rsend="1">Göndər → Satınalma</button><button data-rcancel="1">Ləğv et</button></div></div>';
+  const picked = new Set(d.rows.filter(r=>r.key).map(r=>r.key)), R = rtRecent();
+  return '<div class="card"><h3>1. Qaytarılacaq malları seçin</h3>'+
+    (R.length ? '<input data-rflt="1" placeholder="🔍 Malın adı və ya firma ilə axtar" value="'+esc(rFlt)+'"><div class="rpks">'+R.map(({o,i,k})=>{ const key = o.id+"-"+k, on = picked.has(key);
+      return '<button class="rpk'+(on?" on":"")+'" data-rpick="'+key+'"><b>'+(on?"☑":"☐")+' '+esc(pname(i.pid))+'</b> <span class="mono">'+fmtN(i.got)+'</span><small>'+esc(itemSup(o,i)||"Firmasız")+' · '+fmtD((o.recvAt||"").slice(0,10)).slice(0,5)+' · #'+o.id+'</small></button>'; }).join("")+'</div>'
+      : '<div class="meta">Son 30 gündə qəbul olunan mal yoxdur — aşağıda əl ilə yazın.</div>')+
+    '<button class="sm" data-raddrow="1">+ Siyahıda yoxdur — əl ilə yaz</button></div>'+
+    (d.rows.length ? '<div class="card"><h3>2. Seçilənlər · '+d.rows.length+'</h3>'+datalist()+fl+
+      d.rows.map((r,k)=>'<div class="row wrap" style="gap:6px;border-top:1px dashed var(--line);padding-top:6px">'+
+        (r.key ? '<b style="flex:2 1 150px">'+esc(r.product)+' <span class="meta">'+esc(r.firm)+'</span></b>' : '<input list="plist" data-rfi="'+k+'|product" placeholder="Məhsul *" value="'+esc(r.product)+'" style="flex:2 1 150px"><input list="rflist" data-rfi="'+k+'|firm" placeholder="Firma *" value="'+esc(r.firm)+'" style="flex:1 1 120px">')+
+        '<input data-rfi="'+k+'|qty" placeholder="Çəki *" value="'+esc(r.qty)+'" style="flex:0 1 110px"><button class="sm" data-rdelrow="'+k+'" aria-label="Sil">✕</button></div>').join("")+
+      '<textarea data-rf="why" placeholder="Qaytarılma səbəbi (istəyə görə: zədəli, keyfiyyətsiz, səhv mal...)">'+esc(d.why)+'</textarea>'+
+      '<div class="row wrap"><span class="hint">Yerinə yenisi:</span><button class="'+(d.repl===true?"pri":"sm")+'" data-rrepl="1">🔄 Gəlsin</button><button class="'+(d.repl===false?"pri":"sm")+'" data-rrepl="0">Lazım deyil</button></div>'+
+      '<div class="row"><button class="pri big grow" data-rsend="1">Göndər → Satınalma ('+d.rows.length+')</button><button data-rcancel="1">Təmizlə</button></div></div>' : "");
 }
 function vRet(){
   const W = WAREHOUSES.includes(role), L = rtList().filter(x=>!W || x.wh===role), mine = rtMine();
-  const open = L.filter(x=>x.status!=="done" && !mine.includes(x)).sort((a,b)=>a.at.localeCompare(b.at));
+  const open = L.filter(x=>x.status!=="done").sort((a,b)=>(mine.includes(b)-mine.includes(a)) || a.at.localeCompare(b.at));
   const done = L.filter(x=>x.status==="done").sort((a,b)=>(b.doneAt||b.at).localeCompare(a.doneAt||a.at));
-  return '<h2>↩ Qaytarma</h2>'+
-    (W ? (rDraft ? rtForm() : '<button class="pri big" data-rnew="1">↩ Qaytarma yaz</button><div class="hint">Qəbul zamanı qaytarılan mallar (“↩ Qaytarıldı” düyməsi) da avtomatik buraya düşür.</div>') : "")+
-    (mine.length ? '<h2>Sizin növbənizdir <span class="cnt">'+mine.length+'</span></h2>'+mine.map(rtCard).join("") : "")+
-    '<h2>Açıq qaytarmalar <span class="cnt">'+open.length+'</span></h2>'+(open.length ? open.map(rtCard).join("") : '<div class="empty">✓ Açıq qaytarma yoxdur</div>')+
-    '<h2>✅ Qaytarılanlar <span class="cnt">'+done.length+'</span></h2>'+(done.length ? done.slice(0,100).map(rtCard).join("") : '<div class="empty">Hələ yoxdur</div>');
+  const t = rtTab || (W ? "new" : "open");
+  if (W && !rDraft) rDraft = { rows:[], why:"", repl:null };
+  const tabs = (W ? [["new","➕ Yeni qaytarma",""]] : []).concat([["open","⏳ Açıq",open.length+(mine.length?" · "+mine.length+" sizdə":"")],["done","✅ Qaytarılanlar",done.length]]);
+  return '<h2>↩ Qaytarma</h2><div class="seg">'+tabs.map(([k,l,n])=>'<button class="'+(t===k?"on":"")+'" data-rttab="'+k+'">'+l+(n!==""?'<span class="k">'+n+'</span>':"")+'</button>').join("")+'</div>'+
+    (t==="new" && W ? rtForm() + '<div class="hint">Qəbul zamanı “↩ Qaytarıldı” basılan mallar da avtomatik buraya düşür.</div>'
+      : t==="open" ? (open.length ? open.map(rtCard).join("") : '<div class="empty">✓ Açıq qaytarma yoxdur</div>')
+      : (done.length ? done.slice(0,150).map(rtCard).join("") : '<div class="empty">Hələ yoxdur</div>'));
 }
 function rtAct(d){
   const now = new Date().toISOString(), X = id => rtList().find(x=>x.id===id), txt = id => (rTxt[id]||"").trim();
   const done = msg => { save(); render(); if (msg) toast(msg); return true; };
   if (d.rtdel){ if (!adminView() || !confirm("Qaytarma yazısı silinsin?")) return true; const x = X(d.rtdel); if (x){ x.deleted = { by:"Admin", at:now }; } return done("Silindi"); }
-  if (d.rnew){ rDraft = { rows:[{product:"",qty:""}], firm:"", why:"", repl:null }; render(); return true; }
-  if (d.raddrow){ rDraft.rows.push({product:"",qty:""}); render(); return true; }
+  if (d.rttab){ rtTab = d.rttab; render(); return true; }
+  if (d.rnew){ rDraft = { rows:[], why:"", repl:null }; rtTab = "new"; render(); return true; }
+  if (d.raddrow){ rDraft.rows.push({product:"",qty:"",firm:""}); render(); return true; }
+  if (d.rpick){ const k = rDraft.rows.findIndex(r=>r.key===d.rpick);
+    if (k>=0) rDraft.rows.splice(k,1);
+    else { const [oid,ix] = d.rpick.split("-").map(Number), o = S.orders.find(x=>x.id===oid), i = o && o.items[ix]; if (!i) return true;
+      const u = (prod(i.pid)||{}).unit || ""; rDraft.rows.push({ key:d.rpick, oid, pid:i.pid, product:pname(i.pid), firm:itemSup(o,i)||"", qty:fmtN(i.got)+(u?" "+u:"") }); }
+    render(); return true; }
   if (d.rdelrow!=null){ rDraft.rows.splice(Number(d.rdelrow),1); render(); return true; }
   if (d.rtopen){ rtOpen.has(d.rtopen) ? rtOpen.delete(d.rtopen) : rtOpen.add(d.rtopen); render(); return true; }
-  if (d.rcancel){ rDraft = null; render(); return true; }
+  if (d.rcancel){ rDraft = { rows:[], why:"", repl:null }; render(); return true; }
   if (d.rrepl){ rDraft.repl = d.rrepl==="1"; render(); return true; }
   if (d.rsend){ const q = rDraft, rows = q.rows.filter(r=>(r.product||"").trim()||(r.qty||"").trim());
-    if (!rows.length) { toast("Məhsulu yazın"); return true; }
-    const bad = rows.find(r=>!(r.product||"").trim() || !(r.qty||"").trim()); if (bad) { toast("Hər məhsulun adını və çəkisini yazın"); return true; }
-    if (!(q.firm||"").trim()) { toast("Hansı firmadan gəldiyini yazın"); return true; }
+    if (!rows.length) { toast("Qaytarılacaq malı seçin"); return true; }
+    const bad = rows.find(r=>!(r.product||"").trim() || !(r.qty||"").trim() || !(r.firm||"").trim()); if (bad) { toast("Hər malın adını, firmasını və çəkisini yazın"); return true; }
     if (q.repl==null) { toast("Yerinə yenisi gəlsin, yoxsa lazım deyil — seçin"); return true; }
-    const xs = rows.map(r=>rtNew({ wh:role, product:r.product.trim(), firm:q.firm.trim(), qty:r.qty.trim(), why:(q.why||"").trim(), repl:q.repl }));
-    notify(["Satınalma","Rəhbərlik"], "late", "↩ Qaytarma · "+(xs.length>1?xs.length+" məhsul":xs[0].product)+" · "+role, q.firm.trim()+(q.why?" · "+q.why.trim():"")+" — Satınalma qaytarma gününü təyin etsin"+(q.repl?" · yerinə yenisi istənir":""), xs.map(x=>x.product+" "+x.qty), null);
-    rDraft = null; return done("Göndərildi → Satınalma gün təyin edəcək"); }
+    const xs = rows.map(r=>rtNew({ wh:role, product:r.product.trim(), pid:r.pid, oid:r.oid, firm:r.firm.trim(), qty:r.qty.trim(), why:(q.why||"").trim(), repl:q.repl }));
+    const firms = [...new Set(xs.map(x=>x.firm))].join(", ");
+    notify(["Satınalma","Rəhbərlik"], "late", "↩ Qaytarma · "+(xs.length>1?xs.length+" məhsul":xs[0].product)+" · "+role, firms+(q.why?" · "+q.why.trim():"")+" — Satınalma qaytarma gününü təyin etsin"+(q.repl?" · yerinə yenisi istənir":""), xs.map(x=>x.product+" "+x.qty+" · "+x.firm), null);
+    rDraft = { rows:[], why:"", repl:null }; rtTab = "open"; return done("Göndərildi → Satınalma gün təyin edəcək"); }
   if (d.rtdate){ const x = X(d.rtdate), dt = rtDt[d.rtdate]; if (!x) return true;
     if (!dt){ toast("Qaytarılacaq günü seçin"); return true; }
     x.date = dt; x.dateNote = txt(x.id) || undefined; x.status = "dated"; x.since = now; delete rTxt[x.id]; delete rtDt[x.id];
@@ -2383,6 +2410,7 @@ function expAct(d){
 // Firma, gəliş günü, anbar və malların adı mütləqdir. Yazılmayan mal gələrsə, Anbar "📦 Xəbərsiz mal gəldi" basır →
 // Satınalmaya və Rəhbərliyə xəbər gedir, statistikada "Satınalma xəbər verməyib" kimi sayılır.
 const PT = {
+  order:{ ic:"📦", n:"Sifariş", firm:"Firma", row:"Malın adı", hint:"Firma və gəliş günü sizdə bəllidir — sifariş birbaşa anbara gedir, mal gələndə anbar qəbul edir." },
   buy:{ ic:"🧪", n:"Nümunə sifarişi", firm:"Firma", row:"Nümunənin adı", hint:"Firma ilə razılaşdırılmış nümunə. Anbar, Texnoloq və Keyfiyyət xəbər tutur; gələndən sonra Texnoloq baxış gününü təyin edib dəyərləndirir." },
   office:{ ic:"🏢", n:"Ofis sifarişi", firm:"Firma / mağaza", row:"Malın adı (məs. A4 kağız)", hint:"Ofis və təsərrüfat üçün alınan mallar. Anbar qəbul edir (Keyfiyyət yoxlamır)." },
   cargo:{ ic:"📦", n:"Kargo sifarişi", firm:"Kargo şirkəti / göndərən", row:"Nə gəlir?", hint:"Kargo ilə gələn göndəriş. İzləmə nömrəsini qeyddə yazın. Anbar qəbul edir." },
@@ -2398,12 +2426,14 @@ function pbox(mode){
     '<div class="items-edit">'+datalist()+d.rows.map((r,k)=>'<div class="it"><input list="plist" placeholder="'+T.row+' *" data-sr="'+k+'-n" value="'+esc(r.n)+'"><input placeholder="məs. 2 kq" data-sr="'+k+'-q" value="'+esc(r.q)+'"><button class="sm" data-srdel="'+k+'" aria-label="Sil">×</button></div>').join("")+'</div>'+
     '<div class="row"><button class="sm" data-sradd="1">+ Sətir</button></div>'+
     '<input placeholder="Qeyd (istəyə görə'+(mode==="cargo"?", məs. izləmə nömrəsi":"")+')" data-sd="note" value="'+esc(d.note)+'">'+
-    '<div class="row"><button class="pri grow" data-ssend="1">Göndər → '+esc(d.wh)+(mode==="buy"?", Texnoloq, Keyfiyyət":mode==="swap"?", Keyfiyyət":"")+'</button><button data-scancel="1">Ləğv et</button></div></div>';
+    '<div class="row"><button class="pri grow" data-ssend="1">Göndər → '+esc(d.wh)+(mode==="buy"?", Texnoloq":mode==="swap"?", Keyfiyyət":"")+'</button><button data-scancel="1">Ləğv et</button></div></div>';
 }
 function vBuyNew(){
-  const open = sDraft && PT[sDraft.mode];
-  return '<h2>➕ Satınalmanın sifarişi</h2><div class="meta">Anbara gələcək hər malı əvvəlcədən yazın. Yazılmasa, Anbar «xəbərsiz mal» kimi qeyd edəcək — Rəhbərliyə xəbər gedir və statistikaya düşür.</div>'+
-    (open ? pbox(sDraft.mode) : '<div class="ptg">'+Object.keys(PT).map(pbox).join("")+'</div>');
+  // v100: bir sifariş forması; “🧪 Nümunə” seçilibsə — Anbar və Texnoloqa aid nümunə sifarişi
+  if (!sDraft || !["order","buy"].includes(sDraft.mode)) sDraft = { mode:"order", firm:"", eta:plusDays(1), wh:"Anbar", rows:[{n:"",q:""}], note:"", desc:"" };
+  return '<h2>➕ Satınalmanın sifarişi</h2><div class="meta">Anbara gələcək hər malı əvvəlcədən yazın. Yazılmasa, Anbar «xəbərsiz mal» kimi qeyd edəcək.</div>'+
+    '<div class="seg"><button class="'+(sDraft.mode==="order"?"on":"")+'" data-smode="order">📦 Sifariş</button><button class="'+(sDraft.mode==="buy"?"on":"")+'" data-smode="buy">🧪 Nümunə — Anbar + Texnoloq</button></div>'+
+    pbox(sDraft.mode);
 }
 function purchaseSend(d){
   const T = PT[d.mode], firm = (d.firm||"").trim(), rows = d.rows.filter(r=>r.n.trim()||r.q.trim()), now = new Date().toISOString();
@@ -2423,18 +2453,18 @@ function purchaseSend(d){
 function vBuy(){
   const me = role==="Satınalma";
   const acc = S.orders.filter(o=>o.status==="acik").sort((a,b)=>a.created.localeCompare(b.created));
-  const late = S.orders.filter(lateNeedsAns);
+  const late = S.orders.filter(lateOpen);   // v100: xatırlatma — açıqlama tələb olunmur
   const ans = unanswered().filter(r=>canAnswer(r.o,r.i)).sort((a,b)=>ansLeftH(a.o,a.i)-ansLeftH(b.o,b.i));
   const from = plusDays(-7)+"T00:00";
   const done = S.orders.flatMap(o=>(o.history||[]).filter(h=>h.by==="Satınalma" && h.at>=from).map(h=>({o,h}))).sort((a,b)=>b.h.at.localeCompare(a.h.at)).slice(0,80);
   const hl = S.orders.filter(held);
-  const todo = acc.length + late.length + ans.length + hl.length;
-  return (me ? '<button class="sm" data-go="new">➕ Satınalmanın sifarişi — nümunə, ofis, kargo, əvəzinə gələn mal</button>' : "") + '<h2>Satınalma · etməli olduqları <span class="cnt">'+todo+'</span></h2>'+
+  const todo = acc.length + hl.length;
+  return (me ? '<button class="sm" data-go="new">➕ Sifariş yaz (nümunə də)</button>' : "") + '<h2>Satınalma · etməli olduqları <span class="cnt">'+todo+'</span></h2>'+
     (hl.length ? '<h3>⛔ Xəbərsiz gələnlər — cavab yazın · '+hl.length+'</h3>'+hl.map(o=>orderCard(o)).join("") : "")+
     (todo ? "" : '<div class="empty">✓ Satınalmanın gözləyən işi yoxdur</div>')+
     (acc.length ? '<h3>📥 Qəbul edilməli sifarişlər · '+acc.length+'</h3>'+acc.map(o=>me?orderCard(o):orderBrief(o)).join("") : "")+
-    (late.length ? '<h3>⏰ Vaxtında gəlmədi — açıqlama və yeni tarix · '+late.length+'</h3>'+late.map(o=>me?orderCard(o):orderBrief(o)).join("") : "")+
-    (ans.length ? '<h3>📋 Gəlməyən / qəbul olunmayan mallara cavab · '+ans.length+'</h3><div class="irows">'+ans.map(resRow).join("")+'</div>' : "")+
+    (late.length ? '<h3>⏰ Gəliş günü keçib, hələ gəlməyib (xatırlatma) · '+late.length+'</h3>'+late.map(o=>me?orderCard(o):orderBrief(o)).join("") : "")+
+    (ans.length ? '<h3>⛔ Gəlməyən mallar (xatırlatma — istəsəniz yeni tarix yazın) · '+ans.length+'</h3><div class="irows">'+ans.map(resRow).join("")+'</div>' : "")+
     '<h2>Satınalmanın etdikləri · son 7 gün <span class="cnt">'+done.length+'</span></h2>'+
     (done.length ? '<div class="card"><div class="logl">'+done.map(({o,h})=>'<div class="lg"><span class="meta">'+shortT(new Date(h.at))+'</span> <button class="linkb mono" data-goorder="'+o.id+'">#'+o.id+'</button> <b>'+esc(h.act)+'</b>'+(h.note?' <span class="meta">'+esc(h.note)+'</span>':"")+'</div>').join("")+'</div></div>' : '<div class="empty">Son 7 gündə qeyd yoxdur</div>');
 }
@@ -2543,7 +2573,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v99 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v100 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3296,6 +3326,9 @@ function orderBrief(o){
     waitPill(o)+qcSkipNote(o)+(o.note?'<div class="hint">“'+esc(o.note)+'”</div>':"")+(editDraft[o.id]?editBox(o):chips)+
     '<div class="ocb"><button class="sm linkb" data-full="'+o.id+'">▾ Ətraflı</button>'+ownBtns(o)+'</div></article>';
 }
+// v100: gəliş günü keçib, hələ gəlməyən sifarişlər — “Gəlməyən” bölməsinin başında
+function lateBlock(){ const L = S.orders.filter(o=>!o.deleted && lateOpen(o) && (!WAREHOUSES.includes(role) || o.wh===role) && (!REQ.includes(role) || o.from===role));
+  return L.length ? '<h3>⏰ Gəliş günü keçib, hələ gəlməyib · '+L.length+'</h3>'+L.map(o=>orderBrief(o)).join("") : ""; }
 let ofrom = "all";
 let osec = "yeni";
 function vOrders(){
@@ -3341,7 +3374,7 @@ function vOrders(){
   else if (osec==="yeni"){ const list = todayO.filter(hit).sort((a,b)=>b.created.localeCompare(a.created)||b.id-a.id);
     body = '<div class="meta">Bu gün yazılan bütün sifarişlər — hansı mərhələdə olmasından asılı olmayaraq.</div>'+(list.length ? list.map(o=>orderBrief(o)).join("") : '<div class="empty">Bu gün sifariş yazılmayıb</div>'); }
   else { const rs = sortR((osec==="az"?short:notCame).filter(r=>hit(r.o)));
-    body = '<div class="meta">'+(osec==="az"?"Bir hissəsi gələn mallar — əskik hissə":"Heç gəlməyən mallar")+' — Satınalma '+ANS_H+' saat ərzində nə vaxt gələcəyini yazmalıdır. Sonra gəlsə, buradan qəbul edin.</div>'+(rs.length ? '<div class="irows">'+rs.map(resRow).join("")+'</div>' : '<div class="empty">✓ Yoxdur</div>'); }
+    body = '<div class="meta">'+(osec==="az"?"Bir hissəsi gələn mallar — əskik hissə":"Heç gəlməyən mallar")+' — Satınalma görür, hər gün xatırladılır. Sonra gəlsə, buradan qəbul edin.</div>'+(osec==="gelmeyen" ? lateBlock() : "")+(rs.length ? '<div class="irows">'+rs.map(resRow).join("")+'</div>' : '<div class="empty">✓ Yoxdur</div>'); }
   if ((oq||"").trim()){
     const q = oq.trim().toLowerCase(), one = /^#\d+$/.test(q) ? S.orders.find(o=>"#"+o.id===q) : null;
     const mine = o => !o.deleted && o.status!=="redd" && (REQ.includes(role) ? o.from===role : ownWh(o));
@@ -3989,6 +4022,7 @@ $("main").addEventListener("click", e => {
   if (rtAct(d)) return;
   if (chAct(d)) return;
   if (expAct(d)) return;
+  if (d.smode){ sDraft.mode = d.smode; render(); return; }
   if (d.sopen){ sDraft = { mode:d.sopen, firm:"", eta:plusDays(1), wh: WAREHOUSES.includes(role) ? role : "Anbar", rows:[{n:"",q:""}], note:"", desc:"" }; render(); return; }
   if (d.scancel){ sDraft = null; render(); return; }
   if (d.sradd){ sDraft.rows.push({n:"",q:""}); render(); return; }
@@ -4075,6 +4109,7 @@ $("main").addEventListener("input", e => {
   if (el.dataset.chf){ chDraft[el.dataset.chf] = el.value; return; }
   if (el.dataset.qf2 && qDraft){ qDraft[el.dataset.qf2] = el.value; return; }
   if (el.dataset.rf && rDraft){ rDraft[el.dataset.rf] = el.value; return; }
+  if (el.dataset.rflt){ rFlt = el.value; const q = rFlt.toLowerCase(); document.querySelectorAll('.rpk').forEach(b=>{ b.style.display = b.textContent.toLowerCase().includes(q) ? "" : "none"; }); return; }
   if (el.dataset.rfi && rDraft){ const [k,f] = el.dataset.rfi.split("|"); rDraft.rows[Number(k)][f] = el.value; return; }
   if (el.dataset.rt){ rTxt[el.dataset.rt] = el.value; return; }
   if (el.dataset.rq){ rTxt["q"+el.dataset.rq] = el.value; return; }
@@ -4278,7 +4313,7 @@ function receiveDone(o, note){
   if (tr.length){ (S.alerts||[]).forEach(a=>{ if (a.oid===o.id && a.to && a.to.includes("Texnoloq") && !a.seen.includes("Texnoloq")) a.seen.push("Texnoloq"); });
     notify(["Texnoloq"], "arr", "#"+o.id+" Anbara qəbul olundu · baxın", (o.supplier||"Firmasız")+" → "+o.wh, tr.map(i=>pname(i.pid)+" "+i.qty), o.id); }
   const pr = o.items.filter(i=>problem(o,i));
-  if (pr.length) notify(["Satınalma",o.from,"Rəhbərlik"], "late", "#"+o.id+" · "+pr.length+" mal gəlmədi / az gəldi", (o.supplier||"Firmasız")+" → "+o.wh+" · Satınalma cavab verməlidir", pr.map(i=>pname(i.pid)+": "+problem(o,i)), o.id);
+  if (pr.length) notify(["Satınalma",o.from,"Rəhbərlik"], "late", "#"+o.id+" · "+pr.length+" mal gəlmədi / az gəldi", (o.supplier||"Firmasız")+" → "+o.wh+" · Gəlməyənlər siyahısına düşdü", pr.map(i=>pname(i.pid)+": "+problem(o,i)), o.id);
   if (skip) notify(["Keyfiyyət"], "arr", "#"+o.id+" "+o.wh+"a qəbul olundu · yoxlamaq üçün", (o.supplier||"Firmasız")+" · "+o.items.filter(i=>(i.got||0)>0).length+" mal gəlib — nəticə Keyfiyyətin öz qeydlərinə düşür", [], o.id, "qc-skip-"+o.id);
   return n;
 }

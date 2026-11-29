@@ -155,3 +155,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Mesaj: mətn, şəkil (`chPhoto`, Storage-ə yüklənir), `#123` → sifariş linki. Meta `ch-*`, `S.chats`. Oxunma vaxtı cihazda (`localStorage almond-chat-read`, açar `rol@otaq`).
 - Göndərəndə `Cloud.tg({kind:"chat"})` — Telegrama həmin şöbəyə (ümumi otaq: hamıya), iş saatında (08–18); bildirişlər siyahısına yazılmır. TG funksiyasında `kind:"chat"` üçün başlıq/“Kimə” sadələşdirilib — Deploy lazımdır.
 - Kiçik ekranlarda başlıq yığcamlaşdı (≤430px), ≤380px-də 🌙 gizlənir.
+
+## v100 — Gəlməyənə səbəb tələb olunmur; Satınalmanın sifarişi; Qaytarmada seçim
+- Gəlməyən / az gələn mal və gəliş günü keçən sifariş: Satınalmadan səbəb/cavab/yeni tarix **tələb olunmur** (`ansLeftH`→∞, `lateNeedsAns`→false, waitOn/İŞ İLİŞİB yox). Mallar “⛔ Gəlməyən”də qalır; “Gəlməyən” bölməsinin başında “⏰ Gəliş günü keçib, hələ gəlməyib” (`lateBlock`). Satınalmaya hər gün xatırlatma: proqramda (Satınalma bölməsi, todo sayına daxil deyil) və Telegramda (08:00/20:00 planı: “⏰ Gəliş günü keçib…”, “⛔ Gəlməyən mallar (xatırlatma)”). Bot `?stuck`-da `late-`/`ans-` yoxdur. Cavab vermək istəyə görə qalır.
+- Satınalmanın “Sifariş” səhifəsi: Ofis/Kargo/Əvəzinə növləri çıxarıldı; bir forma `PT.order` (firma + gün + anbar → `yolda`, anbar qəbul edir) və “🧪 Nümunə” (`buy`) — Anbar + Texnoloqa (Keyfiyyət yox). Köhnə növlü sifarişlər əvvəlki kimi göstərilir.
+- ↩ Qaytarma (anbarlar): bölmələr “➕ Yeni qaytarma · ⏳ Açıq · ✅ Qaytarılanlar” (`rtTab`). Son 30 gündə qəbul olunan mallardan **bir neçəsini seçmək** (`rtRecent`, `data-rpick`, axtarış `rFlt`) + “əl ilə yaz”; hər sətrin öz firması və çəkisi, səbəb və “yerinə yenisi” ortaq.
