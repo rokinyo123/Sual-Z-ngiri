@@ -312,6 +312,10 @@ function plan(d: Awaited<ReturnType<typeof load>>, eve: boolean) {
   add("Satınalma", "⛔ Gəlməyən mallar (xatırlatma)",
     O.flatMap((o) => o.items.filter((i: any) => canAnswer(o, i)).map((i: any) => `${link(o.id)} ${esc(d.pname(i.pid))} — ${esc(problem(o, i))}${o.supplier ? " · " + esc(o.supplier) : ""}`)));
   add("Satınalma", eve ? "Bu gün gəlməli idi, gəlmədi — sabah firmaya zəng edin" : "Bu gün gələcək — izləyin", O.filter((o) => o.status === "yolda" && o.eta === t).map(oLine));
+  // v101: 1 gün qabaq — sabah gələcək mallar (Satınalmanın yazdığı gün nə qədər uzaq olsa da)
+  if (!eve) { const tm = new Date(new Date(t + "T00:00:00Z").getTime() + 24 * H).toISOString().slice(0, 10);
+    add("Satınalma", "📅 Sabah gələcək — firmaya zəng edib təsdiqləyin", O.filter((o) => o.status === "yolda" && o.items.some((i: any) => i.got == null && (i.eta || o.eta) === tm))
+      .map((o) => `${oLine(o)} · ${esc(o.items.filter((i: any) => i.got == null && (i.eta || o.eta) === tm).slice(0, 4).map((i: any) => d.pname(i.pid) + " " + i.qty).join(", "))}`)); }
   // Keyfiyyət
   add("Keyfiyyət", eve ? "Yoxlamadığınız mallar" : "Gələn malları yoxlayın", O.filter((o) => o.status === "anbar" && hasQC(o) && !o.qcAt).map(oLine));
   if (!eve) add("Keyfiyyət", "Anbar qəbul edib — yoxlamaq üçün", O.filter((o) => o.qcSkip && !o.qcAt && o.items.some((i: any) => (i.got || 0) > 0)).map(oLine));

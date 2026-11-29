@@ -160,3 +160,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Gəlməyən / az gələn mal və gəliş günü keçən sifariş: Satınalmadan səbəb/cavab/yeni tarix **tələb olunmur** (`ansLeftH`→∞, `lateNeedsAns`→false, waitOn/İŞ İLİŞİB yox). Mallar “⛔ Gəlməyən”də qalır; “Gəlməyən” bölməsinin başında “⏰ Gəliş günü keçib, hələ gəlməyib” (`lateBlock`). Satınalmaya hər gün xatırlatma: proqramda (Satınalma bölməsi, todo sayına daxil deyil) və Telegramda (08:00/20:00 planı: “⏰ Gəliş günü keçib…”, “⛔ Gəlməyən mallar (xatırlatma)”). Bot `?stuck`-da `late-`/`ans-` yoxdur. Cavab vermək istəyə görə qalır.
 - Satınalmanın “Sifariş” səhifəsi: Ofis/Kargo/Əvəzinə növləri çıxarıldı; bir forma `PT.order` (firma + gün + anbar → `yolda`, anbar qəbul edir) və “🧪 Nümunə” (`buy`) — Anbar + Texnoloqa (Keyfiyyət yox). Köhnə növlü sifarişlər əvvəlki kimi göstərilir.
 - ↩ Qaytarma (anbarlar): bölmələr “➕ Yeni qaytarma · ⏳ Açıq · ✅ Qaytarılanlar” (`rtTab`). Son 30 gündə qəbul olunan mallardan **bir neçəsini seçmək** (`rtRecent`, `data-rpick`, axtarış `rFlt`) + “əl ilə yaz”; hər sətrin öz firması və çəkisi, səbəb və “yerinə yenisi” ortaq.
+
+## v101 — Sabah gələcək: 1 gün qabaq Satınalmaya (səhər də, proqramda da)
+- Telegram 08:00 planı (Satınalma): “📅 Sabah gələcək — firmaya zəng edib təsdiqləyin” (malın öz `eta`sı da sayılır). 16:00 mesajındakı eyni siyahı (v98) qalır.
+- Proqram: Satınalma bölməsinin başında eyni siyahı (`tmw`).
