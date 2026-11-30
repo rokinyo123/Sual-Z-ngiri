@@ -19,4 +19,7 @@ select cron.schedule('almond-axsam', '0 16 * * *',    -- 20:00: hər şöbəyə 
 select cron.schedule('almond-ilisib', '15 4-13 * * *', -- 08:15–17:15 hər saat: "iş ilişib" yoxlaması (Satınalma qəbul etməyib, cavab yoxdur...)
   $$ select net.http_post(url := 'https://qzvyawuhmqdhzawfihzy.supabase.co/functions/v1/telegram?stuck=1',
        headers := '{"Content-Type":"application/json"}'::jsonb, body := '{}'::jsonb) $$);
+select cron.schedule('almond-heftelik', '0 6 * * 0', -- BAZAR 10:00: həftəlik baxış — Anbar və İnqilab üçün ayrıca (gələn, gəlməyən, işini görməyən şöbələr)
+  $$ select net.http_post(url := 'https://qzvyawuhmqdhzawfihzy.supabase.co/functions/v1/telegram?weekly=1',
+       headers := '{"Content-Type":"application/json"}'::jsonb, body := '{}'::jsonb) $$);
 -- Yoxlamaq üçün: select jobname, schedule from cron.job order by jobname;

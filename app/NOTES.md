@@ -170,3 +170,9 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Anbarın “Bu gün”ündə `wkBlock()` (bazar günündən açılır, iş görülənə qədər qalır): hər mal üçün **⛔ Bağla** (`i.wkClose={at,by,week,rem,open}`, got=0, hamısı yazılıbsa `finishReceive`) və ya **⏭ Növbəti həftə** (`i.wkCarry=cut` — növbəti bazar yenə soruşulur); sifariş üzrə və ümumi “Hamısını bağla”.
 - `wkClose` mal: Gəlməyən/Az gələn siyahılarından (`resultRows`), xatırlatmalardan (`canAnswer`, app+TG) və firma üzrə qəbuldan (`firmLines` owed) çıxır — yeni gələn mal köhnə sifarişə yazılmır. Problemlər (son 30 gün) və həftəlik/aylıq statistikada “🗓 Həftə ərzində təmin olunmadı — anbardar bağladı”. Satınalma + Rəhbərliyə bildiriş/Telegram.
 - `partDoneFix` ötürülən (`wkCarry`) malı bağlamır. Test: `tests/v102.js`.
+
+## v103 — Bazar 10:00 həftəlik baxış; Texnoloq “🆕 Yeni çeşid”; Satınalmanın vaxtını anbar seçir
+- Telegram `?weekly=1` (`weeklyWh`), cron `almond-heftelik` '0 6 * * 0' (bazar 10:00 Bakı) — **Anbar və İnqilab üçün ayrıca** mesaj (Rəhbərlik, Satınalma, həmin anbar): ✅ gələnlər, ⛔ gəlməyənlər (gəliş günü keçənlər də), 🟡 az gələnlər, 🗓 həftə sonu bağlananlar, 👥 işini görməyən şöbələr (Satınalma: vaxtında qəbul etmədi / qəbul edilməyib / təmin olunmadı / qaytarmaya gün yazmadı; Keyfiyyət: yoxlamadı; Texnoloq: nəticə vermədi; anbar: qaytarmadı / qəbulu bitirmədi; Satış tapşırıqları və iclas öhdəlikləri). SQL faylı yenidən Run edilməlidir.
+- Texnoloq sifarişində “🆕 Yeni çeşid” (`o.newProd`, nümunə ilə birgə seçilmir): Satınalma + anbar + Rəhbərlik xəbər tutur → anbar qəbul edir → Texnoloqa “yoxlayın, uyğundursa OK verin” → nəticə: “✅ Yeni çeşid xammalı UYĞUNDUR” / “⛔ QƏBUL OLUNMADI” — Satınalma, anbar, Rəhbərlik, Texnoloq (Telegram). Kartda “🆕 Yeni çeşid” nişanı.
+- `spSkipAt`: anbarın seçdiyi “⏰ Satınalma ən gec nə vaxt qəbul etsin” (`o.ansBy`), seçməyibsə 3 saat.
+- Həftə sonu bağlanan mal Gəlməyən/Az gələndən avtomatik çıxır (v102).

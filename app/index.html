@@ -1664,7 +1664,7 @@ function noorderFix(){
 }
 const hkind = o => (o.hold && o.hold.t) || "sample";
 const holdOf = o => HOLD[hkind(o)];     // xəbərsiz nümunə: Satınalma adını yazana qədər saxlanılır
-const sampleTag = o => (o.stype && PT[o.stype] ? '<span class="pill p-info">'+PT[o.stype].ic+' '+PT[o.stype].n+'</span>' : "")+(o.sample?'<span class="pill p-qc">🧪 Nümunə</span>':"")+(o.unannounced?'<span class="pill p-bad">⚠ Xəbərsiz</span>':"");
+const sampleTag = o => (o.stype && PT[o.stype] ? '<span class="pill p-info">'+PT[o.stype].ic+' '+PT[o.stype].n+'</span>' : "")+(o.sample?'<span class="pill p-qc">🧪 Nümunə</span>':"")+(o.newProd?'<span class="pill p-qc">🆕 Yeni çeşid</span>':"")+(o.unannounced?'<span class="pill p-bad">⚠ Xəbərsiz</span>':"");
 let sDraft = null;
 function sampleBox(mode){
   if (!sDraft || sDraft.mode!==mode) return '<button class="'+(mode==="buy"?"pri":"sm badb")+'" data-sopen="'+mode+'">'+(mode==="buy"?"🧪 Nümunə yaz (firma ilə razılaşdırılıb)":mode==="surprise"?HOLD.sample.btn:HOLD[mode].btn)+'</button>';
@@ -2581,7 +2581,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v102 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v103 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -2810,7 +2810,7 @@ let dlDone = false; const datalistOnce = () => dlDone ? "" : (dlDone = true, dat
 // Kartın altındakı ümumi düymə (şöbənin addımını bitirmək)
 // v96: Satınalma sifarişi 3 saatda qəbul etməyibsə (firma/gün yazmayıb) — mal gələndə anbar özü birbaşa qəbul edə bilir
 const SP_SKIP_H = 3;
-const spSkipAt = o => new Date(o.created).getTime() + SP_SKIP_H*HOUR;
+const spSkipAt = o => o.ansBy ? new Date(o.ansBy).getTime() : new Date(o.created).getTime() + SP_SKIP_H*HOUR;   // v103: anbarın seçdiyi vaxt, seçməyibsə 3 saat
 const spCanSkip = o => o.status==="acik" && !o.req && !o.deleted && !held(o) && WAREHOUSES.includes(o.wh);
 function footActions(o){
   if (o.req){
@@ -2832,7 +2832,7 @@ function footActions(o){
   if (held(o)) return holdBox(o);
   if (spCanSkip(o) && (role===o.wh || adminView())){
     if (Date.now() < spSkipAt(o)) return '<div class="meta">⏳ Satınalma hələ qəbul etməyib. Mal gəlsə, <b>'+shortT(new Date(spSkipAt(o)))+'</b>-dan sonra birbaşa qəbul edə bilərsiniz.</div>';
-    return '<div class="box late"><div class="lbl">⚠ Satınalma '+SP_SKIP_H+' saatda sifarişi qəbul etməyib — mal gəlibsə, birbaşa qəbul edin</div>'+
+    return '<div class="box late"><div class="lbl">⚠ Satınalma '+(o.ansBy?shortT(new Date(o.ansBy))+'-a qədər':SP_SKIP_H+' saatda')+' sifarişi qəbul etməyib — mal gəlibsə, birbaşa qəbul edin</div>'+
       '<input list="oflist" id="spf-'+o.id+'" placeholder="Hansı firma gətirdi? (istəyə görə)"><datalist id="oflist">'+(S.firms||[]).map(f=>'<option value="'+esc(f)+'">').join("")+'</datalist>'+
       '<button class="okb big" data-act="spskip" data-id="'+o.id+'">📦 Mal gəldi — birbaşa qəbul et</button>'+
       '<div class="hint">Satınalma və Rəhbərlik xəbər tutacaq, statistikaya “Satınalma vaxtında qəbul etməyib” kimi yazılacaq. Sonra miqdarları yazıb qəbul edirsiniz.</div></div>';
@@ -3738,10 +3738,11 @@ function vNew(){
   const nb = new Set(draft.items.map(i=>i.blk||0)).size;
   const items = datalist() + draft.items.map((it,k)=>(nb>1 && (k===0 || (draft.items[k-1].blk||0)!==(it.blk||0)) ? '<div class="blkh">'+ord((it.blk||0)+1)+' dəstə · ayrıca sifariş</div>' : "")+'<div class="it wl'+(needDep()?" wdep":"")+(!it.pid&&it.imp&&it.pname?" newp":"")+'"><input list="plist" placeholder="Məhsul..." data-ii="'+k+'" data-f="pname" value="'+esc(it.pid?pname(it.pid):(it.pname||""))+'"><input placeholder="'+esc(it.pid&&punit(it.pid)?punit(it.pid):"15 kq")+'" data-ii="'+k+'" data-f="qty" value="'+esc(it.qty)+'"><input class="lft-in" placeholder="qalıq" title="Anbarda nə qədər qalıb" data-ii="'+k+'" data-f="left" value="'+esc(it.left||"")+'">'+(needDep()?depSel('data-ii="'+k+'" data-f="dep"', it.dep||""):"")+'<button class="sm" data-del="'+k+'" aria-label="Sil">×</button></div>'+((st=>st?'<div class="stopw">⛔ <b>'+esc(st.ces)+'</b> dayandırılıb'+(st.dept?' ('+esc(st.dept)+')':"")+' — bu xammal sifariş olunmamalıdır. Başqa iş üçün lazımdırsa, göndərə bilərsiniz.</div>':"")(it.pid?stopOf(it.pid):null))).join("");
   return '<div class="card">'+
+    (role==="Texnoloq"?'<label class="row chk"><input type="checkbox" id="nNew"'+(draft.newProd?" checked":"")+' style="width:auto"> <b>🆕 Yeni çeşid</b> <span class="meta">— istehsalatda yeni məhsul: onun yeni xammalı</span></label>':"")+
     (role==="Texnoloq"?'<label class="row chk"><input type="checkbox" id="nSample"'+(draft.sample?" checked":"")+' style="width:auto"> <b>🧪 Nümunə</b> <span class="meta">— yeni mal sınağı (Keyfiyyətdən keçmir)</span></label>':"")+
     '<div class="meta">'+(role==="Texnoloq"?(draft.sample?'Texnoloq → Satınalma firma ilə danışıb gün təyin edir → Anbar qəbul edir → siz nəticə günü seçib nəticə verirsiniz':'Texnoloq → Satınalma → Anbar qəbul edir → siz dadına və bişirilməsinə baxırsınız'):REQ_W.includes(role)?esc(role)+' → '+esc(draft.wh||"Anbar")+' hazırlayıb verir → sizə xəbər gəlir · Satınalma yalnız görür':pickWh(role)?esc(role)+' → Satınalma → '+esc(draft.wh||"Anbar")+(draft.wh==="Anbar"||!draft.wh?' (Keyfiyyət yoxlayır)':'')+' → sizə xəbər gəlir':esc(role)+' → Satınalma'+(role==="Anbar"?' → Keyfiyyət → Anbar':' → '+esc(role)))+'</div>'+
     (pickWh(role) ? '<div class="row"><span class="hint" style="white-space:nowrap">Hara gəlsin:</span><select id="nWh">'+WAREHOUSES.map(w=>'<option'+(draft.wh===w?" selected":"")+'>'+w+'</option>').join("")+'</select></div>' : "")+
-    (!REQ_W.includes(role) ? '<label class="qby"><span>⏰ Satınalma nə vaxta qədər cavab versin</span><input type="datetime-local" id="nAns" min="'+dtLocal(new Date())+'" value="'+esc(draft.ansBy||"")+'"></label><div class="hint">Boş qalsa — 24 saat. Məs. bazar günü yazılan sifariş üçün bazar ertəsi saat 10:00 seçin.</div>' : "")+
+    (!REQ_W.includes(role) ? '<label class="qby"><span>⏰ Satınalma ən gec nə vaxt qəbul etsin (gün və saat)</span><input type="datetime-local" id="nAns" min="'+dtLocal(new Date())+'" value="'+esc(draft.ansBy||"")+'"></label><div class="hint">Boş qalsa — 3 saat. Satınalma işdə olmayanda (məs. bazar günü) onun baxacağı vaxtı seçin — məs. bazar ertəsi 10:00. Vaxt keçib qəbul etməsə, mal gələndə birbaşa qəbul edə bilərsiniz.</div>' : "")+
     (REQ_W.includes(role) ? '<div class="row"><span class="hint" style="white-space:nowrap">Nə vaxt lazımdır:</span><input type="datetime-local" id="nNeed" min="'+dtLocal(new Date())+'" value="'+esc(draft.need||"")+'"></div>' : "")+
     (REQ_W.includes(role) ? "" : '<div class="hint">Mallar kataloqa görə firmalara avtomatik bölünəcək. Gəliş gününü və firmaları Satınalma təyin edir.</div>')+
     '<div class="items-edit box"><div class="row" style="justify-content:space-between"><div class="lbl">Mallar'+(filled?' · '+filled:"")+'</div><div class="row">'+
@@ -3767,7 +3768,8 @@ function bindNew(){
   if ($("nSheet")) $("nSheet").onchange = e => { draft.sheet = e.target.value; applySheet(); render(); };
   if ($("sendSheets")) $("sendSheets").onclick = sendSheets;
   $("send").onclick = sendOrder;
-  if ($("nSample")) $("nSample").onchange = e => { draft.sample = e.target.checked; render(); };
+  if ($("nSample")) $("nSample").onchange = e => { draft.sample = e.target.checked; if (draft.sample) draft.newProd = false; render(); };
+  if ($("nNew")) $("nNew").onchange = e => { draft.newProd = e.target.checked; if (draft.newProd) draft.sample = false; render(); };
   if ($("nWh")) $("nWh").onchange = e => { draft.wh = e.target.value; render(); };
   if ($("nNeed")) $("nNeed").onchange = e => { draft.need = e.target.value; };
   if ($("nAns")) $("nAns").onchange = e => { draft.ansBy = e.target.value; };
@@ -3801,12 +3803,13 @@ function sendOrder(){
 function makeOrder(items, note, photos, files){
   const now = new Date().toISOString(), tech = role==="Texnoloq";
   const rw = REQ_W.includes(role);
-  const o = { id:nextId(), from:role, wh: tech ? "Anbar" : pickWh(role) ? (WAREHOUSES.includes(draft.wh) ? draft.wh : "Anbar") : role, req: rw || undefined, needAt: rw ? draft.need : undefined, ansBy: !rw && draft.ansBy ? draft.ansBy : undefined, techOrder: tech || undefined, sample: (tech && draft.sample) || undefined, created:now, items, status:"acik", last_move:now,
+  const o = { id:nextId(), from:role, wh: tech ? "Anbar" : pickWh(role) ? (WAREHOUSES.includes(draft.wh) ? draft.wh : "Anbar") : role, req: rw || undefined, needAt: rw ? draft.need : undefined, ansBy: !rw && draft.ansBy ? draft.ansBy : undefined, techOrder: tech || undefined, sample: (tech && draft.sample) || undefined, newProd: (tech && draft.newProd) || undefined, created:now, items, status:"acik", last_move:now,
     note, photos, files, comments:[], history:[] };
   addLog(o,"Sifariş yaradıldı",o.note);
   if (rw) o.status = "istek";
   S.orders.unshift(o);
   if (rw){ notify([o.wh], "note", "📤 "+o.from+" sifariş göndərdi · #"+o.id, "Lazımdır: "+needTxt(o)+" · qəbul edin, anbarda yoxdursa Satınalmaya göndərin", o.items.slice(0,6).map(i=>pname(i.pid)+" "+i.qty), o.id); return o; }
+  if (o.newProd){ addLog(o, "🆕 Yeni çeşid xammalı", ""); notify(["Satınalma",o.wh,"Rəhbərlik"], "note", "🆕 Yeni çeşid xammalı · #"+o.id+" · Texnoloq", "Satınalma sifariş edir → "+o.wh+" qəbul edir → Texnoloq yoxlayıb son OK-ni verir", o.items.slice(0,6).map(i=>pname(i.pid)+" "+i.qty), o.id); return o; }
   notify(["Satınalma"], "note", "Yeni sifariş #"+o.id+" · "+o.from, o.items.length+" mal · qəbul edib gəliş gününü təyin edin", o.items.slice(0,6).map(i=>pname(i.pid)+" "+i.qty), o.id);
   return o;
 }
@@ -4032,7 +4035,8 @@ $("main").addEventListener("click", e => {
     return keep(()=>{ i.techRes=d.v; i.techNote=note.trim(); i.techAt=new Date().toISOString();
       const txt = pname(i.pid)+(d.v==="ok"?" qəbul olundu":" qəbul olunmadı")+(note.trim()?" · “"+note.trim()+"”":"");
       addLog(o,"Texnoloq",txt);
-      if (o.sample) notify(["Satınalma",o.wh,"Rəhbərlik"], "res", "🧪 Nümunənin nəticəsi · #"+o.id+": "+txt, o.supplier||"", [], o.id);
+      if (o.newProd) notify(["Satınalma",o.wh,"Rəhbərlik","Texnoloq"], d.v==="ok"?"res":"late", (d.v==="ok"?"✅ Yeni çeşid xammalı UYĞUNDUR":"⛔ Yeni çeşid xammalı QƏBUL OLUNMADI")+" · #"+o.id+": "+pname(i.pid), (note.trim()?"“"+note.trim()+"” · ":"")+(o.supplier||"")+" → "+o.wh, [], o.id);
+      else if (o.sample) notify(["Satınalma",o.wh,"Rəhbərlik"], "res", "🧪 Nümunənin nəticəsi · #"+o.id+": "+txt, o.supplier||"", [], o.id);
       else notify(["Satınalma",o.wh], d.v==="ok"?"res":"late", "Texnoloq · #"+o.id+": "+txt, d.v==="ok"?(o.supplier||o.wh):"Satınalma: nə vaxt gələcək və ya əvəzində nə gələcək — cavab verin", [], o.id);
       if (!techPending(o)) (S.alerts||[]).forEach(a=>{ if (a.oid===o.id && a.to && a.to.includes("Texnoloq") && !a.seen.includes("Texnoloq")) a.seen.push("Texnoloq"); });
       toast(d.v==="ok" ? "Qəbul olundu · Satınalma və Anbar gördü" : "Qəbul olunmadı · Satınalmaya getdi"); }); }
@@ -4314,7 +4318,7 @@ function orderAct(act, id){
   }
   else if (act==="allfull"){ return keep(()=>{ o.items.forEach(i=>{ if (i.qc!=="bad" && i.qc!=="none") i.got = num(i.qty); }); }); }
   else if (act==="spskip"){
-    if (!spCanSkip(o) || Date.now() < spSkipAt(o)) return toast("Hələ tezdir — Satınalmanın "+SP_SKIP_H+" saatı var");
+    if (!spCanSkip(o) || Date.now() < spSkipAt(o)) return toast("Hələ tezdir — Satınalmanın vaxtı "+shortT(new Date(spSkipAt(o)))+"-a qədərdir");
     const now = new Date().toISOString(), firm = (v("spf")||"").trim(), h = Math.round((Date.now()-new Date(o.created).getTime())/HOUR*10)/10;
     o.spSkip = { at:now, by:role, h, firm: firm || undefined };
     if (firm) o.supplier = firm;
@@ -4370,7 +4374,7 @@ function receiveDone(o, note){
   const n = finishReceive(o, role, note||"");
   const tr = o.items.filter(i=>techReady(o,i));
   if (tr.length){ (S.alerts||[]).forEach(a=>{ if (a.oid===o.id && a.to && a.to.includes("Texnoloq") && !a.seen.includes("Texnoloq")) a.seen.push("Texnoloq"); });
-    notify(["Texnoloq"], "arr", "#"+o.id+" Anbara qəbul olundu · baxın", (o.supplier||"Firmasız")+" → "+o.wh, tr.map(i=>pname(i.pid)+" "+i.qty), o.id); }
+    notify(["Texnoloq"], "arr", (o.newProd?"🆕 Yeni çeşid xammalı · ":"")+"#"+o.id+" Anbara qəbul olundu · "+(o.newProd?"yoxlayın, uyğundursa OK verin":"baxın"), (o.supplier||"Firmasız")+" → "+o.wh, tr.map(i=>pname(i.pid)+" "+i.qty), o.id); }
   const pr = o.items.filter(i=>problem(o,i));
   if (pr.length) notify(["Satınalma",o.from,"Rəhbərlik"], "late", "#"+o.id+" · "+pr.length+" mal gəlmədi / az gəldi", (o.supplier||"Firmasız")+" → "+o.wh+" · Gəlməyənlər siyahısına düşdü", pr.map(i=>pname(i.pid)+": "+problem(o,i)), o.id);
   if (skip) notify(["Keyfiyyət"], "arr", "#"+o.id+" "+o.wh+"a qəbul olundu · yoxlamaq üçün", (o.supplier||"Firmasız")+" · "+o.items.filter(i=>(i.got||0)>0).length+" mal gəlib — nəticə Keyfiyyətin öz qeydlərinə düşür", [], o.id, "qc-skip-"+o.id);
