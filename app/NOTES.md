@@ -181,3 +181,5 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Gələnlər / Gəlməyən / Az gələn bölmələrində `wkBar()`: “‹ Bu həftə · dd.mm – dd.mm ›”, “Bu həftə”, “Hamısı” (`owk`: null — bu həftə, "" — hamısı, tarix — seçilən həftə). Filtr sifarişin **yazıldığı** həftəyə görə (`inWk(sentDay)`), açılanda həmişə bu həftə.
 - “⏭ Keçən həftədən ötürülənlər” (`wkCarry`) bu həftənin siyahısına qarışmır — başında ayrıca, “dd.mm həftəsi” nişanı ilə.
 - Gözlənilir: “📅 Bu həftə” və “⏮ Keçən həftələrdən açıq qalan” qrupları. Test: `tests/v104.js` (v84 testi `owk=""` ilə).
+
+## v105 — Texnoloq: “Yeni çeşid” seçiləndə “Nümunə” avtomatik götürülür (ikisi birlikdə yazılmır).
