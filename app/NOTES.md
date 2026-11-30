@@ -176,3 +176,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Texnoloq sifarişində “🆕 Yeni çeşid” (`o.newProd`, nümunə ilə birgə seçilmir): Satınalma + anbar + Rəhbərlik xəbər tutur → anbar qəbul edir → Texnoloqa “yoxlayın, uyğundursa OK verin” → nəticə: “✅ Yeni çeşid xammalı UYĞUNDUR” / “⛔ QƏBUL OLUNMADI” — Satınalma, anbar, Rəhbərlik, Texnoloq (Telegram). Kartda “🆕 Yeni çeşid” nişanı.
 - `spSkipAt`: anbarın seçdiyi “⏰ Satınalma ən gec nə vaxt qəbul etsin” (`o.ansBy`), seçməyibsə 3 saat.
 - Həftə sonu bağlanan mal Gəlməyən/Az gələndən avtomatik çıxır (v102).
+
+## v104 — Sifarişlər həftə-həftə
+- Gələnlər / Gəlməyən / Az gələn bölmələrində `wkBar()`: “‹ Bu həftə · dd.mm – dd.mm ›”, “Bu həftə”, “Hamısı” (`owk`: null — bu həftə, "" — hamısı, tarix — seçilən həftə). Filtr sifarişin **yazıldığı** həftəyə görə (`inWk(sentDay)`), açılanda həmişə bu həftə.
+- “⏭ Keçən həftədən ötürülənlər” (`wkCarry`) bu həftənin siyahısına qarışmır — başında ayrıca, “dd.mm həftəsi” nişanı ilə.
+- Gözlənilir: “📅 Bu həftə” və “⏮ Keçən həftələrdən açıq qalan” qrupları. Test: `tests/v104.js` (v84 testi `owk=""` ilə).

@@ -1,0 +1,23 @@
+const { chromium, devices } = require('playwright');
+const fs = require('fs'), path = require('path');
+const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf8').replace(/^const HELPER = /,'').replace(/;\s*$/,'') + ')');
+(async () => {
+  const br = await chromium.launch(); const ctx = await br.newContext({ ...devices['Pixel 7'], locale:'az-AZ' });
+  const p = await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://127.0.0.1:8799/app/index.html'); await p.evaluate(()=>{localStorage.clear();localStorage.setItem("almond-theme","light");}); await p.reload(); await p.waitForTimeout(2700);
+  await p.evaluate(HELPER);
+  const r = await p.evaluate(()=>{ V.reset(); const m = monday(today()), mk = (d, name, got, carry)=>{ const o = V.order({ status:"bagli", supplier:"A Agro", items:[[name,"5 kq"]] }); o.created = d+"T09:00:00.000Z"; o.recvDone = true; o.recvAt = o.created; o.eta = d; o.items[0].got = got; if (carry) o.items[0].wkCarry = addD(m,-1); return o; };
+    const cur = mk(m, "Kakao", 0), old = mk(addD(m,-5), "Ovaleks", 0), carried = mk(addD(m,-4), "Lahmacun kağızı", 0, true);
+    role="Anbar"; tab="orders"; osec="gelmeyen"; oq=""; owk=null; render();
+    const t1 = document.querySelector('#main').innerText;
+    const now = { kakao: t1.includes("Kakao"), ovaleks: t1.includes("Ovaleks"), carriedHead: t1.includes("Keçən həftədən ötürülənlər"), lahm: t1.includes("Lahmacun"), bar: !!document.querySelector('.wkbar') };
+    document.querySelector('[data-owk="-1"]').click();
+    const t2 = document.querySelector('#main').innerText;
+    const prev = { kakao: t2.includes("Kakao"), ovaleks: t2.includes("Ovaleks"), label: document.querySelector('.wkbar b').innerText };
+    osec="aktiv"; owk=null; const o2 = V.order({ status:"yolda", supplier:"B", items:[["Kakao","1 kq"]] }); o2.created = addD(m,-3)+"T09:00:00.000Z"; o2.eta = today(); render();
+    const t3 = document.querySelector('#main').innerText;
+    return { now, prev, aktivOld: t3.includes("Keçən həftələrdən açıq qalan") }; });
+  console.log(JSON.stringify(r,null,1));
+  if (!r.now.kakao || r.now.ovaleks || !r.now.carriedHead || !r.now.lahm || !r.now.bar || r.prev.kakao || !r.prev.ovaleks || !/Keçən həftə/.test(r.prev.label) || !r.aktivOld) errs.push("week view failed");
+  console.log('JS', errs); await br.close();
+})();
