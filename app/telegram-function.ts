@@ -630,6 +630,63 @@ function reportText(d: Awaited<ReturnType<typeof load>>, kind: string, ref: stri
   ].filter(Boolean);
   return cut(title + "\n\n" + (parts.length ? parts.join("\n\n") : "✅ Bu dövrdə problem olmayıb") + `\n\n<a href="${APP}">👉 Proqramı aç</a>`);
 }
+// v103: Bazar 10:00 — həftəlik baxış, Anbar və İnqilab üçün AYRICA: nə gəldi, nə gəlmədi, hansı şöbə işini görmədi
+function weeklyWhText(d: Awaited<ReturnType<typeof load>>, W: string, t: string) {
+  const a = monday(t), b = t, day = (x?: string) => String(x || "").slice(0, 10), inR = (x?: string) => !!x && day(x) >= a && day(x) <= b;
+  const O = d.orders.filter((o) => o.wh === W && !o.req);
+  const it = (o: any, i: any, q?: any) => `${esc(d.pname(i.pid))} ${esc(q ?? i.qty)} · ${esc(i.sup || o.supplier || "Firmasız")} · ${link(o.id)}`;
+  const came = O.filter((o) => o.recvDone && inR(o.recvAt)).flatMap((o) => o.items.filter((i: any) => (i.got || 0) > 0 && !i.lateRecv?.length).map((i: any) => "• " + it(o, i, i.got)))
+    .concat(O.flatMap((o) => o.items.flatMap((i: any) => (i.lateRecv || []).filter((x: any) => inR(x.at)).map((x: any) => "• " + it(o, i, x.qty) + ` (${x.days || 0} gün gec)`))));
+  const miss = O.filter((o) => o.recvDone && inR(o.recvAt)).flatMap((o) => o.items.filter((i: any) => /^(Gəlmədi|Satınalma: mal yoxdur|Təchizatçı tapmadı)/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose).map((i: any) => "• " + it(o, i)))
+    .concat(O.filter((o) => lateOpen(o) && inR(o.eta)).flatMap((o) => o.items.filter((i: any) => i.got == null).map((i: any) => "• " + it(o, i) + ` · ${fmtD(o.eta)} gəlməli idi`)));
+  const part = O.filter((o) => o.recvDone && inR(o.recvAt)).flatMap((o) => o.items.filter((i: any) => /^Az/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose).map((i: any) => `• ${it(o, i)} — ${esc(i.got)} gəldi`));
+  const closed = O.flatMap((o) => o.items.filter((i: any) => i.wkClose && inR(i.wkClose.at)).map((i: any) => `• ${it(o, i, i.wkClose.rem)} — ${i.wkClose.open ? "gəlmədi" : "əskik"}`));
+  // şöbələr: bu anbarın sifarişlərində kim işini görmədi
+  const dept: string[] = [];
+  const spSkip = O.filter((o) => o.spSkip && inR(o.spSkip.at));
+  const acc = O.filter((o) => o.status === "acik" && inR(o.created));
+  const rtLate = (d.rets || []).filter((x: any) => x.wh === W && ((x.status === "open" && Date.now() - new Date(x.since || x.at).getTime() > 24 * H) || (x.status === "repl" && !x.replEta)));
+  const sp = [spSkip.length ? `${spSkip.length} sifarişi vaxtında qəbul etmədi (anbar özü qəbul etdi): ${spSkip.map((o) => link(o.id)).join(" ")}` : "",
+    acc.length ? `${acc.length} sifariş hələ qəbul edilməyib: ${acc.map((o) => link(o.id)).join(" ")}` : "",
+    miss.length + closed.length ? `${miss.length + closed.length} mal təmin olunmadı` : "",
+    rtLate.length ? `${rtLate.length} qaytarmaya gün yazmadı` : ""].filter(Boolean);
+  if (sp.length) dept.push("🛒 <b>Satınalma</b>: " + sp.join("; "));
+  const qc = O.filter((o) => hasQC(o) && o.recvDone && inR(o.recvAt) && o.qcSkip && !o.qcAt);
+  if (qc.length) dept.push(`🔍 <b>Keyfiyyət</b>: ${qc.length} sifarişi yoxlamadı: ${qc.map((o) => link(o.id)).join(" ")}`);
+  const tx = O.flatMap((o) => o.items.filter((i: any) => techReady(o, i) && (!i.techDue || i.techDue < t)).map((i: any) => esc(d.pname(i.pid))));
+  if (tx.length) dept.push(`🧪 <b>Texnoloq</b>: ${tx.length} mala nəticə vermədi — ${tx.slice(0, 6).join(", ")}`);
+  const whRet = (d.rets || []).filter((x: any) => x.wh === W && x.status === "dated" && x.date && x.date < t);
+  const whOpen = O.filter((o) => o.status === "anbar");
+  const wa = [whRet.length ? `${whRet.length} malı qaytarma günü qaytarmadı` : "", whOpen.length ? `${whOpen.length} sifarişin qəbulunu bitirmədi` : ""].filter(Boolean);
+  if (wa.length) dept.push(`🏬 <b>${esc(W)}</b>: ` + wa.join("; "));
+  const now = bakuNow().toISOString().slice(0, 16);
+  const tk = (d.tasks || []).filter((x: any) => !x.done && x.due && x.due <= now && x.due.slice(0, 10) >= a);
+  const mt = (d.mtasks || []).filter((x: any) => !x.done && x.due && x.due.slice(0, 10) < t && x.due.slice(0, 10) >= a);
+  const by: Record<string, number> = {};
+  tk.forEach((x: any) => (x.to || []).forEach((w: string) => by[w] = (by[w] || 0) + 1)); mt.forEach((x: any) => by[x.to] = (by[x.to] || 0) + 1);
+  Object.entries(by).forEach(([w, n]) => dept.push(`📝 <b>${esc(w)}</b>: ${n} tapşırığı vaxtında yerinə yetirmədi`));
+  const head = `📊 <b>Həftəlik baxış · ${esc(W)}</b>\n<i>${dmy(a)} – ${dmy(b)}</i>`;
+  const sum = `✅ Gəldi: <b>${came.length}</b> · ⛔ Gəlmədi: <b>${miss.length}</b> · 🟡 Az gəldi: <b>${part.length}</b> · 🗓 Bağlandı: <b>${closed.length}</b>`;
+  const parts = [listN("⛔ <b>Gəlməyən mallar</b>", miss, 15), listN("🟡 <b>Az gələn mallar</b>", part, 10), listN("🗓 <b>Həftə sonu bağlananlar (təmin olunmadı)</b>", closed, 10),
+    dept.length ? "👥 <b>Tapşırığı yerinə yetirməyən şöbələr</b>\n" + dept.join("\n") : "👥 Bütün şöbələr işini vaxtında görüb ✓",
+    listN("✅ <b>Gələn mallar</b>", came, 12)].filter(Boolean);
+  return cut(head + "\n" + sum + "\n\n" + parts.join("\n\n") + `\n\n<a href="${APP}">👉 Proqramı aç</a>`);
+}
+async function weeklyWh(force: boolean) {
+  const t = today();
+  if (!force && new Date(t + "T00:00:00Z").getUTCDay() !== 0) return json({ ok: true, skip: "bazar günü deyil" });
+  const d = await load(), rows: any[] = await db("tg_chats?select=chat_id,dept").then((r) => r.json()).catch(() => []);
+  const out: any[] = [];
+  for (const W of ["Anbar", "Anbar (İnqilab)"]) {
+    const s = await db("tg_sent", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: force ? `weekly-test-${W}-${Date.now()}` : `weekly-wh-${W}-${t}` }) });
+    if (s.status === 409) { out.push({ W, skip: "göndərilib" }); continue; }
+    const txt = weeklyWhText(d, W, t);
+    const chats = [...new Set(rows.filter((r) => r.dept === "*" || ["Rəhbərlik", "Satınalma", W].includes(r.dept)).map((r) => r.chat_id))];
+    let sent = 0; for (const c of chats) { const r = await say(c, txt); if (r.ok) sent++; }
+    out.push({ W, sent });
+  }
+  return json({ ok: true, out });
+}
 async function reportRun(mode: string, force: boolean) {
   const t = today(), kinds: string[] = [];
   if (mode === "week" || mode === "month") kinds.push(mode);
@@ -681,6 +738,7 @@ Deno.serve(async (req) => {
   if (url.searchParams.has("evening")) return evening(url.searchParams.has("force"));
   if (url.searchParams.has("stuck")) return stuckRun(url.searchParams.has("force"));
   if (url.searchParams.has("backup")) return backup(url.searchParams.has("force"));
+  if (url.searchParams.has("weekly")) return weeklyWh(url.searchParams.has("force"));
   if (url.searchParams.has("report")) return reportRun(url.searchParams.get("report") ?? "auto", url.searchParams.has("force"));
   if (req.method === "GET" && url.searchParams.has("setup")) {
     await tg("setMyCommands", { commands: [
