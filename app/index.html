@@ -614,6 +614,11 @@ tr.lr-ok td:first-child{box-shadow:inset 3px 0 var(--ok)} tr.lr-warn td:first-ch
 .rpk{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px;color:var(--fg);font-size:15px}
 .rpk small{display:block;font-size:12px;color:var(--muted)}
 .rpk.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+
+.wkb summary{cursor:pointer;font-size:16px}
+.wko{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.wki{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.wki .wkbt{display:flex;gap:8px} .wki .wkbt button{flex:1} .wki .grow{flex:none}
 </style>
 
 </head>
@@ -1219,7 +1224,7 @@ function stuckSignals(){
 }
 // Satınalma nə vaxt cavab verə bilər: Keyfiyyət yoxlamanı bitirib malı bloklayıbsa — dərhal
 // (Anbarın qəbulu bitirməsini gözləmədən); Texnoloq rədd edibsə; və ya qəbul bitib (gəlmədi / az gəldi)
-const canAnswer = (o,i) => !i.ans && !!problem(o,i) && !(o.recvDone && laterArrived(i,0,o)) && (o.recvDone || (i.qc==="bad" && !!o.qcAt) || i.techRes==="bad" || !!i.unav || !!i.notFound);
+const canAnswer = (o,i) => !i.ans && !i.wkClose && !!problem(o,i) && !(o.recvDone && laterArrived(i,0,o)) && (o.recvDone || (i.qc==="bad" && !!o.qcAt) || i.techRes==="bad" || !!i.unav || !!i.notFound);
 const waitWhy = (o,i) => i.qc==="bad" && !o.qcAt ? "Keyfiyyət yoxlamanı bitirəndə cavab vermək olacaq" : "Anbar qəbulu bitirəndə cavab vermək olacaq";
 // Ardıcıllıq: mal gəlir → Keyfiyyət (etiket, tarix) → Anbar qəbul edir → Texnoloq dadına və bişirildikdən
 // sonrakı prosesə baxır. Texnoloqun öz sifarişi də eyni yolla gedir.
@@ -1424,7 +1429,7 @@ function resultRows(){
     o.items.forEach((i,k)=>{
       const pr = problem(o,i);
       if ((i.got||0)>0 && i.qc!=="bad" && i.techRes!=="bad") rows.push({cat:"ok",o,i,k});
-      if (pr && !laterArrived(i,0,o)) rows.push({cat: i.qc==="bad" ? "qc" : i.techRes==="bad" ? "tech" : "miss", o,i,k,pr});
+      if (pr && !laterArrived(i,0,o) && !i.wkClose) rows.push({cat: i.qc==="bad" ? "qc" : i.techRes==="bad" ? "tech" : "miss", o,i,k,pr});
     });
   });
   return rows;
@@ -1631,7 +1636,7 @@ const partDone = o => !!o && !o.deleted && o.partAt && !o.recvDone && (o.status=
 function partDoneFix(){
   // v92: qismən qəbul olunub anbarda ilişib qalan sifarişlər — gəliş günü çatıb gəlməyən mal “gəlmədi” sayılır, sifariş anbardan çıxır
   S.orders.filter(o=>!o.deleted && o.partAt && !o.recvDone && o.status==="yolda" && (role===o.wh || adminView())).forEach(o=>{
-    const bl = o.items.filter(i=>i.got==null && !i.ret && (itemEta(o,i)||today())<=today()); bl.forEach(i=>{ i.got = 0; });
+    const bl = o.items.filter(i=>i.got==null && !i.ret && !(i.wkCarry && i.wkCarry>=wkCut()) && (itemEta(o,i)||today())<=today()); bl.forEach(i=>{ i.got = 0; });   // v102: “növbəti həftəyə” ötürülən mal açıq qalır
     if (!partDone(o)) return;
     addLog(o, "Anbar qəbulu bitirmişdi — gəlməyənlər “Gəlmədi” sayıldı, sifariş bağlandı", bl.map(i=>pname(i.pid)).join(", "));
     receiveDone(o, ""); });
@@ -2527,7 +2532,8 @@ function vProb(){
     '<div class="meta">Satınalma '+ANS_H+' saat ərzində cavab verməyib</div>'+
     (rs.length+ls.length+hl.length+qs.length ? "" : '<div class="empty">✓ Problem yoxdur</div>')+
     (ls.length ? '<h3>⏰ Gəlmədi, Satınalma açıqlama verməyib · '+ls.length+'</h3>'+ls.map(o=>role==="Satınalma"?orderCard(o):orderBrief(o)).join("") : "")+
-    (rs.length ? '<h3>📋 Cavabsız mallar · '+rs.length+'</h3><div class="irows">'+rs.map(resRow).join("")+'</div>' : "");
+    (rs.length ? '<h3>📋 Cavabsız mallar · '+rs.length+'</h3><div class="irows">'+rs.map(resRow).join("")+'</div>' : "")+
+    ((W=>W.length ? '<h3>🗓 Həftə ərzində təmin olunmadı — anbardar bağladı · son 30 gün · '+W.length+'</h3><div class="tbl card"><table><tbody>'+W.map(({o,i})=>'<tr><td>'+fmtD(i.wkClose.week).slice(0,5)+'</td><td><b>'+esc(pname(i.pid))+'</b> '+fmtN(i.wkClose.rem)+'<div class="meta">'+esc(itemSup(o,i)||"Firmasız")+' → '+esc(o.wh)+' · <button class="linkb mono" data-goorder="'+o.id+'">#'+o.id+'</button></div></td><td class="rs">'+esc(i.wkClose.by)+' bağladı</td></tr>').join("")+'</tbody></table></div>' : "")(wkClosedRows(plusDays(-30))));
 }
 
 // ----- Bu gün -----
@@ -2575,7 +2581,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v101 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v102 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -2588,6 +2594,53 @@ function miniCard(o){
     '<div class="mi">'+esc(names.slice(0,6).join(" · "))+more+'</div><div class="mf">#'+o.id+' · '+o.items.length+' mal · '+(o.eta?fmtD(o.eta).slice(0,5):"")+' <i>Ətraflı / qəbul et ▾</i></div></button>';
 }
 const qcWaitNow = o => o.status==="anbar" && hasQC(o) && !o.qcAt && !qcLate(o);
+// ===================== 🗓 Həftəni bağla (v102) =====================
+// Bazar günündən açılır (anbar bazar işləməsə — ilk iş günü görür, iş görülənə qədər qalır). Həftə ərzində (bazara qədər yazılan)
+// sifarişlərdə gəlməyən / yarımçıq gələn mallar: anbardar hər mal üçün seçir — ⛔ bağla (Satınalmanın həftəlik problemi) və ya ⏭ növbəti həftəyə.
+// Bağlanan mal Gəlməyən siyahısından, xatırlatmalardan və firma üzrə qəbuldan çıxır — yeni həftənin malı köhnə sifarişə yazılmır.
+const wkCut = () => { const t = today(), dow = new Date(t+"T00:00:00").getDay(); return dow===0 ? t : addD(t, -dow); };
+function wkItems(W){
+  const cut = wkCut(), out = [];
+  S.orders.forEach(o=>{
+    if (o.deleted || o.status==="redd" || o.wh!==W || o.req || o.rep || sentDay(o) > cut) return;   // bu həftənin (bazardan sonrakı) sifarişləri qarışmır
+    o.items.forEach((i,k)=>{
+      if (i.wkClose || (i.wkCarry && i.wkCarry >= cut)) return;
+      const open = !o.recvDone && ["acik","yolda","anbar"].includes(o.status) && i.got==null;
+      const short = o.recvDone && !!problem(o,i) && !laterArrived(i,0,o) && !i.cover && !i.byFirm && !i.ret && !(i.ans && (i.ans.follow || i.ans.closed)) && i.qc!=="bad" && i.techRes!=="bad";
+      if (open || short) out.push({ o, i, k, open, rem: open ? num(i.qty) : Math.max(0, num(i.qty)-(i.got||0)) });
+    });
+  });
+  return out;
+}
+function wkBlock(){
+  const L = wkItems(role); if (!L.length) return "";
+  const cut = wkCut(), by = new Map(); L.forEach(r=>{ by.set(r.o, [...(by.get(r.o)||[]), r]); });
+  return '<details class="card wkb" open><summary><b>🗓 Həftəni bağla · '+L.length+' mal</b> <span class="meta">— '+fmtD(cut).slice(0,5)+'-ə qədər yazılan sifarişlər</span></summary>'+
+    '<div class="hint">Gəlməyən və yarımçıq gələn mallar. Hər mal üçün seçin: <b>⛔ Bağla</b> — bu həftə təmin olunmadı (Satınalmanın problemi kimi həftəyə yazılır, siyahılardan çıxır) və ya <b>⏭ Növbəti həftə</b> — gözləməyə davam.</div>'+
+    [...by.entries()].map(([o,rs])=>'<div class="wko"><div class="row" style="justify-content:space-between;gap:6px"><b><button class="linkb mono" data-goorder="'+o.id+'">#'+o.id+'</button> '+esc(o.supplier||"Firmasız")+' <span class="meta">· yazılıb '+fmtD(sentDay(o)).slice(0,5)+'</span></b>'+
+      (rs.length>1?'<button class="sm badb" data-wko="'+o.id+'">⛔ Hamısını bağla</button>':"")+'</div>'+
+      rs.map(r=>'<div class="wki"><span class="grow"><b>'+esc(pname(r.i.pid))+'</b> <span class="mono">'+esc(r.i.qty)+'</span> <span class="pill '+(r.open?"p-wait":"p-bad")+'">'+(r.open?"gəlməyib":fmtN(r.rem)+" əskik")+'</span>'+(r.i.wkCarry?' <span class="meta">⏭ ötürülmüşdü</span>':"")+'</span>'+
+        '<span class="wkbt"><button class="sm badb" data-wk="'+o.id+'-'+r.k+'|close">⛔ Bağla</button><button class="sm" data-wk="'+o.id+'-'+r.k+'|carry">⏭ Növbəti həftə</button></span></div>').join("")+'</div>').join("")+
+    '<div class="row"><button class="badb" data-wkall="1">⛔ Hamısını bağla ('+L.length+')</button></div></details>';
+}
+function wkClose(rows){   // rows: [{o,i,k,open,rem}]
+  const now = new Date().toISOString(), cut = wkCut(), by = new Map();
+  rows.forEach(r=>{ r.i.wkClose = { at:now, by:role, week:cut, rem:r.rem, open:r.open }; if (r.i.got==null) r.i.got = 0; by.set(r.o, [...(by.get(r.o)||[]), r]); });
+  by.forEach((rs,o)=>{
+    addLog(o, "Həftə bağlandı — təmin olunmadı", rs.map(r=>pname(r.i.pid)+" "+fmtN(r.rem)).join(", "));
+    if (!o.recvDone && o.items.every(i=>i.got!=null)) finishReceive(o, role, "Həftə sonu anbardar bağladı");
+    notify(["Satınalma","Rəhbərlik"], "late", "🗓 #"+o.id+" · "+rs.length+" mal bu həftə təmin olunmadı — "+o.wh+" bağladı", (o.supplier||"Firmasız")+" · yazılıb "+fmtD(sentDay(o)), rs.map(r=>pname(r.i.pid)+" "+fmtN(r.rem)), o.id);
+  });
+}
+function wkAct(d){
+  if (d.wk){ const [key,a] = d.wk.split("|"), [oid,k] = key.split("-").map(Number), r = wkItems(role).find(x=>x.o.id===oid && x.k===k); if (!r) return true;
+    if (a==="carry"){ r.i.wkCarry = wkCut(); addLog(r.o, "Növbəti həftəyə ötürüldü", pname(r.i.pid)); save(); render(); toast("⏭ "+pname(r.i.pid)+" növbəti həftəyə ötürüldü"); return true; }
+    wkClose([r]); save(); render(); toast("⛔ "+pname(r.i.pid)+" bağlandı"); return true; }
+  if (d.wko){ const rs = wkItems(role).filter(x=>x.o.id===Number(d.wko)); if (!rs.length || !confirm("#"+d.wko+" — "+rs.length+" mal bağlansın?")) return true; wkClose(rs); save(); render(); toast("Bağlandı"); return true; }
+  if (d.wkall){ const rs = wkItems(role); if (!rs.length || !confirm(rs.length+" mal bağlansın? (bu həftə təmin olunmadı)")) return true; wkClose(rs); save(); render(); toast(rs.length+" mal bağlandı"); return true; }
+  return false;
+}
+const wkClosedRows = (from) => S.orders.filter(o=>!o.deleted).flatMap(o=>o.items.filter(i=>i.wkClose && i.wkClose.at.slice(0,10)>=from).map(i=>({o,i}))).sort((a,b)=>b.i.wkClose.at.localeCompare(a.i.wkClose.at));
 function whHome(work){
   const act = work, wait = work.filter(o=>o.status==="anbar" && hasQC(o) && !o.qcAt);   // Anbar Keyfiyyəti gözləmir
   const today0 = S.orders.filter(o=>o.wh===role && o.status==="yolda" && o.eta===today());   // "Gəldi" düyməsi ilə "İndi edin"dədir
@@ -2595,6 +2648,7 @@ function whHome(work){
   const open = S.orders.filter(o=>o.wh===role && isOpen(o) && !work.some(w=>w.id===o.id));
   const tile = (n, l, cls, go) => '<button class="'+cls+'" data-jump="'+go+'"><b>'+n+'</b><span>'+l+'</span></button>';
   let h = '<div class="pipe wh3">'+tile(act.length,"İndi edin","buy","whact")+tile(today0.length,"Bu gün gələcək","wait","whact")+tile(late.length,"Gecikir","bad","whact")+'</div>';
+  h += wkBlock();
   h += '<h2 id="whact">✅ İndi edin <span class="cnt">'+act.length+'</span></h2>'+
     (act.length ? act.map(o=>miniCard(o)).join("") : '<div class="empty">✓ Hazırda sizdən gözlənilən iş yoxdur</div>');
   const fo = firmsOpen(role), fk = Object.keys(fo).sort((x,y)=>fo[y]-fo[x]);
@@ -3222,6 +3276,7 @@ function stats(a,b){
     if (i.byFirm && !miss) return;              // başqa firma təmin edib — sifariş verilən firmaya gecikmə yazılmır
     if (ev.some(e=>e.days>0) || (miss && missDays>0) || (miss && o.recvDone)) st.notOnTime.push({ o, i, ev, miss, missDays });
   }));
+  st.wkClosed = S.orders.filter(o=>!o.deleted).flatMap(o=>o.items.filter(i=>i.wkClose && inR(i.wkClose.at.slice(0,10))).map(i=>({o,i})));
   st.spSkip = S.orders.filter(o=>!o.deleted && o.spSkip && inR(o.spSkip.at.slice(0,10)));
   st.retIn = S.orders.filter(o=>o.status!=="redd" && !o.deleted).flatMap(o=>o.items.filter(i=>i.ret && inR(i.ret.at.slice(0,10))).map(i=>({o,i})));
   st.other = S.orders.filter(o=>o.status!=="redd" && !o.deleted).flatMap(o=>o.items.filter(i=>i.byFirm && inR(i.byFirm.at.slice(0,10))).map(i=>({o,i})));
@@ -3265,6 +3320,7 @@ function statsHtml(a,b){
         return '<div class="sday"><b>📅 '+fmtD(d)+' gəlməli idi</b><span>'+wday(d)+' · '+day.length+' mal</span></div><div class="tbl card"><table><tbody>'+day.map(r=>'<tr><td><b>'+esc(pname(r.i.pid))+'</b> <span class="meta">'+esc(r.i.qty)+'</span><div class="meta">'+esc(r.o.supplier||"Firmasız")+' → '+esc(r.o.wh)+' · #'+r.o.id+' · sifariş '+fmtD(r.o.created.slice(0,10)).slice(0,5)+'</div></td><td>'+
           r.ev.map(e=>'<div>'+fmtN(e.qty)+' gəldi '+fmtD(e.date).slice(0,5)+' <span class="pill '+(e.days?"p-warn":"p-ok")+'">'+(e.days?e.days+" gün gec":"vaxtında")+'</span></div>').join("")+
           (r.miss ? '<div><span class="pill p-bad">'+fmtN(r.miss)+' hələ gəlməyib'+(r.missDays?' · '+r.missDays+' gün':"")+'</span></div>' : "")+'</td></tr>').join("")+'</tbody></table></div>'; }).join("") : "")(s.notOnTime))+
+    list("🗓 Həftə ərzində təmin olunmadı — anbardar bağladı", s.wkClosed, ({o,i})=>'<tr><td>'+fmtD(i.wkClose.at.slice(0,10)).slice(0,5)+'</td><td><b>'+esc(pname(i.pid))+'</b> '+fmtN(i.wkClose.rem)+'<div class="meta">'+esc(itemSup(o,i)||"Firmasız")+' → '+esc(o.wh)+' · #'+o.id+'</div></td><td class="rs">'+(i.wkClose.open?"gəlmədi":"əskik gəldi")+'</td></tr>')+
     list("⚠ Satınalma sifarişi vaxtında qəbul etməyib — anbar birbaşa qəbul etdi", s.spSkip, o=>'<tr><td>'+fmtD(o.spSkip.at.slice(0,10)).slice(0,5)+'</td><td><button class="linkb mono" data-goorder="'+o.id+'">#'+o.id+'</button> '+esc(o.from)+' → '+esc(o.wh)+'<div class="meta">'+o.items.length+' mal'+(o.spSkip.firm?' · '+esc(o.spSkip.firm):"")+'</div></td><td class="rs">'+o.spSkip.h+' saat cavabsız</td></tr>')+
     list("↩ Qəbulda qaytarılan mallar", s.retIn, ({o,i})=>'<tr><td>'+fmtD(i.ret.at.slice(0,10)).slice(0,5)+'</td><td><b>'+esc(pname(i.pid))+'</b> '+fmtN(i.ret.qty)+'<div class="meta">'+esc(o.supplier||"Firmasız")+' → '+esc(o.wh)+' · #'+o.id+'</div></td><td class="rs">'+esc(i.ret.why||"")+'</td></tr>')+
     list("🔄 Başqa firmadan təmin edilən mallar", s.other, ({o,i})=>'<tr><td>'+fmtD(i.byFirm.at.slice(0,10)).slice(0,5)+'</td><td><b>'+esc(pname(i.pid))+'</b> '+fmtN(i.byFirm.qty)+'<div class="meta">#'+o.id+' · '+esc(o.wh)+'</div></td><td><b>'+esc(i.byFirm.firm)+'</b><div class="meta">sifariş: '+esc(i.byFirm.was||"—")+'</div></td></tr>')+
@@ -4022,6 +4078,7 @@ $("main").addEventListener("click", e => {
   if (meetAct(d)) return;
   if (qaAct(d)) return;
   if (rtAct(d)) return;
+  if (wkAct(d)) return;
   if (chAct(d)) return;
   if (expAct(d)) return;
   if (d.smode){ sDraft.mode = d.smode; render(); return; }
@@ -4335,7 +4392,7 @@ function firmLines(F, W){
       if (fnorm(itemSup(o,i))!==fnorm(F)) return;
       const rem = Math.max(0, num(i.qty)-(i.got||0));
       const pending = ["acik","yolda","anbar"].includes(o.status) && !o.recvDone;
-      const owed = o.recvDone && rem>0 && !(i.ans && (i.ans.follow || i.ans.closed)) && !i.unav && !i.notFound && i.qc!=="bad";
+      const owed = o.recvDone && rem>0 && !i.wkClose && !(i.ans && (i.ans.follow || i.ans.closed)) && !i.unav && !i.notFound && i.qc!=="bad";
       if ((pending && rem>0) || owed) out.push({ o, i, k, rem, pending });
     }));
   return out;
