@@ -164,3 +164,9 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v101 — Sabah gələcək: 1 gün qabaq Satınalmaya (səhər də, proqramda da)
 - Telegram 08:00 planı (Satınalma): “📅 Sabah gələcək — firmaya zəng edib təsdiqləyin” (malın öz `eta`sı da sayılır). 16:00 mesajındakı eyni siyahı (v98) qalır.
 - Proqram: Satınalma bölməsinin başında eyni siyahı (`tmw`).
+
+## v102 — 🗓 Həftəni bağla (Anbar, İnqilab)
+- `wkCut()` = bu bazar (bazar günüdürsə) və ya keçən bazar. `wkItems(W)`: bu tarixə qədər yazılan (`sentDay<=cut`) sifarişlərdə açıq (gəlməyib) və ya qəbuldan sonra gəlməyən/əskik mallar; bazardan sonra yazılan sifarişlər qarışmır.
+- Anbarın “Bu gün”ündə `wkBlock()` (bazar günündən açılır, iş görülənə qədər qalır): hər mal üçün **⛔ Bağla** (`i.wkClose={at,by,week,rem,open}`, got=0, hamısı yazılıbsa `finishReceive`) və ya **⏭ Növbəti həftə** (`i.wkCarry=cut` — növbəti bazar yenə soruşulur); sifariş üzrə və ümumi “Hamısını bağla”.
+- `wkClose` mal: Gəlməyən/Az gələn siyahılarından (`resultRows`), xatırlatmalardan (`canAnswer`, app+TG) və firma üzrə qəbuldan (`firmLines` owed) çıxır — yeni gələn mal köhnə sifarişə yazılmır. Problemlər (son 30 gün) və həftəlik/aylıq statistikada “🗓 Həftə ərzində təmin olunmadı — anbardar bağladı”. Satınalma + Rəhbərliyə bildiriş/Telegram.
+- `partDoneFix` ötürülən (`wkCarry`) malı bağlamır. Test: `tests/v102.js`.

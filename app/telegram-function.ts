@@ -107,7 +107,7 @@ function laterArrived(i: any, d = 0, o?: any): boolean {
   const fi = f.items.filter((x: any) => Number(x.pid) === pid && (i.ans.sub ? Number(x.was) === Number(i.pid) : !x.was || Number(x.was) === Number(i.pid)));
   return fi.length > 0 && fi.every((x: any) => !problem(f, x) || laterArrived(x, d + 1));
 }
-const canAnswer = (o: any, i: any) => !i.ans && !!problem(o, i) && !(o.recvDone && laterArrived(i, 0, o)) && (o.recvDone || (i.qc === "bad" && !!o.qcAt) || i.techRes === "bad" || !!i.unav || !!i.notFound);
+const canAnswer = (o: any, i: any) => !i.ans && !i.wkClose && !!problem(o, i) && !(o.recvDone && laterArrived(i, 0, o)) && (o.recvDone || (i.qc === "bad" && !!o.qcAt) || i.techRes === "bad" || !!i.unav || !!i.notFound);
 const ansSince = (o: any, i: any) => (i.unav && i.unav.at) || (i.notFound && i.notFound.at) || (i.qc === "bad" ? o.qcAt : "") || (i.techRes === "bad" ? (i.techAt || o.last_move) : "") || o.recvAt || o.last_move || o.created;
 // v100: gəlməyən mala Satınalmadan səbəb tələb olunmur — vaxt həddi yoxdur, yalnız hər gün xatırlatma
 const ansLeftH = (_o: any, _i: any) => 1e9;
