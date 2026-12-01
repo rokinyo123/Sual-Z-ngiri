@@ -192,3 +192,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - `WORK_TO = 22*60`: anlıq bildirişlər (qəbul, gəlmədi, qaytarma, çat…) 08:00–22:00 dərhal gedir; 22:00–08:00 arası yaranan — səhər 08:00 mesajına (`nightAlerts` pəncərəsi 10 saat).
 - Axşam “bu gün nə edilmədi” 20:00 → **22:00** (`almond-axsam` '0 18 * * *', guard 21:50); “İŞ İLİŞİB” yoxlaması 08:15–21:15 (`almond-ilisib` '15 4-17 * * *'). SQL faylı yenidən Run edilməlidir, Telegram funksiyası Deploy.
 - Çatdakı ipucu “08:00–22:00”.
+
+## v108 — “Qəbul et” sifarişi həmişə tam bağlayır
+- Problem: boş qalan mal yalnız gəliş günü çatıbsa “Gəlmədi” sayılırdı; Satınalma səhv/gələcək tarix yazıbsa (04.12, 05.12), həmin mallar açıq qalır, sifariş bağlanmır, Gələnlər/Gəlməyən/Satınalmaya düşmürdü.
+- İndi “Qəbul et”də boş qalan HƏR mal `got=0` (Gəlmədi) — tarixdən asılı deyil; sonra gəlsə “Gəlməyən”dən qəbul olunur. Qismən qəbul (açıq qalma) yalnız firma üzrə qəbulda qalır. Testlər: v106 (boş xanalarla), v91 (receiveDone ilə).
