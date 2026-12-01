@@ -196,3 +196,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v108 — “Qəbul et” sifarişi həmişə tam bağlayır
 - Problem: boş qalan mal yalnız gəliş günü çatıbsa “Gəlmədi” sayılırdı; Satınalma səhv/gələcək tarix yazıbsa (04.12, 05.12), həmin mallar açıq qalır, sifariş bağlanmır, Gələnlər/Gəlməyən/Satınalmaya düşmürdü.
 - İndi “Qəbul et”də boş qalan HƏR mal `got=0` (Gəlmədi) — tarixdən asılı deyil; sonra gəlsə “Gəlməyən”dən qəbul olunur. Qismən qəbul (açıq qalma) yalnız firma üzrə qəbulda qalır. Testlər: v106 (boş xanalarla), v91 (receiveDone ilə).
+
+## v109 — “Həftəni bağla” anbardan götürüldü; keçən həftələrin açıq sifarişlərini Admin bağlayır
+- Anbarın “Bu gün”ündə `wkBlock` göstərilmir (ötürmə — “Növbəti həftə” — yoxdur).
+- Sifarişlər → Gözlənilir → “⏮ Keçən həftələrdən açıq qalan” başlığında yalnız Admin üçün “⛔ Hamısını bağla — gəlmədi” (`adminCloseOld` → hər sifarişə `adminCloseOrder(o, true)`): boş mallar got=0, `i.ans.closed` → öz həftəsinin Gəlməyən/Az gələn siyahısında və statistikada qalır, xatırlatma (`canAnswer`) getmir, yeni həftədə görünmür. Satınalma + Rəhbərliyə bir xülasə bildirişi. Tək sifariş: “Ətraflı → 🔒 Bağla — gəlmədi”.
+- Test: `tests/v109.js` (v102 testi silindi).
