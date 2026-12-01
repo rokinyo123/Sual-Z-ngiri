@@ -183,3 +183,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Gözlənilir: “📅 Bu həftə” və “⏮ Keçən həftələrdən açıq qalan” qrupları. Test: `tests/v104.js` (v84 testi `owk=""` ilə).
 
 ## v105 — Texnoloq: “Yeni çeşid” seçiləndə “Nümunə” avtomatik götürülür (ikisi birlikdə yazılmır).
+
+## v106 — Gələnlər: bir hissəsi gəlməyən sifarişlərin GƏLƏN malları da görünür
+- Əvvəl “✅ Gələnlər” yalnız tam gələn sifarişləri (`isFull`) və əskik gələn malın gələn hissəsini göstərirdi; eyni sifarişdə tam gələn mal (məs. 4 maldan 1-i tam gəlib, 3-ü “Gəlmədi”) heç bir “gələnlər” siyahısında yox idi.
+- `partIn`: qəbul olunmuş (`recvDone`), tam olmayan sifarişlərdə `got>0` olan hər mal — “📦 Sifarişin bir hissəsi gələnlər” (✓ tam gəldi / ⛔ x hələ gəlməyib). Həftə filtri (`inWk`) eynidir. Test: `tests/v106.js`.
