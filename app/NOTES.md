@@ -187,3 +187,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v106 — Gələnlər: bir hissəsi gəlməyən sifarişlərin GƏLƏN malları da görünür
 - Əvvəl “✅ Gələnlər” yalnız tam gələn sifarişləri (`isFull`) və əskik gələn malın gələn hissəsini göstərirdi; eyni sifarişdə tam gələn mal (məs. 4 maldan 1-i tam gəlib, 3-ü “Gəlmədi”) heç bir “gələnlər” siyahısında yox idi.
 - `partIn`: qəbul olunmuş (`recvDone`), tam olmayan sifarişlərdə `got>0` olan hər mal — “📦 Sifarişin bir hissəsi gələnlər” (✓ tam gəldi / ⛔ x hələ gəlməyib). Həftə filtri (`inWk`) eynidir. Test: `tests/v106.js`.
+
+## v107 — Telegram iş saatı 08:00–22:00
+- `WORK_TO = 22*60`: anlıq bildirişlər (qəbul, gəlmədi, qaytarma, çat…) 08:00–22:00 dərhal gedir; 22:00–08:00 arası yaranan — səhər 08:00 mesajına (`nightAlerts` pəncərəsi 10 saat).
+- Axşam “bu gün nə edilmədi” 20:00 → **22:00** (`almond-axsam` '0 18 * * *', guard 21:50); “İŞ İLİŞİB” yoxlaması 08:15–21:15 (`almond-ilisib` '15 4-17 * * *'). SQL faylı yenidən Run edilməlidir, Telegram funksiyası Deploy.
+- Çatdakı ipucu “08:00–22:00”.

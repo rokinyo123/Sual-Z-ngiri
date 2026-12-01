@@ -9,7 +9,7 @@
 // 3) Proqram hər yeni bildirişi bura göndərir → həmin şöbəyə bağlı söhbətlərə mesaj gedir
 // 4) Sual əmrləri: /bugun /geciken /problemler /sobeler /sifaris 105
 // 6) Günorta xatırlatması: ...functions/v1/telegram?midday=1 (pg_cron 16:00 Bakı) — bu gün gəlməli, hələ gəlməyən firmalar → Satınalma
-// 7) Axşam yekunu: ...functions/v1/telegram?evening=1 (pg_cron 18:00 Bakı) — bu gün nə gəldi, nə gəlmədi, nə qəbul olunmadı
+// 7) Axşam yekunu: ...functions/v1/telegram?evening=1 (pg_cron 22:00 Bakı) — bu gün nə gəldi, nə gəlmədi, nə qəbul olunmadı
 // 9) Ehtiyat nüsxə: ...functions/v1/telegram?backup=1 (pg_cron hər gün 23:30 Bakı) — bazanın tam nüsxəsi (JSON fayl)
 //    YALNIZ "/qosul Ehtiyat KOD" yazılan söhbətə gedir (Admin-in şəxsi söhbəti). Bir şey olsa, bu fayldan hər şey geri yüklənir.
 // 8) Excel hesabatı: ...functions/v1/telegram?report=auto (pg_cron hər gün 20:05 Bakı): bazar günü həftəlik, ayın son günü aylıq
@@ -248,9 +248,9 @@ async function onTelegram(update: any) {
   }
 }
 
-// İş saatı: 08:00–18:00 Bakı. Bundan kənarda anlıq bildirişlər Telegrama getmir (proqramda qalır);
-// səhər 08:00 və axşam 20:00 şöbə siyahıları hər şeyi toplayır.
-const WORK_FROM = 8 * 60, WORK_TO = 18 * 60;
+// İş saatı: 08:00–22:00 Bakı (v107: 18:00-dan sonra da mal gəlir). Bundan kənarda anlıq bildirişlər Telegrama getmir (proqramda qalır);
+// səhər 08:00 və axşam 22:00 şöbə siyahıları hər şeyi toplayır.
+const WORK_FROM = 8 * 60, WORK_TO = 22 * 60;
 const bakuMin = () => { const b = bakuNow(); return b.getUTCHours() * 60 + b.getUTCMinutes(); };
 const workTime = () => bakuMin() >= WORK_FROM && bakuMin() < WORK_TO;
 async function onAlert(req: Request, body: any) {
@@ -260,7 +260,7 @@ async function onAlert(req: Request, body: any) {
   if (!u.ok) return json({ ok: false, error: "auth" }, 401);
   const a = body.alert ?? {};
   if (!a.id || !a.title) return json({ ok: false, error: "bad" }, 400);
-  if (!workTime() && a.kind !== "stop") return json({ ok: true, skip: "iş saatı deyil (08:00–18:00)" });   // Texnoloqun dayandırma xəbəri — hər saatda, dərhal
+  if (!workTime() && a.kind !== "stop") return json({ ok: true, skip: "iş saatı deyil (08:00–22:00)" });   // Texnoloqun dayandırma xəbəri — hər saatda, dərhal
   // eyni bildiriş iki dəfə getməsin
   const s = await db("tg_sent", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: String(a.id) }) });
   if (s.status === 409) return json({ ok: true, dup: true });
@@ -359,9 +359,9 @@ function planText(P: Record<string, string[]>, depts: string[], eve: boolean, al
   return depts.map((k) => `${PLAN_ICON[k] ?? "▫️"} <b>${esc(k)}</b>\n` + (P[k].length ? P[k].join("\n") : eve ? "✅ hamısı edilib" : "✅ açıq işiniz yoxdur")).join("\n\n");
 }
 // hər söhbətə öz şöbəsinin siyahısı; "hamısı", Rəhbərlik və Admin — bütün şöbələr
-// İş saatından kənar (18:00–08:00) yaranan bildirişlər: anlıq getmir, səhər mesajına yığılır
+// İş saatından kənar (22:00–08:00) yaranan bildirişlər: anlıq getmir, səhər mesajına yığılır
 async function nightAlerts() {
-  const b = bakuNow(), to = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate(), 8 - 4)), from = new Date(to.getTime() - 14 * H);
+  const b = bakuNow(), to = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate(), 8 - 4)), from = new Date(to.getTime() - 10 * H);
   const r: any[] = await db(`records?kind=eq.alert&select=data&order=updated_at.desc&limit=400`).then((x) => x.json()).catch(() => []);
   return r.map((x) => x.data).filter((a) => a && a.at && a.kind !== "stop" && new Date(a.at) >= from && new Date(a.at) < to);
 }
@@ -383,7 +383,7 @@ async function sendPlan(d: Awaited<ReturnType<typeof load>>, eve: boolean, head:
   return sent;
 }
 
-// ---------- 🚨 İş ilişib: bot özü hər saat yoxlayır (08:00–18:00), proqramın açıq olmasından asılı deyil ----------
+// ---------- 🚨 İş ilişib: bot özü hər saat yoxlayır (08:00–22:00), proqramın açıq olmasından asılı deyil ----------
 // Hər hal üçün ilk xəbərdarlıq + hər 4 saatdan bir təkrar (ən çox 3 dəfə); tg_sent ilə təkrar göndərilmir.
 async function stuckRun(force: boolean) {
   if (!force && !workTime()) return json({ ok: true, skip: "iş saatı deyil" });
@@ -467,11 +467,11 @@ async function midday(force: boolean) {
   return json({ ok: true, sent });
 }
 
-// 18:00 — günün yekunu, bütün qoşulmuş söhbətlərə
+// 22:00 — günün yekunu (v107; əvvəl 20:00)
 const bakuDay = (iso?: string) => iso ? new Date(new Date(iso).getTime() + 4 * H).toISOString().slice(0, 10) : "";
 async function evening(force: boolean) {
   const t = today(), b = bakuNow();
-  if (!force && b.getUTCHours() * 60 + b.getUTCMinutes() < 19 * 60 + 50) return json({ ok: true, skip: "tez" });
+  if (!force && b.getUTCHours() * 60 + b.getUTCMinutes() < 21 * 60 + 50) return json({ ok: true, skip: "tez" });
   const s = await db("tg_sent", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: (force ? "evening-test-" + Date.now() : "evening-" + t) }) });
   if (s.status === 409) return json({ ok: true, skip: "bu gün göndərilib" });
   const d = await load();
