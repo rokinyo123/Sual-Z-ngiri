@@ -9,7 +9,7 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   const lists = () => p.evaluate(()=>{ role="Anbar"; const rows=resultRows().filter(x=>x.cat==="miss"); return { gelmeyen: rows.filter(x=>/^Gəlmədi/.test(x.pr)).map(x=>pname(x.i.pid)), az: rows.filter(x=>/^Az/.test(x.pr)).map(x=>pname(x.i.pid)+" "+x.pr) }; });
   await p.evaluate(()=>{ V.reset(); const y=new Date(Date.now()-48*3600000).toISOString();
     V.order({ status:"bagli", from:"bazar", supplier:"bazar", eta:plusDays(-2), recvDone:true, recvAt:y, arrivedAt:y, items:[["Vinil","3",{got:0,qc:"none"}],["Şanti","250 kq",{got:250,qc:"ok"}]] });
-    role="Anbar"; tab="orders"; osec="gelmeyen"; render(); window.scrollTo(0,0); });
+    role="Anbar"; tab="orders"; osec="gelmeyen"; owk=""; render(); window.scrollTo(0,0); });
   const r = { before: await lists() };
   await p.screenshot({path:path.join(require('os').tmpdir(),'lr-1.png'), fullPage:false});
   await p.fill('#lr-105-0','1'); await p.click('[data-lrecv="105-0"]'); await p.waitForTimeout(200);

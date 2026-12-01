@@ -635,11 +635,14 @@ function weeklyWhText(d: Awaited<ReturnType<typeof load>>, W: string, t: string)
   const a = monday(t), b = t, day = (x?: string) => String(x || "").slice(0, 10), inR = (x?: string) => !!x && day(x) >= a && day(x) <= b;
   const O = d.orders.filter((o) => o.wh === W && !o.req);
   const it = (o: any, i: any, q?: any) => `${esc(d.pname(i.pid))} ${esc(q ?? i.qty)} · ${esc(i.sup || o.supplier || "Firmasız")} · ${link(o.id)}`;
-  const came = O.filter((o) => o.recvDone && inR(o.recvAt)).flatMap((o) => o.items.filter((i: any) => (i.got || 0) > 0 && !i.lateRecv?.length).map((i: any) => "• " + it(o, i, i.got)))
-    .concat(O.flatMap((o) => o.items.flatMap((i: any) => (i.lateRecv || []).filter((x: any) => inR(x.at)).map((x: any) => "• " + it(o, i, x.qty) + ` (${x.days || 0} gün gec)`))));
-  const miss = O.filter((o) => o.recvDone && inR(o.recvAt)).flatMap((o) => o.items.filter((i: any) => /^(Gəlmədi|Satınalma: mal yoxdur|Təchizatçı tapmadı)/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose).map((i: any) => "• " + it(o, i)))
-    .concat(O.filter((o) => lateOpen(o) && inR(o.eta)).flatMap((o) => o.items.filter((i: any) => i.got == null).map((i: any) => "• " + it(o, i) + ` · ${fmtD(o.eta)} gəlməli idi`)));
-  const part = O.filter((o) => o.recvDone && inR(o.recvAt)).flatMap((o) => o.items.filter((i: any) => /^Az/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose).map((i: any) => `• ${it(o, i)} — ${esc(i.got)} gəldi`));
+  // v110: mal öz GƏLİŞ GÜNÜNÜN həftəsinə aiddir (sifarişin yazıldığı və ya qəbul olunduğu günə yox)
+  const due = (o: any, i: any) => i.eta || o.eta || day(o.created);
+  const R = O.filter((o) => o.status !== "acik").flatMap((o) => o.items.filter((i: any) => inR(due(o, i))).map((i: any) => ({ o, i })));
+  const came = R.filter(({ i }) => (i.got || 0) > 0).map(({ o, i }) => "• " + it(o, i, i.got) + ((i.lateRecv || []).length ? " (gec)" : ""));
+  const miss = R.filter(({ o, i }) => i.got == null || (/^(Gəlmədi|Satınalma: mal yoxdur|Təchizatçı tapmadı)/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose))
+    .map(({ o, i }) => "• " + it(o, i) + ` · ${fmtD(due(o, i))}` + (i.got == null ? " · <i>bu axşam bağlanır</i>" : ""));
+  const part = R.filter(({ o, i }) => i.got != null && /^Az/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose).map(({ o, i }) => `• ${it(o, i)} — ${esc(i.got)} gəldi`);
+  const retOpen = (d.rets || []).filter((x: any) => x.wh === W).map((x: any) => `• ↩ ${esc(x.product || "")} ${esc(x.qty || "")} · ${esc(x.firm || "")} — ${x.status === "open" ? "Satınalma gün təyin etməyib" : x.status === "dated" ? "qaytarılmayıb · " + fmtD(x.date) : "yenisi gəlməyib"}`);
   const closed = O.flatMap((o) => o.items.filter((i: any) => i.wkClose && inR(i.wkClose.at)).map((i: any) => `• ${it(o, i, i.wkClose.rem)} — ${i.wkClose.open ? "gəlmədi" : "əskik"}`));
   // şöbələr: bu anbarın sifarişlərində kim işini görmədi
   const dept: string[] = [];
@@ -666,8 +669,8 @@ function weeklyWhText(d: Awaited<ReturnType<typeof load>>, W: string, t: string)
   tk.forEach((x: any) => (x.to || []).forEach((w: string) => by[w] = (by[w] || 0) + 1)); mt.forEach((x: any) => by[x.to] = (by[x.to] || 0) + 1);
   Object.entries(by).forEach(([w, n]) => dept.push(`📝 <b>${esc(w)}</b>: ${n} tapşırığı vaxtında yerinə yetirmədi`));
   const head = `📊 <b>Həftəlik baxış · ${esc(W)}</b>\n<i>${dmy(a)} – ${dmy(b)}</i>`;
-  const sum = `✅ Gəldi: <b>${came.length}</b> · ⛔ Gəlmədi: <b>${miss.length}</b> · 🟡 Az gəldi: <b>${part.length}</b> · 🗓 Bağlandı: <b>${closed.length}</b>`;
-  const parts = [listN("⛔ <b>Gəlməyən mallar</b>", miss, 15), listN("🟡 <b>Az gələn mallar</b>", part, 10), listN("🗓 <b>Həftə sonu bağlananlar (təmin olunmadı)</b>", closed, 10),
+  const sum = `✅ Gəldi: <b>${came.length}</b> · ⛔ Gəlmədi: <b>${miss.length}</b> · 🟡 Az gəldi: <b>${part.length}</b> · ↩ Qaytarılmayıb: <b>${retOpen.length}</b>\n<i>Gəliş günü bu həftə olub gəlməyənlər bu axşam “gəlmədi” sayılıb bağlanır; gəliş günü gələn həftəyə düşənlər qalır.</i>`;
+  const parts = [listN("⛔ <b>Gəlməyən mallar</b>", miss, 15), listN("🟡 <b>Az gələn mallar</b>", part, 10), listN("↩ <b>Qaytarılmayanlar</b>", retOpen, 10), listN("🗓 <b>Həftə sonu bağlananlar (təmin olunmadı)</b>", closed, 10),
     dept.length ? "👥 <b>Tapşırığı yerinə yetirməyən şöbələr</b>\n" + dept.join("\n") : "👥 Bütün şöbələr işini vaxtında görüb ✓",
     listN("✅ <b>Gələn mallar</b>", came, 12)].filter(Boolean);
   return cut(head + "\n" + sum + "\n\n" + parts.join("\n\n") + `\n\n<a href="${APP}">👉 Proqramı aç</a>`);
