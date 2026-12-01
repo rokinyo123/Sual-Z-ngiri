@@ -14,9 +14,9 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
     document.querySelector('[data-owk="-1"]').click();
     const t2 = document.querySelector('#main').innerText;
     const prev = { kakao: t2.includes("Kakao"), ovaleks: t2.includes("Ovaleks"), label: document.querySelector('.wkbar b').innerText };
-    osec="aktiv"; owk=null; const o2 = V.order({ status:"yolda", supplier:"B", items:[["Kakao","1 kq"]] }); o2.created = addD(m,-3)+"T09:00:00.000Z"; o2.eta = today(); render();
+    osec="aktiv"; owk=null; const o2 = V.order({ status:"yolda", supplier:"B", items:[["Kakao","1 kq"]] }); o2.created = addD(m,-3)+"T09:00:00.000Z"; o2.eta = addD(m,8); render();
     const t3 = document.querySelector('#main').innerText;
-    return { now, prev, aktivOld: t3.includes("Keçən həftələrdən açıq qalan") }; });
+    return { now, prev, aktivOld: t3.includes("Keçən həftələrdə yazılıb") }; });
   console.log(JSON.stringify(r,null,1));
   if (!r.now.kakao || r.now.ovaleks || !r.now.carriedHead || !r.now.lahm || !r.now.bar || r.prev.kakao || !r.prev.ovaleks || !/Keçən həftə/.test(r.prev.label) || !r.aktivOld) errs.push("week view failed");
   console.log('JS', errs); await br.close();

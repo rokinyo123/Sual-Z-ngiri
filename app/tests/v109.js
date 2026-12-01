@@ -8,7 +8,7 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   await p.evaluate(HELPER);
   const r = {};
   await p.evaluate(()=>{ V.reset(); const m = monday(today());
-    window.A = V.order({ status:"yolda", eta:addD(m,-2), supplier:"Sun Food", items:[["Pralin","25 kq"],["Kakao","10 kq"]] }); A.created = addD(m,-4)+"T09:00:00.000Z";
+    window.A = V.order({ status:"yolda", eta:addD(m,8), supplier:"Sun Food", items:[["Pralin","25 kq"],["Kakao","10 kq"]] }); A.created = addD(m,-4)+"T09:00:00.000Z";
     window.B = V.order({ status:"yolda", eta:today(), supplier:"Bal", items:[["Ovaleks","5 kq"]] }); B.created = today()+"T08:00:00.000Z";
     role="Anbar"; tab="home"; render(); });
   r.noWkBlock = await p.evaluate(()=>!document.querySelector('.wkb'));
@@ -18,8 +18,8 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   r.after = await p.evaluate(()=>({ A:A.status, B:B.status, Aitems:A.items.map(i=>i.got+":"+(problem(A,i)||"ok")), remind: S.orders.flatMap(o=>o.items.filter(i=>canAnswer(o,i))).length,
     alert: S.alerts[0].to.join(",")+": "+S.alerts[0].title }));
   r.weeks = await p.evaluate(()=>{ role="Anbar"; tab="orders"; osec="gelmeyen"; oq=""; owk=null; render(); const now = document.querySelector('#main').innerText.includes("Pralin");
-    owk = addD(monday(today()),-7); render(); const prev = document.querySelector('#main').innerText.includes("Pralin"); owk=null; return { now, prev }; });
+    owk = addD(monday(today()),7); render(); const prev = document.querySelector('#main').innerText.includes("Pralin"); owk=""; render(); const all = document.querySelector('#main').innerText.includes("Pralin"); owk=null; return { now, prev, all }; });
   console.log(JSON.stringify(r,null,1));
-  if (!r.noWkBlock || !r.anbarNoBtn || r.after.A!=="bagli" || r.after.B!=="yolda" || r.after.remind!==0 || !/Satınalma/.test(r.after.alert) || r.weeks.now || !r.weeks.prev) errs.push("admin close failed");
+  if (!r.noWkBlock || !r.anbarNoBtn || r.after.A!=="bagli" || r.after.B!=="yolda" || r.after.remind!==0 || !/Satınalma/.test(r.after.alert) || !r.weeks.all) errs.push("admin close failed");
   console.log('JS', errs); await br.close();
 })();

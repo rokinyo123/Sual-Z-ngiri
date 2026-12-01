@@ -21,6 +21,6 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   r.heal = await p.evaluate(()=>{ const o = V.order({ status:"yolda", eta:today(), supplier:"A Agro", items:[["Kakao","5 kq"],["Ovaleks","5 kq"]] });
     o.items[0].got=5; o.partAt = new Date().toISOString(); const before = stage(o).t; partDoneFix(); return { before, status:o.status, recv:!!o.recvDone }; });
   console.log(JSON.stringify(r,null,1));
-  if (r.partial.status!=="yolda" || r.mid.status!=="yolda" || !r.auto.recv || r.auto.status==="yolda" || !r.notWork || !r.heal.recv || /0 mal/.test(r.heal.before)) errs.push("auto-close failed");
+  if (r.partial.status!=="yolda" || r.mid.status!=="yolda" || !r.auto.recv || r.auto.status==="yolda" || !r.notWork || r.heal.recv || r.heal.status!=="yolda") errs.push("auto-close failed");   // v110: bu həftə gəlməli olan boş mal bazar gününə qədər gözləyir
   console.log('JS', errs); await br.close();
 })();

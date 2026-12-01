@@ -201,3 +201,11 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Anbarın “Bu gün”ündə `wkBlock` göstərilmir (ötürmə — “Növbəti həftə” — yoxdur).
 - Sifarişlər → Gözlənilir → “⏮ Keçən həftələrdən açıq qalan” başlığında yalnız Admin üçün “⛔ Hamısını bağla — gəlmədi” (`adminCloseOld` → hər sifarişə `adminCloseOrder(o, true)`): boş mallar got=0, `i.ans.closed` → öz həftəsinin Gəlməyən/Az gələn siyahısında və statistikada qalır, xatırlatma (`canAnswer`) getmir, yeni həftədə görünmür. Satınalma + Rəhbərliyə bir xülasə bildirişi. Tək sifariş: “Ətraflı → 🔒 Bağla — gəlmədi”.
 - Test: `tests/v109.js` (v102 testi silindi).
+
+## v110 — Həftə malın GƏLİŞ GÜNÜNƏ görə; bazar bitəndə avtomatik bağlanma; 📅 Həftə yekunu
+- `dueDay(o,i)` = malın öz `eta`sı / sifarişin `eta`sı / yazıldığı gün. `autoWeekClose()` (render hook; anbarlar öz sifarişləri, Satınalma/Rəhbərlik/Admin hamısı): gəliş günü **bitmiş həftəyə** düşən və gəlməyən mal → `got=0`, `ans.closed` (“Həftə bitdi — təmin olunmadı”), `wkAuto`=həftə; hamısı yazılıbsa `finishReceive`, yoxsa sifariş açıq qalır (gəliş günü gələn həftəyə düşən mal **bağlanmır**). Bağlanmış sifarişlərdə həftəsi bitən cavabsız problemlər də `ans.closed` → xatırlatma getmir. `problem()` `wkAuto` malı sifariş açıq olsa da “Gəlmədi” sayır.
+- Sifarişlər: Gələnlər / Gəlməyən / Az gələn həftə filtri `dueDay`-ə görə. Gözlənilir-də köhnə qrup: “⏭ Keçən həftələrdə yazılıb — gəliş günü çatmayıb”. `partDoneFix` boş malı artıq bağlamır.
+- Yeni səhifə **📅 Həftə yekunu** (`tab wk`, `vWeek`; Anbar, İnqilab, Satınalma, Keyfiyyət, Texnoloq, Satış, Üzeyir, Elçin, İstehsalat, Çeşidləmə, Rəhbərlik, Admin): həftə seçicisi; Gəldi/Gəlmədi/Az gəldi sayları; “⏳ bu həftə gəlməli — hələ gəlməyib (bazar bağlanacaq)”, ⛔ Gəlmədi, 🟡 Az gəldi, ↩ Qaytarılmayanlar, ⏭ Növbəti həftəyə keçir, ✅ Gəldi. Anbarlar öz, sifariş verən şöbələr öz (`o.from`), Satınalma/Rəhbərlik/Admin hamısı (anbar filtri).
+- Yeni sifarişdə təkrar xəbərdarlığı: mal artıq açıq sifarişdə gözlənilirsə `confirm`.
+- Telegram bazar 10:00 (`weeklyWhText`): gəliş gününə görə; “bu axşam bağlanır” qeydi; ↩ Qaytarılmayanlar bölməsi. Deploy lazımdır.
+- Testlər: v110 yeni; lrecv/v104/v109/v91 yeni qaydaya uyğunlaşdırıldı.
