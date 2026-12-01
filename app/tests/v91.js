@@ -9,7 +9,7 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   await p.evaluate(()=>{ V.reset(); window.O = V.order({ status:"yolda", eta:today(), supplier:"A Agro", items:[["Kakao","5 kq"],["Lahmacun kağızı","2 kq"],["Ovaleks","5 kq"]] }); O.items[1].eta = O.items[2].eta = plusDays(1); O.items[1].sup = O.items[2].sup = "B firma"; role="Anbar"; tab="home"; homeOpen.add(O.id); render(); });
   const id = await p.evaluate(()=>O.id), r = {};
   await p.click('[data-full="'+id+'-0"]');
-  await p.click('[data-act="receive"][data-id="'+id+'"]'); await p.waitForTimeout(200);
+  await p.evaluate(()=>{ receiveDone(O, ""); render(); }); await p.waitForTimeout(200);   // firma üzrə qəbul kimi qismən qəbul (v108: “Qəbul et” isə hamısını bağlayır)
   r.partial = await p.evaluate(()=>({ status:O.status, recv:!!O.recvDone }));
   r.notWork = await p.evaluate(()=>!myWork().some(x=>x.id===O.id));
   await p.evaluate(()=>{ tab="orders"; osec="aktiv"; oq="#"+O.id; render(); });

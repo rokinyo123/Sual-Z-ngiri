@@ -2584,7 +2584,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v107 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v108 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -4361,8 +4361,9 @@ function orderAct(act, id){
   else if (act==="receive"){
     o.items.forEach((i,k)=>{ const el=$("got-"+id+"-"+k); if (el && el.value!=="") i.got = Math.max(0,num(el.value)); });
     if (!o.items.some(i=>i.got!=null)) return toast("Gələn malların miqdarını yazın (Tam / rəqəm), gəlməyənə “Gəlmədi” basın");
-    // v92: anbar işini bitirir — boş qalan mal “gəlmədi” sayılır (Gəlməyən siyahısına düşür). Yalnız başqa firmadan SONRAKI günə gözlənilən mal açıq qalır.
-    o.items.forEach(i=>{ if (i.got==null && !i.ret && (itemEta(o,i)||today())<=today()) i.got = 0; });
+    // v108: anbar “Qəbul et” basanda sifariş TAM bağlanır — boş qalan HƏR mal “Gəlmədi” sayılır (Satınalmanın yazdığı gəliş günündən asılı olmayaraq; o tarix səhv ola bilər).
+    // Sonra gəlsə — “Gəlməyən”dən qəbul olunur (gecikmə statistikaya düşür).
+    o.items.forEach(i=>{ if (i.got==null && !i.ret) i.got = 0; });
     const n = receiveDone(o, v("rn"));
     toast(n===-1 ? "Gələnlər qəbul olundu · qalanı “Gözlənilir”də qalır" : n ? n+" mal üçün Satınalma cavab verəcək" : techPending(o) ? "Qəbul olundu · Texnoloq yoxlayacaq" : "Hamısı tam qəbul olundu ✓");
   }
