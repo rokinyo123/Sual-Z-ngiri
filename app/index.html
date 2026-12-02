@@ -2203,6 +2203,18 @@ function rtHeal(){
   let ch = 0;
   S.orders.forEach(o=>{ if (o.deleted || (WAREHOUSES.includes(role) && o.wh!==role)) return;
     o.items.forEach(i=>{ if (i.ret && !i.ret.rt && num(i.ret.qty)>0){ rtFromItem(o,i,true); ch++; } }); });
+  // v114: “↩ Qaytarma” bölməsində yazılan qaytarma sifarişin malına bağlanır → mal “Gəlməyən / Az gələn”də qalmır, “↩ Qaytarılan”dadır.
+  // Sifariş seçilməyibsə (ad əl ilə yazılıb) — həmin anbarın son 21 gündə qəbul olunmuş, problemli eyni adlı malı tapılır.
+  (S.rets||[]).forEach(x=>{ if (x.deleted || x.linked || !x.wh || (WAREHOUSES.includes(role) && x.wh!==role)) return;
+    const fx = foldName(x.product||""), from = plusDays(-21).slice(0,10), xd = String(x.at||"").slice(0,10);
+    let o = x.oid ? S.orders.find(z=>z.id===x.oid && !z.deleted) : null, i = null;
+    if (o) i = o.items.find(z=>(x.pid && z.pid===x.pid) || foldName(pname(z.pid))===fx);
+    else if (fx) S.orders.filter(z=>!z.deleted && z.wh===x.wh && z.recvDone && sentDay(z)>=from && sentDay(z)<=xd).sort((a,b)=>b.id-a.id).some(z=>{
+      const k = z.items.find(y=>!y.ret && foldName(pname(y.pid))===fx && /^(Gəlmədi|Az)/.test(problem(z,y))); if (k){ o = z; i = k; } return !!k; });
+    if (!o || !i) return;
+    if (!i.ret) i.ret = { qty: (i.got||0)>0 ? (num(x.qty)||num(i.qty)-(i.got||0)) : num(i.qty), why:x.why||"", at:x.at, by:x.by||x.wh, repl:!!x.repl, rt:x.id, link:true };
+    x.linked = true; if (!x.oid) x.oid = o.id; if (!x.pid) x.pid = i.pid; ch++;
+  });
   if (ch) save();
 }
 function rtSignals(){
@@ -2254,7 +2266,7 @@ function rtRecent(){
   const from = plusDays(-30);
   return S.orders.filter(o=>!o.deleted && o.wh===role && o.recvDone && (o.recvAt||o.last_move||"").slice(0,10)>=from)
     .sort((a,b)=>(b.recvAt||"").localeCompare(a.recvAt||""))
-    .flatMap(o=>o.items.map((i,k)=>({o,i,k})).filter(({i})=>(i.got||0)>0)).slice(0,80);
+    .flatMap(o=>o.items.map((i,k)=>({o,i,k})).filter(({o,i})=>!i.ret && ((i.got||0)>0 || /^(Gəlmədi|Az)/.test(problem(o,i))))).slice(0,80);
 }
 function rtForm(){
   const d = rDraft, fl = '<datalist id="rflist">'+(S.firms||[]).map(f=>'<option value="'+esc(f)+'">').join("")+'</datalist>';
@@ -2287,14 +2299,15 @@ function vRet(){
 function rtAct(d){
   const now = new Date().toISOString(), X = id => rtList().find(x=>x.id===id), txt = id => (rTxt[id]||"").trim();
   const done = msg => { save(); render(); if (msg) toast(msg); return true; };
-  if (d.rtdel){ if (!adminView() || !confirm("Qaytarma yazısı silinsin?")) return true; const x = X(d.rtdel); if (x){ x.deleted = { by:"Admin", at:now }; } return done("Silindi"); }
+  if (d.rtdel){ if (!adminView() || !confirm("Qaytarma yazısı silinsin?")) return true; const x = X(d.rtdel); if (x){ x.deleted = { by:"Admin", at:now };
+    S.orders.forEach(o=>o.items.forEach(i=>{ if (i.ret && i.ret.rt===x.id){ if (i.ret.link) delete i.ret; else i.ret.rt = "del"; } })); } return done("Silindi"); }
   if (d.rttab){ rtTab = d.rttab; render(); return true; }
   if (d.rnew){ rDraft = { rows:[], why:"", repl:null }; rtTab = "new"; render(); return true; }
   if (d.raddrow){ rDraft.rows.push({product:"",qty:"",firm:""}); render(); return true; }
   if (d.rpick){ const k = rDraft.rows.findIndex(r=>r.key===d.rpick);
     if (k>=0) rDraft.rows.splice(k,1);
     else { const [oid,ix] = d.rpick.split("-").map(Number), o = S.orders.find(x=>x.id===oid), i = o && o.items[ix]; if (!i) return true;
-      const u = (prod(i.pid)||{}).unit || ""; rDraft.rows.push({ key:d.rpick, oid, pid:i.pid, product:pname(i.pid), firm:itemSup(o,i)||"", qty:fmtN(i.got)+(u?" "+u:"") }); }
+      const u = (prod(i.pid)||{}).unit || ""; rDraft.rows.push({ key:d.rpick, oid, pid:i.pid, product:pname(i.pid), firm:itemSup(o,i)||"", qty:fmtN(i.got||num(i.qty))+(u?" "+u:"") }); }
     render(); return true; }
   if (d.rdelrow!=null){ rDraft.rows.splice(Number(d.rdelrow),1); render(); return true; }
   if (d.rtopen){ rtOpen.has(d.rtopen) ? rtOpen.delete(d.rtopen) : rtOpen.add(d.rtopen); render(); return true; }
@@ -2660,7 +2673,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v113 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v114 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3509,7 +3522,7 @@ function vOrders(){
   const todayO = S.orders.filter(o=>!o.deleted && o.status!=="redd" && sentDay(o)===today() && fit("all")(o));
   const allO = S.orders.filter(o=>!o.deleted && inRange(sentDay(o)) && fit("all")(o));   // v92: yazılan HƏR sifariş — qəbul olunsa da burada qalır
   // v111: ↩ Qaytarılan — qəbulda qaytarılan və “Qaytarma” bölməsində yazılan mallar (həftə-həftə, yazıldığı günə görə)
-  const retW = (S.rets||[]).filter(x=>!x.deleted && (!W || x.wh===role) && (!REQ.includes(role)) && inWk(String(x.at||"").slice(0,10)) && inRange(String(x.at||"").slice(0,10)))
+  const retW = (S.rets||[]).filter(x=>!x.deleted && (!W || x.wh===role) && (!REQ.includes(role)) && [x.at, x.returned && x.returned.at].some(t=>t && inWk(String(t).slice(0,10)) && inRange(String(t).slice(0,10))))
     .sort((a,b)=>(a.status==="done")-(b.status==="done") || b.at.localeCompare(a.at));
   // v113: Keyfiyyət aktı ilə gələn “↩ Qaytarma təklifi”lər də (anbar “↩ Qaytarıldı” basanda — qaytarıldığı günə görə)
   const qaDay = x => String((x.returned && x.returned.at) || x.at || "").slice(0,10);
