@@ -209,3 +209,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Yeni sifarişdə təkrar xəbərdarlığı: mal artıq açıq sifarişdə gözlənilirsə `confirm`.
 - Telegram bazar 10:00 (`weeklyWhText`): gəliş gününə görə; “bu axşam bağlanır” qeydi; ↩ Qaytarılmayanlar bölməsi. Deploy lazımdır.
 - Testlər: v110 yeni; lrecv/v104/v109/v91 yeni qaydaya uyğunlaşdırıldı.
+
+## v111 — Sifarişlər: “↩ Qaytarılan” bölməsi
+- “🟡 Az gələn”in yanında “↩ Qaytarılan” (`osec qayt`): `S.rets` (qəbulda “Qaytarıldı” basılanlar — `rtFromItem` — və Qaytarma bölməsində yazılanlar), anbar yalnız özününkünü; həftə seçicisi (yazıldığı gün, `inWk`), açıqlar əvvəl; kart `rtCard`. Test: `tests/v111.js`.
+- Firma təsdiqi (firma var/az/yox cavabı) fikri saxlanıldı — sonra.
