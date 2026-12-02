@@ -1,0 +1,22 @@
+const { chromium, devices } = require('playwright');
+const fs = require('fs'), path = require('path');
+const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf8').replace(/^const HELPER = /,'').replace(/;\s*$/,'') + ')');
+(async () => {
+  const br = await chromium.launch(); const ctx = await br.newContext({ ...devices['Pixel 7'], locale:'az-AZ' });
+  const p = await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://127.0.0.1:8799/app/index.html'); await p.evaluate(()=>{localStorage.clear();localStorage.setItem("almond-theme","light");}); await p.reload(); await p.waitForTimeout(2700);
+  await p.evaluate(HELPER);
+  await p.evaluate(()=>{ V.reset(); S.rets=[]; window.O = V.order({ status:"yolda", eta:today(), supplier:"A Agro", items:[["Kakao","10 kq"],["Ovaleks","2 kq"]] }); role="Anbar"; tab="home"; homeOpen.add(O.id); render(); });
+  const id = await p.evaluate(()=>O.id);
+  await p.click('[data-retb="'+id+'-0"]'); await p.fill('#rq-'+id+'-0','4'); await p.fill('#rw-'+id+'-0','çürük'); await p.click('[data-retok="'+id+'-0"]');
+  await p.evaluate(()=>{ homeOpen.add(O.id); render(); });
+  await p.click('[data-full="'+id+'-1"]'); await p.evaluate(()=>{ homeOpen.add(O.id); render(); });
+  if (await p.$('[data-act="receive"][data-id="'+id+'"]')) await p.click('[data-act="receive"][data-id="'+id+'"]');
+  await p.waitForTimeout(150);
+  const r = await p.evaluate(()=>{ rtNew({ wh:"Anbar (İnqilab)", product:"Badam", firm:"X", qty:"1 kq", why:"", repl:false });
+    tab="orders"; osec="qayt"; oq=""; owk=null; render(); const t = document.querySelector('#main').innerText;
+    const btn = document.querySelector('[data-osec="qayt"]'); return { tab: btn && btn.innerText, kakao: t.includes("Kakao"), other: t.includes("Badam"), bar: !!document.querySelector('.wkbar') }; });
+  console.log(JSON.stringify(r));
+  if (!r.tab || !/Qaytarılan\s*1/.test(r.tab) || !r.kakao || r.other || !r.bar) errs.push("qayt tab failed");
+  console.log('JS', errs); await br.close();
+})();
