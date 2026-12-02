@@ -2191,7 +2191,7 @@ function rtNew(f){
 }
 function rtFromItem(o,i,quiet){
   const now = new Date().toISOString(), u = (prod(i.pid)||{}).unit || "";
-  const x = rtNew({ at:i.ret.at||now, wh:o.wh, product:pname(i.pid), pid:i.pid, firm:itemSup(o,i)||"", qty:fmtN(i.ret.qty)+(u?" "+u:""), why:i.ret.why||"", oid:o.id, repl:!!i.ret.repl,
+  const x = rtNew({ ...(quiet ? { id:"h"+o.id+"-"+o.items.indexOf(i) } : {}), at:i.ret.at||now, wh:o.wh, product:pname(i.pid), pid:i.pid, firm:itemSup(o,i)||"", qty:fmtN(i.ret.qty)+(u?" "+u:""), why:i.ret.why||"", oid:o.id, repl:!!i.ret.repl,
     atRecv:true, returned:{ at:i.ret.at||now, by:i.ret.by||o.wh }, status: i.ret.repl ? "repl" : "done", doneAt: i.ret.repl ? undefined : now });
   i.ret.rt = x.id;
   if (quiet) return;
@@ -2660,7 +2660,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v112 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v113 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3511,7 +3511,11 @@ function vOrders(){
   // v111: ↩ Qaytarılan — qəbulda qaytarılan və “Qaytarma” bölməsində yazılan mallar (həftə-həftə, yazıldığı günə görə)
   const retW = (S.rets||[]).filter(x=>!x.deleted && (!W || x.wh===role) && (!REQ.includes(role)) && inWk(String(x.at||"").slice(0,10)) && inRange(String(x.at||"").slice(0,10)))
     .sort((a,b)=>(a.status==="done")-(b.status==="done") || b.at.localeCompare(a.at));
-  const SEC = [["yeni","🆕 Bu gün yazılan",todayO.length],["hamisi","📋 Bütün sifarişlər",allO.length],["aktiv","📦 Gözlənilir",active.length],["geldi","📥 Gəldi · yoxlanır",came.length]].concat(W?[["tam","✅ Gələnlər",full.length+partIn.length]]:[]).concat([["gelmeyen","⛔ Gəlməyən",notCame.length],["az","🟡 Az gələn",short.length],["qayt","↩ Qaytarılan",retW.length]]);
+  // v113: Keyfiyyət aktı ilə gələn “↩ Qaytarma təklifi”lər də (anbar “↩ Qaytarıldı” basanda — qaytarıldığı günə görə)
+  const qaDay = x => String((x.returned && x.returned.at) || x.at || "").slice(0,10);
+  const qaR = (S.qas||[]).filter(x=>!x.deleted && x.kind==="ret" && x.status!=="kept" && (!W || x.wh===role) && !REQ.includes(role) && inWk(qaDay(x)) && inRange(qaDay(x)))
+    .sort((a,b)=>(a.status==="returned")-(b.status==="returned") || qaDay(b).localeCompare(qaDay(a)));
+  const SEC = [["yeni","🆕 Bu gün yazılan",todayO.length],["hamisi","📋 Bütün sifarişlər",allO.length],["aktiv","📦 Gözlənilir",active.length],["geldi","📥 Gəldi · yoxlanır",came.length]].concat(W?[["tam","✅ Gələnlər",full.length+partIn.length]]:[]).concat([["gelmeyen","⛔ Gəlməyən",notCame.length],["az","🟡 Az gələn",short.length],["qayt","↩ Qaytarılan",retW.length+qaR.length]]);
   const F = REQ.includes(role) ? [["all","Mənim sifarişlərim"]] : [["all","Hamısı"],["Anbar","Anbar"],["Anbar (İnqilab)","İnqilab"],["Texnoloq","Texnoloq"],["Satış","Satış"],["Üzeyir","Üzeyir"],["Elçin","Elçin"],["İstehsalat","İstehsalat"],["Çeşidləmə","Çeşidləmə"]];
   const sortR = rs => rs.sort((a,b)=> (!!a.i.ans - !!b.i.ans) || rDate(b).localeCompare(rDate(a)) || b.o.id-a.o.id);
   let body;
@@ -3526,9 +3530,9 @@ function vOrders(){
         return '<div class="irow okr"><div class="in pn">'+thumb(i.pid,1)+'<span><b>'+esc(pname(i.pid))+'</b> <span class="mono q">'+esc(i.qty)+'</span></span><span class="pill p-ok st">'+fmtN(i.got||0)+' gəldi</span></div>'+
           '<div class="rmeta"><button class="linkb mono" data-goorder="'+o.id+'">#'+o.id+'</button> · '+esc(o.supplier||"Firmasız")+' → '+esc(o.wh)+' · '+fmtD(rDate(r))+'</div>'+(rest>0?'<div class="meta">⛔ '+fmtN(rest)+' hələ gəlməyib — “Az gələn”də</div>':'<div class="meta">✓ tam gəldi</div>')+'</div>'; }).join("")+'</div>' : "")+
       '<h3>✅ Tam gələn sifarişlər · '+list.length+'</h3><div class="meta">Hamısı tam gəlib və qəbul olunub. Bu siyahını yalnız '+esc(role)+' görür.</div>'+(list.length ? bySent(list, null, orderBrief) : '<div class="empty">Bu seçimdə tam gələn sifariş yoxdur</div>'); }
-  else if (osec==="qayt"){ const L = retW.filter(x=>!(oq||"").trim() || (x.product+" "+(x.firm||"")).toLowerCase().includes((oq||"").toLowerCase()));
-    body = '<div class="meta">Qaytarılan mallar — qəbulda “↩ Qaytarıldı” basılanlar və “↩ Qaytarma” bölməsində yazılanlar. Basın — ətraflı açılır.</div>'+
-      (L.length ? L.map(rtCard).join("") : '<div class="empty">Bu həftə qaytarılan mal yoxdur</div>')+
+  else if (osec==="qayt"){ const qf = x=>!(oq||"").trim() || (x.product+" "+(x.firm||x.desc||"")).toLowerCase().includes((oq||"").toLowerCase()), L = retW.filter(qf), Q = qaR.filter(qf);
+    body = '<div class="meta">Qaytarılan mallar — qəbulda “↩ Qaytarıldı” basılanlar, “↩ Qaytarma” bölməsində yazılanlar və Keyfiyyətin qaytarma təklifləri. Basın — ətraflı açılır.</div>'+
+      (L.length || Q.length ? L.map(rtCard).join("")+(Q.length ? '<h3>🛡 Keyfiyyət aktı ilə qaytarılanlar · '+Q.length+'</h3>'+Q.map(qaCard).join("") : "") : '<div class="empty">Bu həftə qaytarılan mal yoxdur</div>')+
       (W ? '<button class="nline" data-go="ret"><b>↩ Qaytarma bölməsi</b><span>Yeni qaytarma yazmaq</span><i>Qaytarma →</i></button>' : ""); }
   else if (osec==="hamisi"){ const list = allO.filter(hit).sort((a,b)=>b.created.localeCompare(a.created)||b.id-a.id);
     body = '<div class="meta">Yazılan bütün sifarişlər — gün-gün: nə sifariş edilib, indi hansı mərhələdədir. Qəbul olunan, gəlməyən, qaytarılan — heç biri buradan itmir.</div>'+(list.length ? bySent(list, null, orderBrief) : '<div class="empty">Bu tarixlərdə sifariş yoxdur</div>'); }

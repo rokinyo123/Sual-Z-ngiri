@@ -217,3 +217,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v112 — Qəbulda “↩ Qaytarıldı” dərhal qaytarma yazısı yaradır
 - Əvvəl `rtFromItem` yalnız `finishReceive`-də (sifariş tam bağlananda) çağırılırdı → sifariş açıq qalanda qaytarma “↩ Qaytarılan”a düşmürdü. İndi `retItem` dərhal `rtFromItem(o,i)` çağırır (`at` = qaytarma vaxtı; Satınalma/Rəhbərliyə xəbər dərhal). “geri al” (`retundo`) bağlı yazını `deleted` edir.
 - `rtHeal()` (render hook, anbar öz sifarişləri / Admin): `i.ret` olub `i.ret.rt` olmayan köhnə qaytarmalar üçün yazını səs-küysüz (`quiet`) yaradır. Test: `tests/v112.js`.
+
+## v113 — “↩ Qaytarılan”da Keyfiyyət qaytarma təklifləri də
+- Qaytarmanın 3-cü yolu — Keyfiyyət aktı “↩ Qaytarma təklifi” (`S.qas`, `kind ret`; anbar `qdone` ilə “↩ Qaytarıldı” basır) — əvvəl bu bölməyə düşmürdü. İndi `qaR` (qaytarıldığı gün / yazıldığı gün, həftə filtri, `kept` istisna) ayrıca başlıqla `qaCard` ilə göstərilir, say tabda cəmlənir.
+- `rtHeal` yazısı sabit id (`h<sifariş>-<mal>`) ilə yaradılır — iki cihaz eyni anda bərpa etsə dublikat olmur.
