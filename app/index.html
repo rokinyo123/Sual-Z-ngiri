@@ -1618,7 +1618,7 @@ function renderTabs(){
 }
 function render(){
   requestAnimationFrame(()=>{ const b = document.querySelector("#tabs button.on"); if (b && b.scrollIntoView) b.scrollIntoView({inline:"nearest",block:"nearest"}); });
-  noorderFix(); arrSplitFix(); autoWeekClose(); partDoneFix(); autoMissing(); stuckSignals(); qcSignals(); taskSignals(); meetSignals(); qaSignals(); rtSignals(); expirySignals(); reportSignals(); pushNotify(); dlDone = false;
+  noorderFix(); arrSplitFix(); autoWeekClose(); rtHeal(); partDoneFix(); autoMissing(); stuckSignals(); qcSignals(); taskSignals(); meetSignals(); qaSignals(); rtSignals(); expirySignals(); reportSignals(); pushNotify(); dlDone = false;
   document.documentElement.style.setProperty("--dc", DEPT_C[role] || DEPT_C.Anbar);
   renderTabs();
   $("main").innerHTML = { home:vHome, notif:vNotif, firm:vFirm, ledger:vLedger, xam:vXam, qc:vQc, buy:vBuy, prob:vProb, orders:vOrders, new:vNew, days:vDays, catalog:vCatalog, res:vRes, arch:vArch, tasks:vTasks, tcal:vTcal, meet:vMeet, qa:vQa, ret:vRet, exp:vExp, chat:vChat, wk:vWeek }[tab]();
@@ -2189,12 +2189,21 @@ function rtNew(f){
   const x = Object.assign({ id: Date.now().toString(36)+Math.random().toString(36).slice(2,5), by:role, at:now, since:now, status:"open" }, f);
   (S.rets = S.rets||[]).push(x); return x;
 }
-function rtFromItem(o,i){
+function rtFromItem(o,i,quiet){
   const now = new Date().toISOString(), u = (prod(i.pid)||{}).unit || "";
-  const x = rtNew({ wh:o.wh, product:pname(i.pid), pid:i.pid, firm:itemSup(o,i)||"", qty:fmtN(i.ret.qty)+(u?" "+u:""), why:i.ret.why||"", oid:o.id, repl:!!i.ret.repl,
+  const x = rtNew({ at:i.ret.at||now, wh:o.wh, product:pname(i.pid), pid:i.pid, firm:itemSup(o,i)||"", qty:fmtN(i.ret.qty)+(u?" "+u:""), why:i.ret.why||"", oid:o.id, repl:!!i.ret.repl,
     atRecv:true, returned:{ at:i.ret.at||now, by:i.ret.by||o.wh }, status: i.ret.repl ? "repl" : "done", doneAt: i.ret.repl ? undefined : now });
   i.ret.rt = x.id;
+  if (quiet) return;
   notify(["Satınalma","Rəhbərlik"], "late", "↩ Qəbulda qaytarıldı · "+x.product+" · #"+o.id, (x.firm||"Firmasız")+" → "+o.wh+" · "+x.qty+(x.why?" · "+x.why:"")+(x.repl?" — yerinə yenisi istənir, gəliş gününü yazın":""), [], o.id);
+}
+// v112: qəbulda “Qaytarıldı” basılıb, amma qaytarma yazısı yaranmayıbsa (sifariş hələ bağlanmayıb) — indi yaradılır
+function rtHeal(){
+  if (!(WAREHOUSES.includes(role) || adminView())) return;
+  let ch = 0;
+  S.orders.forEach(o=>{ if (o.deleted || (WAREHOUSES.includes(role) && o.wh!==role)) return;
+    o.items.forEach(i=>{ if (i.ret && !i.ret.rt && num(i.ret.qty)>0){ rtFromItem(o,i,true); ch++; } }); });
+  if (ch) save();
 }
 function rtSignals(){
   if (!["Satınalma","Rəhbərlik","Anbar","Anbar (İnqilab)"].includes(role)) return;
@@ -2651,7 +2660,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v111 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v112 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3145,7 +3154,8 @@ function retItem(key){
   i.got = Math.max(0, base - i.ret.qty);
   delete openAct[key];
   addLog(o, "Qəbulda qaytarıldı", pname(i.pid)+" "+fmtN(i.ret.qty)+" — "+why);
-  save(); render(); toast(pname(i.pid)+": "+fmtN(i.ret.qty)+" qaytarıldı · qəbulu bitirəndə “Qaytarma” bölməsinə düşəcək");
+  rtFromItem(o,i);   // v112: dərhal “↩ Qaytarma” / “↩ Qaytarılan”a düşür, Satınalmaya xəbər gedir
+  save(); render(); toast(pname(i.pid)+": "+fmtN(i.ret.qty)+" qaytarıldı · “Qaytarılan” siyahısına düşdü");
 }
 function otherFirm(key){
   const [o,i] = itemOf(key); if (!o || !i) return;
@@ -4123,7 +4133,9 @@ $("main").addEventListener("click", e => {
   if (d.otherok){ otherFirm(d.otherok); return; }
   if (d.retb){ openAct[d.retb] = openAct[d.retb]==="ret" ? null : "ret"; keep(()=>{}); return; }
   if (d.retok){ retItem(d.retok); return; }
-  if (d.retundo){ const [o,i] = itemOf(d.retundo); if (i && !o.recvDone){ i.got = (i.got||0) + (i.ret?i.ret.qty:0); delete i.ret; addLog(o,"Qaytarma geri alındı",pname(i.pid)); keep(()=>{}); } return; }
+  if (d.retundo){ const [o,i] = itemOf(d.retundo); if (i && !o.recvDone){ i.got = (i.got||0) + (i.ret?i.ret.qty:0);
+    if (i.ret && i.ret.rt){ const x = (S.rets||[]).find(z=>z.id===i.ret.rt); if (x) x.deleted = { by:role, at:new Date().toISOString(), undo:true }; }
+    delete i.ret; addLog(o,"Qaytarma geri alındı",pname(i.pid)); keep(()=>{}); } return; }
   if (d.gnone){ const el=$("got-"+d.gnone); if (el){ el.value = 0; paintGot(el); saveGot(el); } return; }
   // Texnoloq
   if (d.techdue){ const [o,i]=itemOf(d.techdue); const v=($("td-"+d.techdue)||{}).value; if (!v) return toast("Günü seçin");
