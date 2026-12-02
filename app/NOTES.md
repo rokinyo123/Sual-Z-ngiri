@@ -221,3 +221,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v113 — “↩ Qaytarılan”da Keyfiyyət qaytarma təklifləri də
 - Qaytarmanın 3-cü yolu — Keyfiyyət aktı “↩ Qaytarma təklifi” (`S.qas`, `kind ret`; anbar `qdone` ilə “↩ Qaytarıldı” basır) — əvvəl bu bölməyə düşmürdü. İndi `qaR` (qaytarıldığı gün / yazıldığı gün, həftə filtri, `kept` istisna) ayrıca başlıqla `qaCard` ilə göstərilir, say tabda cəmlənir.
 - `rtHeal` yazısı sabit id (`h<sifariş>-<mal>`) ilə yaradılır — iki cihaz eyni anda bərpa etsə dublikat olmur.
+
+## v114 — “↩ Qaytarma” bölməsində yazılan qaytarma sifarişin malına bağlanır
+- Əvvəl Qaytarma bölməsində yazılan qaytarma (`S.rets`) sifarişin malına toxunmurdu → mal “⛔ Gəlməyən / 🟡 Az gələn”də qalırdı (#222). İndi `rtHeal` hər qaytarma yazısını malına bağlayır: `oid`/`pid` varsa birbaşa; ad əl ilə yazılıbsa — həmin anbarın son 21 gündə qəbul olunmuş, “Gəlmədi/Az” olan eyni adlı malı (ən yeni sifariş). Malda `i.ret = {…, rt, link:true}` (miqdar: gəlməyibsə sifarişin tam miqdarı) → `problem()` boş, mal “↩ Qaytarılan”da. Yazıda `linked`.
+- Qaytarma seçicisi (`rtRecent`) indi “Gəlmədi/Az” malları da göstərir. “↩ Qaytarılan” həftəsi: yazıldığı **və ya** qaytarıldığı gün. Admin qaytarma yazısını silsə bağlı `i.ret` da silinir. Test: `tests/v114.js`.
