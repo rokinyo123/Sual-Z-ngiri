@@ -21,7 +21,11 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
     const y=new Date(Date.now()-864e5).toISOString(); o.items[0].ret={qty:2,why:"",at:y,by:"Anbar"}; o.items[0].got=3;
     role="Anbar"; tab="orders"; osec="qayt"; owk=null; render(); const x=S.rets.filter(z=>!z.deleted);
     return { n:x.length, at:x[0]&&x[0].at===y, shown: document.querySelector('#main').innerText.includes("Jelatin") }; });
-  console.log(JSON.stringify({a,c,d}));
+  // 4) v113: Keyfiyyət qaytarma təklifi, anbar “Qaytarıldı” basıb — Qaytarılan-da görünür
+  const e = await p.evaluate(()=>{ const n=new Date().toISOString(); S.qas=[{ id:"q1", kind:"ret", product:"Limon suyu", desc:"", qty:"3", sev:"mid", wh:"Anbar", by:"Keyfiyyət", at:n, since:n, status:"returned", returned:{by:"Anbar",at:n}, ret:{date:today()} }];
+    role="Anbar"; tab="orders"; osec="qayt"; owk=null; render(); return document.querySelector('#main').innerText.includes("Limon suyu"); });
+  console.log(JSON.stringify({a,c,d,e}));
+  if (!e) errs.push("qa ret not shown");
   if (a.n!==1 || !a.open || !a.kakao) errs.push("immediate failed");
   if (!c) errs.push("undo failed");
   if (d.n!==1 || !d.at || !d.shown) errs.push("heal failed");
