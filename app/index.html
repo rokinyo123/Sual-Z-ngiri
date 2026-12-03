@@ -1188,7 +1188,9 @@ const ANS_H = 12;
 const ansSince = (o,i) => (i.unav&&i.unav.at) || (i.notFound&&i.notFound.at) || (i.qc==="bad" ? o.qcAt : "") || (i.techRes==="bad" ? (i.techAt||o.last_move) : "") || o.recvAt || o.last_move || o.created;
 const ansLeftH = (o,i) => 1e9;   // v100: gəlməyən mala səbəb / cavab tələb olunmur — vaxt həddi yoxdur, Satınalmaya hər gün xatırladılır
 const ansLate = (o,i) => !i.ans && !!problem(o,i) && canAnswer(o,i) && ansLeftH(o,i) < 0;
-const needsAnswer = o => o.items.some(i=>problem(o,i) && !i.ans && !(o.recvDone && laterArrived(i,0,o)));
+// v115: gəlməyən / az gələn / tapılmayan mala Satınalmadan cavab TƏLƏB OLUNMUR — sifariş bağlanır, mal “Gəlməyən / Az gələn” və statistikaya düşür, Satınalma sadəcə görür
+const MISS_PR = /^(Gəlmədi|Az gəldi|Satınalma: mal yoxdur|Təchizatçı tapmadı)/;
+const needsAnswer = o => o.items.some(i=>{ const pr = problem(o,i); return pr && !MISS_PR.test(pr) && !i.ans && !(o.recvDone && laterArrived(i,0,o)); });
 // Sifariş indi kimdə gözləyir və nə qədərdir; vaxt həddini keçibsə — "ilişib"
 function waitOn(o){
   if (o.status==="redd" || o.deleted) return null;
@@ -1386,7 +1388,7 @@ function stage(o){
   if (o.status==="anbar") return hasQC(o) && !o.qcAt ? (qcLate(o) ? {k:"chk", t:"Keyfiyyət gecikir · "+o.wh+" şərti qəbul edə bilər"} : {k:"chk", t:"Gəldi · Keyfiyyət yoxlayır"}) : {k:"chk", t:"Gəldi · "+o.wh+" qeyd edir"};
   if (needsAnswer(o)) return {k:"bad", t:"Satınalmanın cavabı gözlənilir"};
   if (techPending(o)){ const d = o.items.filter(i=>techReady(o,i)).map(i=>i.techDue).filter(Boolean).sort()[0]; return {k: d && daysTo(d)<0 ? "bad" : "chk", t:"Texnoloqda"+(d?" · cavab "+fmtD(d).slice(0,5)+(daysTo(d)<0?" keçib":""):"")}; }
-  if (o.items.some(i=>problem(o,i) && !laterArrived(i,0,o))) return {k:"bad", t:"Natamam · cavablandı"};
+  if (o.items.some(i=>problem(o,i) && !laterArrived(i,0,o))) return {k:"bad", t:"Bağlandı · bəzi mallar gəlmədi / az gəldi"};
   return {k:"ok", t: o.items.some(i=>problem(o,i)) ? "Tam qəbul olundu · qalanı sonra gəldi" : "Tam qəbul olundu"};
 }
 const STAGES = [["buy","Satınalmada"],["wait","Gözlənilir"],["chk","Yoxlanır"],["bad","Problem"],["ok","Tam"]];
@@ -2673,7 +2675,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v114 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v115 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -2888,12 +2890,14 @@ function itemRow(o,i,k,st){
   const pr = problem(o,i);
   if (pr){
     if (i.ans) cells.push('<div class="cell"><span class="cl">Satınalma</span><span class="pill '+(i.ans.closed?'p-mute':i.ans.none?'p-bad':'p-info')+'">'+(i.ans.closed?'🔒 Admin bağladı':i.ans.none?'✗ Mal tapılmır':i.ans.sub?'🔄 əvəzinə '+esc(pname(i.ans.sub)):'📅 '+fmtD(i.ans.date)+' gələcək')+'</span>'+(i.ans.sub?' <span class="meta">'+fmtD(i.ans.date)+'</span>':"")+(i.ans.note?' <span class="meta">'+esc(i.ans.note)+'</span>':"")+(i.ans.follow?' <button class="linkb mono" data-goorder="'+i.ans.follow+'">#'+i.ans.follow+'</button>':"")+'</div>');
+    else if (role==="Satınalma" && canAnswer(o,i) && MISS_PR.test(pr)) cells.push('<div class="cell ans"><span class="cl">Satınalma · istəsəniz yeni tarix (məcburi deyil)</span>'+ansForm(key,i)+'</div>');
     else if (role==="Satınalma" && canAnswer(o,i)) cells.push('<div class="cell ans"><span class="cl">Satınalmanın cavabı</span>'+ansForm(key,i)+'</div>');
+    else if (MISS_PR.test(pr)) {}   // v115: cavab gözlənilmir — mal Gəlməyən / Az gələn siyahısındadır
     else cells.push('<div class="cell"><span class="cl">Satınalma</span><span class="meta">cavab gözlənilir'+(canAnswer(o,i)?"":" · "+waitWhy(o,i))+'</span></div>');
   }
   return '<div class="irow '+rowCls(st)+'"><div class="in pn">'+thumb(i.pid,1)+'<span><b>'+esc(pname(i.pid))+'</b>'+(psize(i.pid)?' <span class="sz">'+esc(psize(i.pid))+'</span>':"")+' <span class="mono q">'+esc(i.qty)+'</span>'+(multi?' <span class="pill p-info">'+esc(i.sup)+(i.eta?' · '+fmtD(i.eta).slice(0,5):'')+'</span>':'')+leftTag(i)+depTag(i)+(i.added?' <span class="addtag">+</span>':"")+'</span><span class="pill '+st[1]+' st">'+esc(st[0])+'</span></div>'+cells.join("")+((problem(o,i)&&!i.ans)||techReady(o,i) ? adminBar(o,k) : "")+'</div>';
 }
-const ansForm = (key,i) => '<input id="an-'+key+'" class="qw" placeholder="Açıqlama (məcburi): niyə gəlmədi? məs. firmada qurtarıb, maşın gecikdi">'+
+const ansForm = (key,i) => '<input id="an-'+key+'" class="qw" placeholder="Qeyd (istəyə görə)">'+
   '<div class="ansopt"><div class="lbl">📅 Gələcəksə — yeni tarix</div><div class="dt"><input type="date" id="ad-'+key+'" value="'+plusDays(1)+'" min="'+today()+'" aria-label="Nə vaxt gələcək"><input id="aq-'+key+'" value="'+esc(remainQty(i))+'" aria-label="Miqdar"></div>'+
   '<input id="as-'+key+'" list="plist" placeholder="🔄 Əvəzində başqa mal (istəyə görə)">'+datalistOnce()+
   '<button class="pri" data-answer="'+key+'">Yeni tarixlə gələcək → Anbar gözləsin</button></div>'+
@@ -3222,7 +3226,6 @@ function lateRecv(key){
 function answerItem(key){
   const [oid,k] = key.split("-").map(Number), o = S.orders.find(x=>x.id===oid), i = o.items[k];
   const date = $("ad-"+key).value, subN = $("as-"+key).value.trim(), qty = $("aq-"+key).value.trim() || i.qty, note = $("an-"+key).value.trim();
-  if (!note){ $("an-"+key).focus(); return toast("Açıqlamanı yazın: niyə gəlmədi?"); }
   if (!date) return toast("Nə vaxt gələcəyini seçin");
   const sub = subN ? ensureProd(subN) : "";
   let f = S.orders.find(x=>x.parent===o.id && x.eta===date && x.status==="yolda" && !x.items.some(y=>y.qc||y.got!=null));
