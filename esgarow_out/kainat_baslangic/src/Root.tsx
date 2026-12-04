@@ -19,7 +19,7 @@ export const RemotionRoot: React.FC = () => (
       return { durationInFrames: Math.ceil(sec * FPS) };
     }}
   />
-  {/* Reklam: 9:16, 30 fps, 5 s (150 kadr) */}
-  <Composition id="BusinessPromoAd" component={BusinessPromoAd} width={1080} height={1920} fps={30} durationInFrames={150} />
+  {/* Reklam: 9:16, 30 fps, 10 s (300 kadr) */}
+  <Composition id="BusinessPromoAd" component={BusinessPromoAd} width={1080} height={1920} fps={30} durationInFrames={300} />
   </>
 );
