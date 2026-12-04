@@ -2,9 +2,11 @@ import React from "react";
 import { Composition, staticFile } from "remotion";
 import { getAudioDurationInSeconds } from "@remotion/media-utils";
 import { FirstScene, FPS } from "./FirstScene";
+import { BusinessPromoAd } from "./BusinessPromoAd";
 
 // Səhnənin uzunluğu səs faylından avtomatik götürülür (3456.mp4 ≈ 36.86 s).
 export const RemotionRoot: React.FC = () => (
+  <>
   <Composition
     id="FirstScene"
     component={FirstScene}
@@ -17,4 +19,7 @@ export const RemotionRoot: React.FC = () => (
       return { durationInFrames: Math.ceil(sec * FPS) };
     }}
   />
+  {/* Reklam: 9:16, 30 fps, 5 s (150 kadr) */}
+  <Composition id="BusinessPromoAd" component={BusinessPromoAd} width={1080} height={1920} fps={30} durationInFrames={150} />
+  </>
 );
