@@ -1,0 +1,19 @@
+{
+  "name": "kainat-baslangic",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio src/index.ts --browser-executable=/opt/pw-browsers/chromium",
+    "render": "remotion render src/index.ts FirstScene out/sehne1.mp4 --browser-executable=/opt/pw-browsers/chromium",
+    "still": "remotion still src/index.ts FirstScene out/still.png --browser-executable=/opt/pw-browsers/chromium"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.242",
+    "@remotion/google-fonts": "4.0.242",
+    "@remotion/media-utils": "4.0.242",
+    "@types/react": "^18.3.12",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.242",
+    "typescript": "^5.6.3"
+  }
+}
