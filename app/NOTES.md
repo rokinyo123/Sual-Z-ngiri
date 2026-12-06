@@ -229,3 +229,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v115 — Gəlməyən / az gələn mala Satınalmadan cavab TƏLƏB OLUNMUR
 - Sahibin qaydası: mal gəlməyəndə və ya az gələndə sifariş “Satınalmanın cavabı gözlənilir”də donmur. “Qəbul et” → sifariş bağlanır (arxivə), mal “⛔ Gəlməyən” / “🟡 Az gələn” siyahısına və statistikaya düşür; Satınalma sadəcə görür (Satınalma səhifəsində “Gəlməyən mallar — istəsəniz yeni tarix yazın”, Telegramda xatırlatma kimi).
 - `MISS_PR` (Gəlmədi / Az gəldi / mal yoxdur / tapmadı) `needsAnswer`-dən çıxarıldı. Keyfiyyət/Texnoloq rəddi əvvəlki kimi cavab tələb edir. Kartda bu mallar üçün “cavab gözlənilir” yazılmır; Satınalmaya forma “istəsəniz yeni tarix (məcburi deyil)” kimi görünür, açıqlama məcburi deyil. Status: “Bağlandı · bəzi mallar gəlmədi / az gəldi”. Test: `tests/v115.js`.
+
+## v116 — Həftə yekunu: “📥 Excel-ə yüklə: gəlməyən və az gələn”
+- `wkExcel()`: seçilən həftənin (`wyA`) gəlməyən (`R.miss` + gözlənilən `R.open` — cari həftədə “bu axşam bağlanır” qeydi ilə) və az gələn (`R.short`) malları xlsx-ə: Anbar, Vəziyyət, Mal, Sifariş, Gələn, Əskik, Vahid, Firma, Sifariş №, Gəliş günü, Sifarişi verən, Yazılıb. Satınalma/Rəhbərlik/Admin — hər iki anbar (seçicidən asılı olmayaraq); anbar — özününkü. Həftəni bağlamazdan / silməzdən əvvəl siyahını saxlamaq üçün.
+- Test: `tests/v116.js` (CDN olmayanda `XLSX_JS=…/xlsx.full.min.js` ilə işə salın, yoxsa keçir). Qeyd: v104 və v106 bazar günü tarixə görə düşür (əvvəldən) — kod səhvi deyil.
