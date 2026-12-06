@@ -2351,6 +2351,25 @@ function rtAct(d){
 // ===================== 📅 Həftə yekunu (v110) =====================
 // Hər şöbə öz sifarişləri üzrə: həftədə (malın GƏLİŞ GÜNÜNƏ görə) nə gəldi, nə gəlmədi, nə az gəldi, nə qaytarılmadı, nə növbəti həftəyə keçdi.
 let wyA = null, wyW = "all";
+// v116: seçilən həftənin gəlməyən / az gələn malları Excel-ə (Satınalma/Rəhbərlik/Admin — hər iki anbar; anbar — özününkü)
+function wkExcel(){
+  if (!window.XLSX) return toast("Excel yüklənmədi — internetə baxın və 🔄 basın");
+  const cur = monday(today()), a = wyA || cur, b = addD(a,6), live = a===cur, keep = wyW;
+  if (["Satınalma","Rəhbərlik","Admin"].includes(role)) wyW = "all";
+  const R = wkRows(a); wyW = keep;
+  const u = i => (prod(i.pid)||{}).unit || "";
+  const row = (r, st) => { const q = num(r.i.qty), g = r.i.got==null ? 0 : num(r.i.got);
+    return { "Anbar": r.o.wh, "Vəziyyət": st, "Mal": pname(r.i.pid), "Sifariş": q, "Gələn": g, "Əskik": Math.max(0, +(q-g).toFixed(3)), "Vahid": u(r.i),
+      "Firma": itemSup(r.o,r.i) || "Firmasız", "Sifariş №": r.o.id, "Gəliş günü": fmtD(r.d), "Sifarişi verən": r.o.from || "", "Yazılıb": fmtD(sentDay(r.o)) }; };
+  const L = R.miss.map(r=>row(r,"Gəlmədi")).concat(R.open.map(r=>row(r, live ? "Gəlmədi (hələ gözlənilir — bu axşam bağlanır)" : "Gəlmədi"))).concat(R.short.map(r=>row(r,"Az gəldi")))
+    .sort((x,y)=>x["Anbar"].localeCompare(y["Anbar"]) || x["Vəziyyət"].localeCompare(y["Vəziyyət"]) || x["Firma"].localeCompare(y["Firma"]));
+  if (!L.length) return toast("Bu həftə gəlməyən və az gələn mal yoxdur");
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(L);
+  ws["!cols"] = [16,30,28,9,9,9,7,22,10,12,14,12].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws, "Gəlməyən və az gələn");
+  XLSX.writeFile(wb, "Gelmeyen-az-gelen_"+a+"_"+b+".xlsx");
+  toast(L.length+" mal Excel-ə yazıldı");
+}
 function wkRows(a){
   const b = addD(a,6), mine = o => WAREHOUSES.includes(role) ? o.wh===role : ["Satınalma","Rəhbərlik","Admin"].includes(role) ? (wyW==="all" || o.wh===wyW) : o.from===role;
   const R = { came:[], miss:[], short:[], next:[], open:[] };
@@ -2372,7 +2391,8 @@ function vWeek(){
   const sec = (t, L, f) => '<h3>'+t+' · '+L.length+'</h3>'+(L.length ? '<div class="irows">'+L.map(f).join("")+'</div>' : '<div class="empty">Yoxdur</div>');
   const lbl = (a===cur ? "Bu həftə · " : a===addD(cur,-7) ? "Keçən həftə · " : "")+fmtD(a).slice(0,5)+" – "+fmtD(b).slice(0,5);
   const WS = ["Satınalma","Rəhbərlik","Admin"].includes(role) ? '<div class="seg">'+[["all","Hamısı"],["Anbar","Anbar"],["Anbar (İnqilab)","İnqilab"]].map(([k,l])=>'<button class="'+(wyW===k?"on":"")+'" data-wyw="'+k+'">'+l+'</button>').join("")+'</div>' : "";
-  return '<h2>📅 Həftə yekunu</h2>'+WS+
+  const XL = '<button class="sm" data-wyxls="1">📥 Excel-ə yüklə: gəlməyən və az gələn'+(["Satınalma","Rəhbərlik","Admin"].includes(role)?' (Anbar + İnqilab)':'')+'</button>';
+  return '<h2>📅 Həftə yekunu</h2>'+WS+XL+
     '<div class="wkbar"><button class="sm" data-wya="-1" aria-label="Əvvəlki həftə">‹</button><b>📅 '+lbl+'</b><button class="sm" data-wya="1"'+(a>=cur?" disabled":"")+' aria-label="Növbəti həftə">›</button></div>'+
     '<div class="meta">Mallar <b>gəliş gününə</b> görə həftəyə düşür. '+(live ? 'Həftə bazar günü bitir — gəliş günü bu həftə olub gəlməyən mallar avtomatik “gəlmədi” sayılıb bağlanır; gəliş günü gələn həftəyə düşən mal qalır.' : 'Həftə bağlanıb.')+'</div>'+
     '<div class="pipe wh3"><button class="ok"><b>'+R.came.length+'</b><span>Gəldi</span></button><button class="bad"><b>'+(R.miss.length+(live?0:R.open.length))+'</b><span>Gəlmədi</span></button><button class="wait"><b>'+R.short.length+'</b><span>Az gəldi</span></button></div>'+
@@ -2675,7 +2695,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v115 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v116 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -4260,6 +4280,7 @@ $("main").addEventListener("click", e => {
   if (d.act==="del") return sure(t, ()=>deleteOrder(Number(d.id)));
   if (d.wya){ const cur = monday(today()), a = wyA || cur; wyA = addD(a, 7*Number(d.wya)); if (wyA >= cur) wyA = null; render(); return; }
   if (d.wyw){ wyW = d.wyw; render(); return; }
+  if (d.wyxls){ wkExcel(); return; }
   if (d.admold){ if (!adminView()) return; return sure(t, ()=>adminCloseOld()); }
   if (d.act==="aclose"){ const o = S.orders.find(x=>x.id===Number(d.id)); if (o) return sure(t, ()=>adminCloseOrder(o)); return; }
   if (d.aclose){ const [o,i] = itemOf(d.aclose); return sure(t, ()=>{ adminCloseItem(o,i); save(); render(); toast(pname(i.pid)+" bağlandı"); }); }
