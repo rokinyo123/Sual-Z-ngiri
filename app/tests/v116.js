@@ -18,5 +18,12 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   console.log(JSON.stringify(rows.map(r=>[r["Anbar"],r["Vəziyyət"],r["Mal"],r["Əskik"]])));
   const has = (w,m)=>rows.some(r=>r["Anbar"]===w && r["Mal"].startsWith(m));
   if (!XLSX || !has("Anbar","Darçın") || !has("Anbar","Fındıq") || !has("Anbar (İnqilab)","Ovaleks") || has("Anbar","Kakao")) errs.push("excel failed");
+  // v117: gözlənilənlər
+  await p.evaluate(()=>{ const y = V.order({ status:"yolda", eta:today(), supplier:"Bal", items:[["Un şəkərbura","120 kq"],["Vanil","1 l",{got:1}]] }); const z = V.order({ status:"acik", items:[["Şokolad tünd","40 kq"]] }); z.wh="Anbar (İnqilab)"; render(); });
+  const [dl2] = await Promise.all([p.waitForEvent('download',{timeout:8000}), p.click('[data-awxls]')]);
+  const rows2 = await p.evaluate(async b64 => { const wb = XLSX.read(b64,{type:"base64"}); return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]); }, fs.readFileSync(await dl2.path()).toString('base64'));
+  console.log(JSON.stringify(rows2.map(r=>[r["Anbar"],r["Vəziyyət"],r["Mal"]])));
+  const h2 = (w,m)=>rows2.some(r=>r["Anbar"]===w && r["Mal"].startsWith(m));
+  if (!h2("Anbar","Un şəkərbura") || h2("Anbar","Vanil") || !h2("Anbar (İnqilab)","Şokolad")) errs.push("await excel failed");
   console.log('JS', errs); await br.close();
 })();

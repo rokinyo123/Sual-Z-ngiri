@@ -233,3 +233,6 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v116 — Həftə yekunu: “📥 Excel-ə yüklə: gəlməyən və az gələn”
 - `wkExcel()`: seçilən həftənin (`wyA`) gəlməyən (`R.miss` + gözlənilən `R.open` — cari həftədə “bu axşam bağlanır” qeydi ilə) və az gələn (`R.short`) malları xlsx-ə: Anbar, Vəziyyət, Mal, Sifariş, Gələn, Əskik, Vahid, Firma, Sifariş №, Gəliş günü, Sifarişi verən, Yazılıb. Satınalma/Rəhbərlik/Admin — hər iki anbar (seçicidən asılı olmayaraq); anbar — özününkü. Həftəni bağlamazdan / silməzdən əvvəl siyahını saxlamaq üçün.
 - Test: `tests/v116.js` (CDN olmayanda `XLSX_JS=…/xlsx.full.min.js` ilə işə salın, yoxsa keçir). Qeyd: v104 və v106 bazar günü tarixə görə düşür (əvvəldən) — kod səhvi deyil.
+
+## v117 — “📥 Excel-ə yüklə: gözlənilənlər”
+- `awaitExcel()`: hələ gəlməyən bütün sifarişlərin malları (status acik / yolda / istek / anbar; qismən gələndə yalnız gəlməyən mal) — Anbar, Vəziyyət (Satınalmada / Yolda / Gecikir / Gəldi·yoxlanır / Anbardan istək), Mal, Miqdar, Vahid, Firma, Sifariş №, Gəliş günü, Həftə (keçən / bu / növbəti), Sifarişi verən, Yazılıb. Düymə: Həftə yekunu və Sifarişlər → 📦 Gözlənilir. Satınalma/Rəhbərlik/Admin — hər iki anbar; anbar — özününkü. Test: `tests/v116.js`.
