@@ -1050,6 +1050,7 @@ const canAdminClose = o => adminView() && !o.deleted && o.status!=="redd" && !ar
 function adminCloseItem(o,i){
   const now = new Date().toISOString();
   if (problem(o,i) && !i.ans) i.ans = { closed:true, note:"Admin bağladı", by:role, at:now };
+  else if (problem(o,i) && i.ans && !i.ans.closed){ i.ans.prev = Object.assign({}, i.ans); i.ans.closed = true; delete i.ans.follow; i.wkClose = i.wkClose || { at:now, by:role, week:monday(today()), rem:Math.max(0,num(i.qty)-(i.got||0)), open:!(i.got>0), admin:true }; }   // v118: Satınalma tarix yazıbsa da Admin bağlaya bilir
   if (i.tech && !i.techRes) i.tech = false;
   addLog(o, "Admin malı bağladı", pname(i.pid));
 }
@@ -1431,7 +1432,8 @@ function laterArrived(i, d, o){
   // Satınalma cavab yazmayıbsa: həmin anbara eyni mal sonradan başqa sifarişlə tam gəlibsə — o da sayılır
   // v81: başqa sifarişlə eyni malın gəlməsi artıq avtomatik "gəldi" sayılmır (səhvən gəlməyən malı gizlədirdi) — sonradan gələni anbar özü qəbul edir
   if (!i.ans || !i.ans.follow || d>5) return false;
-  const f = S.orders.find(x=>x.id===Number(i.ans.follow)); if (!f || !f.recvDone || f.status==="redd") return false;
+  const f = S.orders.find(x=>x.id===Number(i.ans.follow)); if (!f || f.deleted || !f.recvDone || f.status==="redd") return false;
+  return true;   // v118: davam sifarişi qəbul olunubsa, mal artıq ORADA izlənir (gəlməyibsə — o sifarişin Gəlməyən sətri); köhnə sətir ikiqat sayılmır
   const pid = Number(i.ans.sub || i.pid);
   const fi = f.items.filter(x=>Number(x.pid)===pid && (i.ans.sub ? Number(x.was)===Number(i.pid) : !x.was || Number(x.was)===Number(i.pid)));
   return fi.length>0 && fi.every(x=>!problem(f,x) || laterArrived(x,d+1));
@@ -1471,7 +1473,7 @@ function resRow(r){
   const lh = (i.lateRecv||[]).length ? '<div class="spn">📦 Sonradan gəldi: '+i.lateRecv.map(x=>fmtN(x.qty)+" · "+fmtD(x.at.slice(0,10)).slice(0,5)+" ("+x.days+" gün gec)").join(", ")+'</div>' : "";
   return '<div class="irow '+cls+'"><div class="in pn">'+thumb(i.pid,1)+'<span><b>'+esc(pname(i.pid))+'</b>'+(psize(i.pid)?' <span class="sz">'+esc(psize(i.pid))+'</span>':"")+' <span class="mono q">'+esc(i.qty)+'</span></span><span class="pill '+(r.cat==="ok"?"p-ok":i.ans?"p-warn":"p-bad")+' st">'+esc(label)+'</span></div>'+
     '<div class="rmeta"><button class="linkb mono" data-goorder="'+o.id+'">#'+o.id+'</button> · '+esc(o.supplier||"Firmasız")+' → '+esc(o.wh)+' · '+fmtD(rDate(r))+'</div>'+
-    (r.pr?'<div class="rs">'+esc(/^Az/.test(r.pr) ? "Gəlmədi · "+fmtN(rest)+" (gələn: "+fmtN(i.got||0)+")" : r.pr)+'</div>':"")+cv+lb+lh+lr+due+ans+form+(r.cat!=="ok" && !i.ans ? adminBar(o,k) : "")+'</div>';
+    (r.pr?'<div class="rs">'+esc(/^Az/.test(r.pr) ? "Gəlmədi · "+fmtN(rest)+" (gələn: "+fmtN(i.got||0)+")" : r.pr)+'</div>':"")+cv+lb+lh+lr+due+ans+form+(r.cat!=="ok" ? adminBar(o,k) : "")+'</div>';
 }
 // Cavab gözləyən mallar üç qrupda (Satınalma cavab verir, Anbar və Rəhbərlik görür)
 function waitingBlock(title){
@@ -2717,7 +2719,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v117 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v118 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
