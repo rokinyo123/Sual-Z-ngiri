@@ -102,7 +102,8 @@ let ALL: any[] = [];
 function laterArrived(i: any, d = 0, o?: any): boolean {
   if (i.cover) return true;
   if (!i.ans || !i.ans.follow || d > 5) return false;
-  const f = ALL.find((x) => x.id === Number(i.ans.follow)); if (!f || !f.recvDone) return false;
+  const f = ALL.find((x) => x.id === Number(i.ans.follow)); if (!f || f.deleted || !f.recvDone) return false;
+  return true;   // v118: davam sifarişi qəbul olunubsa, mal orada izlənir
   const pid = Number(i.ans.sub || i.pid);
   const fi = f.items.filter((x: any) => Number(x.pid) === pid && (i.ans.sub ? Number(x.was) === Number(i.pid) : !x.was || Number(x.was) === Number(i.pid)));
   return fi.length > 0 && fi.every((x: any) => !problem(f, x) || laterArrived(x, d + 1));

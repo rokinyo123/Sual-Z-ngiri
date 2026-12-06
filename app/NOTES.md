@@ -236,3 +236,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 
 ## v117 — “📥 Excel-ə yüklə: gözlənilənlər”
 - `awaitExcel()`: hələ gəlməyən bütün sifarişlərin malları (status acik / yolda / istek / anbar; qismən gələndə yalnız gəlməyən mal) — Anbar, Vəziyyət (Satınalmada / Yolda / Gecikir / Gəldi·yoxlanır / Anbardan istək), Mal, Miqdar, Vahid, Firma, Sifariş №, Gəliş günü, Həftə (keçən / bu / növbəti), Sifarişi verən, Yazılıb. Düymə: Həftə yekunu və Sifarişlər → 📦 Gözlənilir. Satınalma/Rəhbərlik/Admin — hər iki anbar; anbar — özününkü. Test: `tests/v116.js`.
+
+## v118 — Davam sifarişi qəbul olunanda köhnə sətir ikiqat qalmır; Admin cavablanmış sətri də bağlaya bilir
+- `laterArrived`: Satınalma gəlməyən mala tarix yazıb davam sifarişi (`i.ans.follow`) yaradıbsa və o sifariş qəbul olunubsa (`recvDone`, silinməyib) — köhnə sifarişin sətri “Gəlməyən”dən çıxır; mal artıq davam sifarişində izlənir (orada da gəlməyibsə — o sifarişin sətri qalır). Davam sifarişi silinibsə/yoxdursa köhnə sətir qalır.
+- `resRow`: Admin paneli (🔒 Bağla / 🗑 Malı sil) “Satınalma qeyd etdi” sətirlərində də görünür. `adminCloseItem` cavablanmış malı da bağlayır (`ans.closed`, `follow` silinir, `wkClose` admin:true → siyahıdan çıxır).
+- Telegram (`telegram-function.ts`) eyni `laterArrived` qaydası — Deploy lazımdır (vacib deyil). Test: `tests/v118.js`.
