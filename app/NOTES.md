@@ -241,3 +241,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - `laterArrived`: Satınalma gəlməyən mala tarix yazıb davam sifarişi (`i.ans.follow`) yaradıbsa və o sifariş qəbul olunubsa (`recvDone`, silinməyib) — köhnə sifarişin sətri “Gəlməyən”dən çıxır; mal artıq davam sifarişində izlənir (orada da gəlməyibsə — o sifarişin sətri qalır). Davam sifarişi silinibsə/yoxdursa köhnə sətir qalır.
 - `resRow`: Admin paneli (🔒 Bağla / 🗑 Malı sil) “Satınalma qeyd etdi” sətirlərində də görünür. `adminCloseItem` cavablanmış malı da bağlayır (`ans.closed`, `follow` silinir, `wkClose` admin:true → siyahıdan çıxır).
 - Telegram (`telegram-function.ts`) eyni `laterArrived` qaydası — Deploy lazımdır (vacib deyil). Test: `tests/v118.js`.
+
+## v119 (yalnız Telegram) — axşam mesajı düzəldi
+- `openMissing`: yalnız BU HƏFTƏNİN (gəliş gününə görə) gəlməyən / az gələn malları; Admin bağlayan (`ans.closed`), həftə sonu / Admin bağlayan (`wkClose`) və qəbul olunan davam sifarişi olan mallar düşmür. Başlıq: “Bu həftə gəlməyən və az gələn mallar”.
+- `MISS_RE`-dən “Qaytarıldı” çıxarıldı (qaytarılan mal gəlməyən sayılmır). `missLine`-da “cavab yoxdur” yazılmır (v115). `cmdProblemler`: “✅ İlişən iş yoxdur.”
+- Deploy lazımdır (Supabase → Edge Functions → telegram).
