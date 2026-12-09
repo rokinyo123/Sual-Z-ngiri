@@ -163,10 +163,10 @@ function cmdProblemler(d: Awaited<ReturnType<typeof load>>) {
   const rs = d.orders.flatMap((o) => o.items.filter((i: any) => canAnswer(o, i) && ansLeftH(o, i) < 0).map((i: any) => ({ o, i })));
   const ls: any[] = [];   // v100
   const hl = d.orders.filter(held);
-  if (!rs.length && !ls.length && !hl.length) return "✅ Problem yoxdur — Satınalma hamısına vaxtında cavab verib.";
+  if (!rs.length && !ls.length && !hl.length) return "✅ İlişən iş yoxdur.";
   return `⚠️ <b>Problemlər · ${rs.length + ls.length + hl.length}</b>\n` +
     (hl.length ? hl.map(holdLine).join("\n") + "\n" : "") +
-    `<i>Satınalma 12 saat ərzində cavab verməyib</i>\n` +
+    (rs.length ? `<i>Satınalma 12 saat ərzində cavab verməyib</i>\n` : "") +
     rs.map(({ o, i }) => `• ${esc(d.pname(i.pid))} ${esc(i.qty)} — ${esc(problem(o, i))} · ${link(o.id)} ${esc(o.supplier || "")} · ${hTxt(-ansLeftH(o, i))} gecikir`).join("\n") +
     (ls.length ? "\n" + ls.map((o) => `• ${link(o.id)} ${esc(o.supplier || "Firmasız")} ${fmtD(o.eta)} gəlmədi — açıqlama yoxdur`).join("\n") : "");
 }
@@ -281,13 +281,15 @@ async function onAlert(req: Request, body: any) {
 }
 
 // Gəlməyən mallar (proqramdakı "Gəlməyən" siyahısı): gəlmədi / az gəldi / qaytarıldı / tapılmadı — sonradan tam gələnlər çıxır
-const MISS_RE = /^(Gəlmədi|Az gəldi|Qaytarıldı|Satınalma: mal yoxdur|Təchizatçı tapmadı)/;
+const MISS_RE = /^(Gəlmədi|Az gəldi|Satınalma: mal yoxdur|Təchizatçı tapmadı)/;   // v119: qaytarılan mal “gəlmədi” deyil — Qaytarılan bölməsindədir
 function openMissing(d: Awaited<ReturnType<typeof load>>, wh?: string) {
-  return d.orders.filter((o) => o.recvDone && (!wh || o.wh === wh)).flatMap((o) => o.items.filter((i: any) => MISS_RE.test(problem(o, i)) && !laterArrived(i, 0, o) && !(i.ans && i.ans.closed)).map((i: any) => ({ o, i })));
+  // v119: yalnız BU HƏFTƏ (gəliş gününə görə); Admin bağlayan / həftə sonu bağlanan / silinən mallar düşmür
+  const t = today(), a = monday(t), due = (o: any, i: any) => String(i.eta || o.eta || o.created || "").slice(0, 10);
+  return d.orders.filter((o) => o.recvDone && (!wh || o.wh === wh)).flatMap((o) => o.items.filter((i: any) => MISS_RE.test(problem(o, i)) && !laterArrived(i, 0, o) && !(i.ans && i.ans.closed) && !i.wkClose && due(o, i) >= a && due(o, i) <= t).map((i: any) => ({ o, i })));
 }
 function missLine(d: Awaited<ReturnType<typeof load>>, o: any, i: any) {
   const pr = problem(o, i), rest = Math.max(0, Math.round((num(i.qty) - (i.got || 0)) * 1000) / 1000), u = String(i.qty ?? "").replace(/^[\d.,\s]+/, "").trim();
-  const ans = i.ans ? (i.ans.none ? " · Satınalma: tapılmır" : i.ans.date ? ` · Satınalma: ${fmtD(i.ans.date)} gələcək` : "") : " · <b>cavab yoxdur</b>";
+  const ans = i.ans ? (i.ans.none ? " · Satınalma: tapılmır" : i.ans.date ? ` · Satınalma: ${fmtD(i.ans.date)} gələcək` : "") : "";   // v115: cavab tələb olunmur
   return `${link(o.id)} ${esc(d.pname(i.pid))} — ${/^Az/.test(pr) || (i.got || 0) > 0 ? esc(rest + (u ? " " + u : "")) + " gəlmədi" : esc(pr)} · ${esc(o.supplier || "Firmasız")} → ${esc(o.wh)}${ans}`;
 }
 const listN = (title: string, lines: string[], n = 10) => lines.length ? `${title} · ${lines.length}\n` + lines.slice(0, n).join("\n") + (lines.length > n ? `\n… və daha ${lines.length - n}` : "") : "";
@@ -325,7 +327,7 @@ function plan(d: Awaited<ReturnType<typeof load>>, eve: boolean) {
     add(wh, eve ? "Qəbulunu bitirmədiyiniz sifarişlər" : "Qəbulu bitirin", O.filter((o) => o.wh === wh && o.status === "anbar" && !held(o) && (!hasQC(o) || o.qcAt || qcLateP(o))).map(oLine));
     add(wh, eve ? "Qəbul etmədiyiniz istəklər" : "Satışın istəklərinə baxın", O.filter((o) => o.req && o.wh === wh && o.status === "istek").map((o) => `${link(o.id)} ${esc(o.from)} · ${o.items.length} mal`));
     if (!eve) add(wh, "Bu gün gələcək", O.filter((o) => o.wh === wh && o.status === "yolda" && o.eta === t).map(oLine));
-    if (eve) add(wh, "Gəlməyən mallar (məlumat üçün)", openMissing(d, wh).map(({ o, i }) => missLine(d, o, i)));
+    if (eve) add(wh, "Bu həftə gəlməyən və az gələn mallar (məlumat üçün)", openMissing(d, wh).map(({ o, i }) => missLine(d, o, i)));
   }
   // Texnoloq
   add("Texnoloq", eve ? "Nəticə vermədiyiniz mallar" : "Nəticə verin", O.flatMap((o) => o.items.filter((i: any) => techReady(o, i)).map((i: any) => `${link(o.id)} ${esc(d.pname(i.pid))}${i.techDue ? " · nəticə günü " + fmtD(i.techDue) : " · nəticə günü seçilməyib"}`)));
@@ -495,7 +497,7 @@ async function evening(force: boolean) {
     ((pg) => pg.length ? `⚠️ <b>Bu gün qəbul olunanlarda problem · ${pg.length} sifariş</b>\n` + pg.map(line).join("\n") : `✅ Bu gün qəbul olunanlarda problem yoxdur`)(got.filter((o) => o.items.some((i: any) => problem(o, i)))) + "\n\n" +
     `⛔ <b>Bu gün gəlməli idi, gəlmədi · ${miss.length}</b>\n` + (miss.length ? miss.map((o) => `${link(o.id)} <b>${esc(o.supplier || "Firmasız")}</b> · ${route(o)} · ${o.items.length} mal`).join("\n") : "—") + "\n\n" +
     (rej.length ? `🔍 <b>Keyfiyyət bu gün qəbul etmədi · ${rej.length}</b>\n` + rej.map(({ o, i }) => `• ${esc(d.pname(i.pid))} — ${esc(i.qcWhy || "uyğun deyil")} · ${link(o.id)} ${esc(o.supplier || "")}`).join("\n") + "\n\n" : "") +
-    cmdProblemler(d) + ((x) => x ? "\n\n" + x : "")(listN("⛔ <b>Gəlməyən mallar (hamısı)</b>", openMissing(d).map(({ o, i }) => missLine(d, o, i)), 15)));
+    cmdProblemler(d) + ((x) => x ? "\n\n" + x : "")(listN("⛔ <b>Bu həftə gəlməyən və az gələn mallar</b>", openMissing(d).map(({ o, i }) => missLine(d, o, i)), 15)));
   const head = `🌙 <b>Günün sonu · ${fmtD(t)}</b>\n<i>Bu gün nə edilmədi</i>`;
   const sent = await sendPlan(d, true, head, summary);
   return json({ ok: true, sent });
