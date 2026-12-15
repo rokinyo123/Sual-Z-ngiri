@@ -665,7 +665,7 @@ const dstr = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today = () => dstr(new Date());
 const plusDays = n => dstr(new Date(Date.now()+n*DAY));
 const fmtT = t => { const d = new Date(t); return pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); };
-const fmtD = s => { const [y,m,d] = s.split("-"); return d+"."+m+"."+y; };
+const fmtD = s => { if (!s) return ""; const [y,m,d] = String(s).split("-"); return d+"."+m+"."+y; };
 const daysTo = s => Math.round((new Date(s+"T00:00:00") - new Date(today()+"T00:00:00"))/DAY);
 const age = ms => { const m = Math.max(1,Math.floor(ms/60000)); if (m<60) return m+" dəq"; const h=Math.floor(m/60); return h<24 ? h+" saat" : Math.floor(h/24)+" gün"; };
 function toast(t){ const el=$("toast"); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,2400); }
@@ -1662,7 +1662,7 @@ function autoWeekClose(){
   S.orders.forEach(o=>{
     if (o.deleted || o.status==="redd" || o.req || o.rep || (WAREHOUSES.includes(role) && o.wh!==role)) return;
     if (!o.recvDone && ["yolda","anbar"].includes(o.status)){
-      const gone = o.items.filter(i=>i.got==null && !i.ret && monday(dueDay(o,i)) < cur);
+      const gone = o.items.filter(i=>i.got==null && !i.ret && (i.eta || o.eta || needDay(o)) && monday(dueDay(o,i)) < cur);   // v123: tarixsiz sifariş özü bağlanmır — gələnə qədər gözlənilir
       if (!gone.length) return;
       gone.forEach(i=>{ i.got = 0; i.ans = { closed:true, note:"Həftə bitdi — təmin olunmadı", by:"Sistem", at:now }; i.wkAuto = monday(dueDay(o,i)); });
       addLog(o, "Həftə bitdi — gəlməyən mallar bağlandı", gone.map(i=>pname(i.pid)).join(", "), "Sistem");
@@ -2722,7 +2722,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v122 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v123 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3142,14 +3142,14 @@ function acceptBox(o){
   const needBox = o.needAt ? '<div class="'+(needLate(o)?"stk":"spn")+'">📅 '+esc(o.reqFrom||o.from||"")+' üçün lazımdır: <b>'+needTxt(o)+'</b> — gəliş günü budur, malı bu günə qədər təmin edin</div>' : "";
   const body = G.map(g=>{
     const key = o.id+"|"+g.firm;
-    const dateIn = needDay(o) ? '' : '<label class="qby"><span>📅 Gəliş günü</span><input type="date" data-eta="'+esc(key)+'" value="'+(etaDraft[key]||etaDraft[o.id+"|*"]||o.eta||(o.needAt && o.needAt.slice(0,10)>=today() ? o.needAt.slice(0,10) : isDriver(g.firm)?today():plusDays(1)))+'" min="'+today()+'"'+(o.needAt?' max="'+o.needAt.slice(0,10)+'"':"")+' aria-label="Gəliş günü"></label>';
+    const dateIn = true ? '' : '<label class="qby"><span>📅 Gəliş günü</span><input type="date" data-eta="'+esc(key)+'" value="'+(etaDraft[key]||etaDraft[o.id+"|*"]||o.eta||(o.needAt && o.needAt.slice(0,10)>=today() ? o.needAt.slice(0,10) : isDriver(g.firm)?today():plusDays(1)))+'" min="'+today()+'"'+(o.needAt?' max="'+o.needAt.slice(0,10)+'"':"")+' aria-label="Gəliş günü"></label>';
     const head = !g.firm ? '<b class="rs">⚠ Firması yoxdur · '+g.idx.length+' mal — hər birinə firma və ya Təchizatçı seçin</b>'+dateIn
       : '<div class="pn"><b>'+(isDriver(g.firm)?"🚚 ":"")+esc(g.firm)+'</b><span class="meta">'+g.idx.length+' mal</span></div>'+dateIn;
     return '<div class="fgrp">'+head+g.idx.map(k=>{ const i = o.items[k];
       return '<div class="rrow"><span class="nm">'+esc(pname(i.pid))+' <span class="meta mono">'+esc(i.qty)+'</span></span><select data-dest="'+o.id+'-'+k+'" style="width:auto;max-width:48%;padding:4px 6px;font-size:13px" aria-label="Hara">'+destOpts(dest(i))+'</select></div>'; }).join("")+'</div>';
   }).join("");
-  const allDate = G.length>1 && !needDay(o) ? '<label class="qby"><span>📅 Hamısı üçün eyni gün</span><input type="date" data-etaall="'+o.id+'" value="'+esc(etaDraft[o.id+"|*"]||"")+'" min="'+today()+'"></label>' : "";
-  return '<div class="box">'+needBox+ansBox(o)+'<div class="lbl">'+(needDay(o)?'Kimdən gələcək?':'Kimdən, nə vaxt gələcək?')+'</div>'+allDate+'<div class="hint">'+(needDay(o)?'Hər mala firma seçin — gəliş günü sifarişi verənin yazdığı gündür.':'Hər mala firma seçin və gəliş gününü yazın.')+'</div>'+body+
+  const allDate = false ? '<label class="qby"><span>📅 Hamısı üçün eyni gün</span><input type="date" data-etaall="'+o.id+'" value="'+esc(etaDraft[o.id+"|*"]||"")+'" min="'+today()+'"></label>' : "";
+  return '<div class="box">'+needBox+ansBox(o)+'<div class="lbl">Kimdən gələcək?</div>'+allDate+'<div class="hint">Hər mala firma seçin.'+(needDay(o)?' Gəliş günü — sifarişi verənin yazdığı gün.':' Sifarişi verən gün yazmayıb — mal gələndə anbar qəbul edir.')+'</div>'+body+
     '<label class="row meta"><input type="checkbox" data-remember="'+o.id+'"'+(remember[o.id]?" checked":"")+' style="width:auto"> Firma dəyişikliyini kataloqda da yadda saxla</label>'+
     '<input id="spn-'+o.id+'" placeholder="Qeyd (məs. qabartma tozu yenidir, yoxlayın)">'+whoChips("a"+o.id,[o.wh],o)+
     '<button class="pri big" data-act="accept" data-id="'+o.id+'"'+(none?" disabled":"")+'>'+(none?"Əvvəl hər mala firma seçin":"✓ OK · "+(G.length>1?G.length+" firma · bir sifariş":"Anbar gözləsin"))+'</button></div>';
@@ -3159,7 +3159,6 @@ function acceptOrder(o){
   const nf = G.find(g=>!g.firm); if (nf) return toast(nf.idx.length+" malın firması seçilməyib");
   for (const g of G){
     const el = document.querySelector('[data-eta="'+CSS.escape(o.id+"|"+g.firm)+'"]'), eta = needDay(o) || (el ? el.value : "") || etaDraft[o.id+"|*"] || etaDraft[o.id+"|"] || "";
-    if (!eta) return toast(g.firm+": gəliş gününü seçin");
     parts.push({ eta, sup:g.firm, items:g.idx.map(i=>o.items[i]) });
   }
   const note0 = (($("spn-"+o.id)||{}).value||"").trim(), to = [...(toSel["a"+o.id]||[])];
@@ -3168,16 +3167,16 @@ function acceptOrder(o){
   delete toSel["a"+o.id];
   // v88: sifariş BÖLÜNMÜR — bütün mallar eyni sifarişdə qalır, hər malın öz firması və gəliş günü olur
   const now = new Date().toISOString();
-  parts.forEach(pt=>pt.items.forEach(i=>{ i.sup = pt.sup; i.eta = pt.eta; }));
+  parts.forEach(pt=>pt.items.forEach(i=>{ i.sup = pt.sup; if (pt.eta) i.eta = pt.eta; else delete i.eta; }));
   const firms = [...new Set(parts.map(pt=>pt.sup))];
-  o.supplier = firms.join(", "); o.eta = parts.map(pt=>pt.eta).sort()[0];
+  o.supplier = firms.join(", "); o.eta = parts.map(pt=>pt.eta).filter(Boolean).sort()[0] || undefined;
   o.status = "yolda"; o.acceptedAt = now; o.last_move = now; if (note) o.spNote = note;
-  addLog(o, "Satınalma OK verdi", parts.map(pt=>pt.sup+" · "+fmtD(pt.eta)+" · "+pt.items.length+" mal").join(" | ")+(note?" · "+note:""));
+  addLog(o, "Satınalma OK verdi", parts.map(pt=>pt.sup+(pt.eta?" · "+fmtD(pt.eta):"")+" · "+pt.items.length+" mal").join(" | ")+(note?" · "+note:""));
   const list = parts.map(pt=>({ eta:pt.eta, supplier:pt.sup }));
-  if (note && to.length){ o.noteTo = to; notify(to, "note", "#"+o.id+" · Satınalma: "+note, "Gəliş "+list.map(x=>fmtD(x.eta)).join(", ")+" · mal gələndə baxın", [], o.id); }
-  notify([o.wh,o.from].filter(r=>!to.includes(r)||!note), "ok", "Satınalma #"+o.id+" sifarişini təsdiqlədi", list.map(x=>fmtD(x.eta)+" · "+(x.supplier||"Firmasız")).join(" | ")+(note?" · “"+note+"”":""), [], o.id);
+  if (note && to.length){ o.noteTo = to; notify(to, "note", "#"+o.id+" · Satınalma: "+note, (o.eta?"Gəliş "+fmtD(o.eta)+" · ":"")+"mal gələndə baxın", [], o.id); }
+  notify([o.wh,o.from].filter(r=>!to.includes(r)||!note), "ok", "Satınalma #"+o.id+" sifarişini təsdiqlədi", list.map(x=>(x.eta?fmtD(x.eta)+" · ":"")+(x.supplier||"Firmasız")).join(" | ")+(note?" · “"+note+"”":""), [], o.id);
   save(); render();
-  toast(list.length>1 ? "Bir sifariş · "+list.length+" firma · "+o.wh+" gözləyir" : o.wh+" gözləyir · "+fmtD(list[0].eta));
+  toast(list.length>1 ? "Bir sifariş · "+list.length+" firma · "+o.wh+" gözləyir" : o.wh+" gözləyir"+(list[0].eta?" · "+fmtD(list[0].eta):""));
 }
 // Mal gəlməmiş, başqa firmaya/sürücüyə keçir: həmin firmanın eyni gün gələn sifarişinə qoşulur və ya yeni hissə açılır
 function moveItem(key){
@@ -3947,7 +3946,7 @@ function vNew(){
     (role==="Texnoloq"?'<label class="row chk"><input type="checkbox" id="nSample"'+(draft.sample && !draft.newProd?" checked":"")+' style="width:auto"> <b>🧪 Nümunə</b> <span class="meta">— yeni mal sınağı (Keyfiyyətdən keçmir)</span></label>':"")+
     '<div class="meta">'+(role==="Texnoloq"?(draft.sample?'Texnoloq → Satınalma firma ilə danışıb gün təyin edir → Anbar qəbul edir → siz nəticə günü seçib nəticə verirsiniz':'Texnoloq → Satınalma → Anbar qəbul edir → siz dadına və bişirilməsinə baxırsınız'):REQ_W.includes(role)?esc(role)+' → '+esc(draft.wh||"Anbar")+' hazırlayıb verir → sizə xəbər gəlir · Satınalma yalnız görür':pickWh(role)?esc(role)+' → Satınalma → '+esc(draft.wh||"Anbar")+(draft.wh==="Anbar"||!draft.wh?' (Keyfiyyət yoxlayır)':'')+' → sizə xəbər gəlir':esc(role)+' → Satınalma'+(role==="Anbar"?' → Keyfiyyət → Anbar':' → '+esc(role)))+'</div>'+
     (pickWh(role) ? '<div class="row"><span class="hint" style="white-space:nowrap">Hara gəlsin:</span><select id="nWh">'+WAREHOUSES.map(w=>'<option'+(draft.wh===w?" selected":"")+'>'+w+'</option>').join("")+'</select></div>' : "")+
-    (!REQ_W.includes(role) ? '<label class="qby"><span>📅 Nə vaxta lazımdır — mal bu günə qədər gəlməlidir *</span><input type="date" id="nNeedD" min="'+today()+'" value="'+esc(String(draft.need||"").slice(0,10))+'"></label>' : "")+
+    (!REQ_W.includes(role) ? '<label class="qby"><span>📅 Nə vaxta lazımdır (istəyə görə) — yazsanız, mal bu günə qədər gəlməlidir</span><input type="date" id="nNeedD" min="'+today()+'" value="'+esc(String(draft.need||"").slice(0,10))+'"></label>' : "")+
     (REQ_W.includes(role) ? '<div class="row"><span class="hint" style="white-space:nowrap">Nə vaxt lazımdır:</span><input type="datetime-local" id="nNeed" min="'+dtLocal(new Date())+'" value="'+esc(draft.need||"")+'"></div>' : "")+
     (REQ_W.includes(role) ? "" : '<div class="hint">Mallar kataloqa görə firmalara avtomatik bölünəcək. Firmanı Satınalma seçir; mal yazdığınız günə qədər gəlməlidir.</div>')+
     '<div class="items-edit box"><div class="row" style="justify-content:space-between"><div class="lbl">Mallar'+(filled?' · '+filled:"")+'</div><div class="row">'+
@@ -3997,8 +3996,7 @@ function sendOrder(){
   if (dup.length && !confirm("⚠ Bu mallar artıq sifariş olunub və gözlənilir:\n\n"+dup.join("\n")+"\n\nYenə də yazırsınız?")) return;
   if (REQ_W.includes(role)){ if (!draft.need) return $("nErr").textContent = "Malın nə vaxt lazım olduğunu seçin (gün və saat).";
     if (new Date(draft.need) < new Date()) return $("nErr").textContent = "Lazım olan vaxt keçmişdə ola bilməz."; }
-  if (!REQ_W.includes(role)){ if (!draft.need) return $("nErr").textContent = "Malın nə vaxta lazım olduğunu seçin — mal bu günə qədər gəlməlidir.";
-    if (String(draft.need).slice(0,10) < today()) return $("nErr").textContent = "Lazım olan gün keçmişdə ola bilməz."; }
+  if (!REQ_W.includes(role) && draft.need && String(draft.need).slice(0,10) < today()) return $("nErr").textContent = "Lazım olan gün keçmişdə ola bilməz.";   // v123: istəyə görə
   const blks = [...new Set(items.map(i=>i.blk))].sort((a,b)=>a-b);
   const made = blks.map((b,n)=>{ const its = items.filter(i=>i.blk===b); its.forEach(i=>delete i.blk);
     return makeOrder(its, [draft.note.trim(), blks.length>1?ord(n+1)+" dəstə":""].filter(Boolean).join(" · "), draft.photos.slice(), draft.files.slice()); });

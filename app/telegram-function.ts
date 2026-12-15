@@ -636,10 +636,11 @@ function weeklyWhText(d: Awaited<ReturnType<typeof load>>, W: string, t: string)
   const O = d.orders.filter((o) => o.wh === W && !o.req);
   const it = (o: any, i: any, q?: any) => `${esc(d.pname(i.pid))} ${esc(q ?? i.qty)} · ${esc(i.sup || o.supplier || "Firmasız")} · ${link(o.id)}`;
   // v110: mal öz GƏLİŞ GÜNÜNÜN həftəsinə aiddir (sifarişin yazıldığı və ya qəbul olunduğu günə yox)
-  const due = (o: any, i: any) => i.eta || o.eta || day(o.created);
+  const due = (o: any, i: any) => i.eta || o.eta || day(o.needAt) || day(o.created);
+  const dated = (o: any, i: any) => !!(i.eta || o.eta || o.needAt);   // v123: tarixsiz (lazım olan gün yazılmayan) mal həftə sonu bağlanmır
   const R = O.filter((o) => o.status !== "acik").flatMap((o) => o.items.filter((i: any) => inR(due(o, i))).map((i: any) => ({ o, i })));
   const came = R.filter(({ i }) => (i.got || 0) > 0).map(({ o, i }) => "• " + it(o, i, i.got) + ((i.lateRecv || []).length ? " (gec)" : ""));
-  const miss = R.filter(({ o, i }) => i.got == null || (/^(Gəlmədi|Satınalma: mal yoxdur|Təchizatçı tapmadı)/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose))
+  const miss = R.filter(({ o, i }) => (i.got == null && dated(o, i)) || (/^(Gəlmədi|Satınalma: mal yoxdur|Təchizatçı tapmadı)/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose))
     .map(({ o, i }) => "• " + it(o, i) + ` · ${fmtD(due(o, i))}` + (i.got == null ? " · <i>bu axşam bağlanır</i>" : ""));
   const part = R.filter(({ o, i }) => i.got != null && /^Az/.test(problem(o, i)) && !laterArrived(i, 0, o) && !i.wkClose).map(({ o, i }) => `• ${it(o, i)} — ${esc(i.got)} gəldi`);
   const retOpen = (d.rets || []).filter((x: any) => x.wh === W).map((x: any) => `• ↩ ${esc(x.product || "")} ${esc(x.qty || "")} · ${esc(x.firm || "")} — ${x.status === "open" ? "Satınalma gün təyin etməyib" : x.status === "dated" ? "qaytarılmayıb · " + fmtD(x.date) : "yenisi gəlməyib"}`);
