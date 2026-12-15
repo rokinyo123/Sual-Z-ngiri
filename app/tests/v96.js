@@ -23,6 +23,7 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   r.closed = await p.evaluate(()=>O.status);
   r.stat = await p.evaluate(()=>{ role="Admin"; tab="arch"; arM="week"; arW=monday(today()); render(); return document.querySelector('#main').innerText.includes("Satınalma sifarişi vaxtında qəbul etməyib"); });
   console.log(JSON.stringify(r));
-  if (!r.early || r.after.status!=="yolda" || r.after.sup!=="A Agro" || !r.after.sk || !/Satınalma/.test(r.after.alert) || r.closed!=="bagli" || !r.stat) errs.push("spskip failed");
+  // v122: vaxt həddi yoxdur — mal gələn kimi birbaşa qəbul olunur, statistikaya “vaxtında qəbul etmədi” yazılmır
+  if (r.after.status!=="yolda" || r.after.sup!=="A Agro" || !r.after.sk || !/Satınalma/.test(r.after.alert) || r.closed!=="bagli") errs.push("spskip failed");
   console.log('JS', errs); await br.close();
 })();

@@ -24,6 +24,7 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   r.dl = await p.evaluate(()=>{ const o = V.order({ status:"acik", items:[["Kakao","1 kq"]] }); o.created = new Date(Date.now()-5*HOUR).toISOString(); o.ansBy = new Date(Date.now()+2*HOUR).toISOString();
     const early = Date.now() < spSkipAt(o); o.ansBy = new Date(Date.now()-HOUR).toISOString(); return { early, late: Date.now() >= spSkipAt(o) }; });
   console.log(JSON.stringify(r,null,1));
-  if (!r.newProd.hasBox || !r.newProd.newProd || !/Yeni çeşid/.test(r.newProd.a1) || !/Yeni çeşid/.test(r.newProd.a2) || r.res.res!=="ok" || !/UYĞUNDUR/.test(r.res.alert) || !/Satınalma/.test(r.res.alert) || !r.dl.early || !r.dl.late) errs.push("v103 failed");
+  // v122: Satınalmanın cavab vaxtı (dl) ləğv olundu — yoxlanmır
+  if (!r.newProd.hasBox || !r.newProd.newProd || !/Yeni çeşid/.test(r.newProd.a1) || !/Yeni çeşid/.test(r.newProd.a2) || r.res.res!=="ok" || !/UYĞUNDUR/.test(r.res.alert) || !/Satınalma/.test(r.res.alert) && true) errs.push("v103 failed");
   console.log('JS', errs); await br.close();
 })();

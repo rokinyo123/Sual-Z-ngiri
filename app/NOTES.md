@@ -256,3 +256,10 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v121 — 🗑 Silinənlər: axtarış, tək silinən mallar, geri qaytarma
 - `trashBlock` (Admin): Sifarişlər səhifəsinin altında (axtarış boşdursa) və Statistika → Şöbələrdə. Axtarış sahəsi həmişə görünür (`trQ`): mal, firma, #nömrə üzrə BÜTÜN silinənlərdə; hər kartda mallar (miqdar, gəlib/gəlməyib), yazılma/gəliş günü, kim/nə vaxt sildi, “↺ Geri qaytar”.
 - `adminDelItem` silinən malı `o.delItems`-ə yazır (bundan sonra silinənlər); “Sifarişdən tək silinən mallar” — `restoreItem` malı sifarişə qaytarır (sifariş silinibsə onu da bərpa edir). Əvvəl tək silinən mallar yalnız tarixçədədir. Test: `tests/v121.js`.
+
+## v122 — Satınalmanın cavab vaxtı və gəliş günü yazması LƏĞV; “Nə vaxta lazımdır”ı sifarişi verən yazır
+- Sifariş formasında (Anbar, İnqilab, Texnoloq, Keyfiyyət, İstehsalat və b.; Satış istəyində əvvəlki kimi gün+saat) **“📅 Nə vaxta lazımdır — mal bu günə qədər gəlməlidir *”** (məcburi, `o.needAt` = gün). “⏰ Satınalma ən gec nə vaxt qəbul etsin” (`ansBy`, 3 saat) silindi.
+- Satınalmanın qəbul formasında gəliş günü sahəsi YOXDUR (needAt olan sifarişdə): yalnız firma seçir → `i.eta = o.eta = needDay(o)`. needAt olmayan köhnə sifarişlərdə tarix sahəsi qalır. Satınalma siyahısı ən tez lazım olana görə sıralanır.
+- Vaxt həddi yoxdur: açıq sifariş “ilişib” sayılmır (`waitOn` lim 1e9, noNotify), “Cavab vaxtı keçib” yoxdur; anbar mal gələn kimi “📦 Mal gəldi — birbaşa qəbul et” edə bilər (Satınalmaya məlumat, Rəhbərliyə yox, statistikaya “vaxtında qəbul etmədi” yazılmır).
+- `dueDay` = mal eta / sifariş eta / needDay / yazıldığı gün. Kartda “📅 lazımdır: …” (keçibsə qırmızı); status “Satınalmada · lazımdır dd.mm”.
+- Telegram: açıq sifariş üçün “İŞ İLİŞİB” və həftəlikdə “vaxtında qəbul etmədi” çıxarıldı — Deploy lazımdır. Testlər: v122 yeni; v96, v103 yeni qaydaya uyğunlaşdırıldı.
