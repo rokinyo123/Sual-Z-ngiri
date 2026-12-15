@@ -648,7 +648,8 @@ tr.lr-ok td:first-child{box-shadow:inset 3px 0 var(--ok)} tr.lr-warn td:first-ch
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ===================== Əsas siyahılar =====================
-const DEPTS = ["Anbar","Anbar (İnqilab)","Satınalma","Keyfiyyət","Texnoloq","İstehsalat","Çeşidləmə","Satış","Üzeyir","Elçin","Rəhbərlik","Admin"];
+const DEPTS = ["Anbar","Anbar (İnqilab)","Satınalma","Keyfiyyət","Texnoloq","İstehsalat","Çeşidləmə","Rəhbərlik","Admin"];
+const GONE_DEPTS = ["Satış","Üzeyir","Elçin"];   // v125: sahibin qərarı — bu şöbələr proqramdan çıxarıldı (köhnə məlumatları qalır, giriş bağlıdır)
 // Gündəlik malları (Sədərək, meyvə, salat) Satınalma Təchizatçıya verir. Təchizatçı proqrama yazmır:
 // nə gəldiyini, nə gəlmədiyini Anbar qeyd edir, Keyfiyyət yoxlayır, gəlməyənə Satınalma cavab verir.
 const DRIVERS = ["Təchizatçı"];
@@ -910,7 +911,7 @@ const Cloud = (() => {
   function net(t){ const el = $("net"); if (el){ el.textContent = t; el.title = t==="✓" ? "Bazaya yazıldı" : t==="⚠" ? "İnternet yoxdur — sonra göndəriləcək" : "Göndərilir…"; } }
   function out(msg){ C.sess = null; C.me = null; keepSess(); loginView(msg); throw new Error("stop"); }
   // Giriş siyahısı: şöbə adı → istifadəçi adı (Supabase-də <ad>@almond.local)
-  const LOGINS = [["anbar","Anbar"],["inqilab","Anbar (İnqilab)"],["satinalma","Satınalma"],["keyfiyyet","Keyfiyyət"],["texnoloq","Texnoloq"],["rehberlik","Rəhbərlik"],["satis","Satış"],["uzeyir","Üzeyir"],["elcin","Elçin"],["istehsalat","İstehsalat"],["cesidleme","Çeşidləmə"],["admin","Admin"]];
+  const LOGINS = [["anbar","Anbar"],["inqilab","Anbar (İnqilab)"],["satinalma","Satınalma"],["keyfiyyet","Keyfiyyət"],["texnoloq","Texnoloq"],["rehberlik","Rəhbərlik"],["istehsalat","İstehsalat"],["cesidleme","Çeşidləmə"],["admin","Admin"]];
   const lastLogin = () => { try { return localStorage.getItem("almond-last-login") || ""; } catch(e){ return ""; } };
   // "Parolu yadda saxla": işarələnibsə, uğurlu girişdən sonra şöbənin parolu YALNIZ bu cihazın brauzerində saxlanır;
   // işarəni götürəndə dərhal silinir. Parol səhv çıxsa da silinir.
@@ -942,6 +943,7 @@ const Cloud = (() => {
     try {
       C.me = await rpc("me");
       if (!C.me) return out("Bu hesab proqrama əlavə olunmayıb — Adminə müraciət edin");
+      if (GONE_DEPTS.includes(C.me.dept)) return out("“"+C.me.dept+"” şöbəsi proqramdan çıxarılıb — Adminə müraciət edin");
       await pull(true); C.booted = true;
     } catch(e){ if (e.message==="stop") return; $("main").innerHTML = '<div class="empty">Bazaya qoşulmaq olmadı: '+esc(e.message)+' <button id="retry">Yenidən</button></div>'; $("retry").onclick = start; return; }
     if (S.catalogV!==2){ if (C.me.is_admin){ prepareCatalog(); queue(); } else toast("Kataloq hələ yüklənməyib — Admin bir dəfə daxil olmalıdır"); }
@@ -2723,7 +2725,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v124 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v125 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3609,7 +3611,7 @@ function vOrders(){
   const qaR = (S.qas||[]).filter(x=>!x.deleted && x.kind==="ret" && x.status!=="kept" && (!W || x.wh===role) && !REQ.includes(role) && inWk(qaDay(x)) && inRange(qaDay(x)))
     .sort((a,b)=>(a.status==="returned")-(b.status==="returned") || qaDay(b).localeCompare(qaDay(a)));
   const SEC = [["yeni","🆕 Bu gün yazılan",todayO.length],["hamisi","📋 Bütün sifarişlər",allO.length],["aktiv","📦 Gözlənilir",active.length],["geldi","📥 Gəldi · yoxlanır",came.length]].concat(W?[["tam","✅ Gələnlər",full.length+partIn.length]]:[]).concat([["gelmeyen","⛔ Gəlməyən",notCame.length],["az","🟡 Az gələn",short.length],["qayt","↩ Qaytarılan",retW.length+qaR.length]]);
-  const F = REQ.includes(role) ? [["all","Mənim sifarişlərim"]] : [["all","Hamısı"],["Anbar","Anbar"],["Anbar (İnqilab)","İnqilab"],["Texnoloq","Texnoloq"],["Satış","Satış"],["Üzeyir","Üzeyir"],["Elçin","Elçin"],["İstehsalat","İstehsalat"],["Çeşidləmə","Çeşidləmə"]];
+  const F = REQ.includes(role) ? [["all","Mənim sifarişlərim"]] : [["all","Hamısı"],["Anbar","Anbar"],["Anbar (İnqilab)","İnqilab"],["Texnoloq","Texnoloq"],["İstehsalat","İstehsalat"],["Çeşidləmə","Çeşidləmə"]];
   const sortR = rs => rs.sort((a,b)=> (!!a.i.ans - !!b.i.ans) || rDate(b).localeCompare(rDate(a)) || b.o.id-a.o.id);
   let body;
   if (osec==="aktiv"){ const list = active.filter(fit(ofrom)).filter(hit).sort((a,b)=> b.created.localeCompare(a.created)||b.id-a.id);
@@ -4707,7 +4709,7 @@ let xmD = { name:"", alts:"", note:"" }, stD = { ces:"", dept:"", names:[], why:
 const canXam = () => role==="Texnoloq" || adminView();
 const stopsOn = () => (S.stops||[]).filter(x=>!x.deleted && !x.endAt);
 function stopOf(pid){ const nm = fnorm(pname(pid)); return stopsOn().find(x=>(x.pids||[]).some(q=>Number(q)===Number(pid)) || (x.names||[]).some(n=>fnorm(n)===nm)); }
-const PRODEPTS = ["İstehsalat","Çeşidləmə","Satış","Anbar","Anbar (İnqilab)"];
+const PRODEPTS = ["İstehsalat","Çeşidləmə","Anbar","Anbar (İnqilab)"];
 function vXam(){
   const ed = canXam(), xs = (S.xms||[]).filter(x=>!x.deleted).sort((a,b)=>a.name.localeCompare(b.name,"az")), st = stopsOn(), old = (S.stops||[]).filter(x=>!x.deleted && x.endAt).slice(-10).reverse();
   return '<h2>🧪 Xammallar</h2><div class="meta">Bu bölməni Texnoloq aparır'+(ed?"":" — siz yalnız baxırsınız")+'.</div>'+

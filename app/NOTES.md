@@ -267,3 +267,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v123 — “Nə vaxta lazımdır” İSTƏYƏ GÖRƏ (məcburi deyil)
 - Sahibin düzəlişi: lazım olan günü yazmaq hər kəsin öz seçimidir. Boş qalsa sifariş göndərilir; Satınalma heç vaxt tarix yazmır (qəbul formasında tarix sahəsi yoxdur) — sifariş tarixsiz “yolda” gözlənilir, `autoWeekClose` onu həftə sonu bağlamır (gələnə qədər qalır; Admin bağlaya bilər). Telegram həftəlik baxışda tarixsiz gözlənilən mal “bu axşam bağlanır” sayılmır. `fmtD` boş tarixə dözümlüdür.
 - v124: tarixsiz gözlənilən mal kartda “Gözlənilir · tarixsiz” (əvvəl səhvən “Bu gün gəlməlidir”), tarixlisi “Gözlənilir · dd.mm”. v88 testi yeni qaydaya (gəliş günü = lazım olan gün) uyğunlaşdırıldı.
+
+## v125 — Satış, Üzeyir və Elçin proqramdan çıxarıldı
+- Sahibin qərarı. `DEPTS`-dən (şöbə seçicisi, çat otaqları, iclas iştirakçıları), giriş siyahısından (`LOGINS`), Sifarişlər filtrindən, dayandırma şöbələrindən (`PRODEPTS`) silindi. `GONE_DEPTS`: bu şöbənin hesabı ilə girişdə “şöbə proqramdan çıxarılıb — Adminə müraciət edin”. Köhnə sifariş/tapşırıq məlumatları bazada qalır (silinmir).
+- Telegram: `/qosul satis|uzeyir|elcin` artıq işləmir, səhər/axşam şöbə planlarından çıxarıldı — Deploy lazımdır. Supabase-də bu hesabları silmək istəsəniz: Authentication → Users (istəyə görə).
