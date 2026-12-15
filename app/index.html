@@ -1023,8 +1023,10 @@ const pickWh = r => REQ.includes(r) || r==="Keyfiyyət";   // v92: Keyfiyyət d�
 const rqDraft = {};
 // İstək axını: Satış/Üzeyir/Elçin → (lazım olan gün + saat) → Anbar "Qəbul et" → hər mala: anbarda var (verir) / yoxdur (Satınalmaya)
 // → yoxdursa Satınalmaya sifariş açılır, "lazımdır" vaxtı ilə → mal gəlib qəbul olunanda istək bağlanır, sifarişi verənə xəbər gedir
-const needTxt = o => o.needAt ? fmtD(o.needAt.slice(0,10))+" · "+o.needAt.slice(11,16) : "";
-const needLate = o => !!o.needAt && new Date(o.needAt) < new Date();
+// v122: “Nə vaxta lazımdır” — sifarişi verən yazır (gün; Satış istəyində gün+saat). Satınalmanın cavab vaxtı ləğv olundu, gəliş günü = bu gün
+const needDay = o => o && o.needAt ? String(o.needAt).slice(0,10) : "";
+const needTxt = o => !o.needAt ? "" : String(o.needAt).length>10 ? fmtD(o.needAt.slice(0,10))+" · "+o.needAt.slice(11,16) : fmtD(o.needAt);
+const needLate = o => !!o.needAt && new Date(String(o.needAt).length>10 ? o.needAt : o.needAt+"T23:59:59") < new Date();
 function reqStage(o){
   if (o.status!=="istek") return o.reqDone && o.reqDone.full===false ? "Qismən verildi" : "✓ Verildi";
   if (!o.reqAcc) return "📤 "+o.wh+" qəbul etməyib";
@@ -1201,7 +1203,7 @@ function waitOn(o){
     w = !o.reqAcc ? { who:o.wh, neg:o.wh+" qəbul etməyib", what:o.from+" sifarişini qəbul etməlidir", since:o.created, lim:3 }
       : { who:o.wh, neg:o.wh+" qərar verməyib", what:"malı verməli və ya Satınalmaya göndərməlidir", since:o.reqAcc.at, lim:o.needAt ? Math.max(1,(new Date(o.needAt)-new Date(o.reqAcc.at))/HOUR) : 24 }; }
   else if (held(o)) w = { who:"Satınalma", neg:holdOf(o).wait, what:holdOf(o).need, since:o.hold.at, lim:o.rep?ANS_H:2 };
-  else if (o.status==="acik") w = { who:"Satınalma", neg:"Satınalma qəbul etməyib", what:"gəliş günü təyin etməlidir", since:o.created, lim:Math.max(1,(ansDue(o)-new Date(o.created).getTime())/HOUR) };
+  else if (o.status==="acik") w = { who:"Satınalma", neg:"Satınalma qəbul etməyib", what:"firmanı seçib təsdiqləməlidir"+(o.needAt?" · lazımdır: "+needTxt(o):""), since:o.created, lim:1e9, noNotify:true };   // v122: vaxt həddi yoxdur — ilişib xəbəri getmir
   else if (o.status==="anbar" && hasQC(o) && !o.qcAt) w = { who:"Keyfiyyət", neg:"Keyfiyyət yoxlamayıb"+(qcLate(o)?" · "+o.wh+" şərti qəbul edə bilər":""), what:"yoxlamanı bitirməlidir", since:o.arrivedAt||o.last_move, lim:QC_MIN/60 };
   else if (o.status==="anbar") w = { who:o.wh, neg:o.wh+" qəbulu bitirməyib", what:"qəbulu bitirməlidir", since:o.qcAt||o.arrivedAt||o.last_move, lim:3 };
   else if (lateNeedsAns(o)) w = { who:"Satınalma", neg:"Satınalma açıqlama verməyib", what:"gecikmənin səbəbini və yeni tarixi yazmalıdır", since:o.eta+"T23:59:00", lim:ANS_H };
@@ -1384,7 +1386,7 @@ function stage(o){
   if (held(o)) return {k:"bad", t:o.rep ? "⛔ "+holdOf(o).n+" — Satınalmanın cavabı gözlənilir" : "⛔ Saxlanılır — Satınalma nümunəni yazmayıb"};
   if (o.rep==="noorder") return {k:"done", t:"📦 Xəbərsiz mal · Rəhbərliyə bildirildi"};
   if (o.rep) return {k:"done", t:holdOf(o).ic+" "+holdOf(o).n+" · Satınalma cavab verdi"};
-  if (o.status==="acik") return {k:"buy", t:"Satınalmada"};
+  if (o.status==="acik") return needLate(o) ? {k:"wait", t:"Satınalmada · "+fmtD(needDay(o)).slice(0,5)+" lazım idi"} : {k:"buy", t:"Satınalmada"+(o.needAt?" · lazımdır "+fmtD(needDay(o)).slice(0,5):"")};
   if (o.status==="yolda" && o.items.some(i=>i.got!=null) && partLeft(o)) return {k:"wait", t:"Qismən gəldi · "+o.items.filter(i=>i.got==null).length+" mal gözlənilir"+(lateOpen(o)?" · gecikir":"")};
   if (o.status==="yolda") return lateOpen(o) ? {k:"wait", t:"Gecikir · "+fmtD(o.eta).slice(0,5)+" gəlməli idi"} : dueNow(o) ? {k:"wait", t: new Date().getHours()>=16 ? "Bu gün gəlməli idi · hələ gəlməyib — firmaya zəng" : "Bu gün gəlməlidir"} : {k:"wait", t:"Gözlənilir · "+fmtD(o.eta).slice(0,5)};
   if (o.status==="anbar") return hasQC(o) && !o.qcAt ? (qcLate(o) ? {k:"chk", t:"Keyfiyyət gecikir · "+o.wh+" şərti qəbul edə bilər"} : {k:"chk", t:"Gəldi · Keyfiyyət yoxlayır"}) : {k:"chk", t:"Gəldi · "+o.wh+" qeyd edir"};
@@ -1401,8 +1403,8 @@ const shortT = d => pad(d.getDate())+"."+pad(d.getMonth()+1)+" "+pad(d.getHours(
 const leftTxt = o => { const m = Math.max(0, Math.round((ansDue(o)-Date.now())/60000)); return m>=60 ? Math.floor(m/60)+" saat"+(m%60?" "+(m%60)+" dəq":"") : m+" dəq"; };
 // Satınalmanın cavab vermə vaxtı: sifarişi verən özü seçir (məs. bazar günü yazılan — bazar ertəsi səhər); seçməyibsə 24 saat
 const ansDue = o => o.ansBy ? new Date(o.ansBy).getTime() : new Date(o.created).getTime()+DAY;
-const ansBox = o => o.status==="acik" ? '<div class="'+(overdue(o)?"stk":"meta")+'">⏰ Cavab vaxtı: <b>'+shortT(new Date(ansDue(o)))+'</b>'+(o.ansBy?" (sifarişi verən seçib)":" (24 saat)")+'</div>' : "";
-const overdue = o => (o.status==="acik" && Date.now() > ansDue(o)) || (o.status==="yolda" && o.eta && daysTo(o.eta)<0);
+const ansBox = o => "";   // v122: Satınalmanın cavab vaxtı yoxdur
+const overdue = o => (o.status==="acik" && needLate(o)) || (o.status==="yolda" && o.eta && daysTo(o.eta)<0);
 const odate = o => o.eta || o.created.slice(0,10);
 // Sifarişin göndərildiyi gün: "Bu gün", "Dünən", "3 gün əvvəl"
 function relDay(d){ const n = -daysTo(d); return n===0 ? "Bu gün" : n===1 ? "Dünən" : n>1 ? n+" gün əvvəl" : fmtD(d); }
@@ -1653,7 +1655,7 @@ const partDone = o => !!o && !o.deleted && o.partAt && !o.recvDone && (o.status=
 // ===================== v110: Həftə — hər mal öz GƏLİŞ GÜNÜNÜN həftəsinə aiddir =====================
 // Bazar bitəndə: gəliş günü bitən həftəyə düşən və gəlməyən mal avtomatik “Gəlmədi” — həmin həftənin yekununa və statistikasına düşür,
 // xatırlatma getmir, sifariş bağlanır. Gəliş günü hələ gəlməyən mal (gələn həftə, 10 gün sonra) BAĞLANMIR — öz həftəsinin yekununda qeyd olunur.
-const dueDay = (o,i) => (i && i.eta) || o.eta || sentDay(o);
+const dueDay = (o,i) => (i && i.eta) || o.eta || needDay(o) || sentDay(o);
 function autoWeekClose(){
   if (ONLINE && !(WAREHOUSES.includes(role) || ["Satınalma","Rəhbərlik","Admin"].includes(role))) return;
   const cur = monday(today()), now = new Date().toISOString(); let ch = 0;
@@ -2596,7 +2598,7 @@ function purchaseSend(d){
 // Satınalma: nə etməlidir (gözləyən) və nə edib (son 7 gün)
 function vBuy(){
   const me = role==="Satınalma";
-  const acc = S.orders.filter(o=>o.status==="acik").sort((a,b)=>a.created.localeCompare(b.created));
+  const acc = S.orders.filter(o=>o.status==="acik").sort((a,b)=>(needDay(a)||"9").localeCompare(needDay(b)||"9") || a.created.localeCompare(b.created));   // v122: ən tez lazım olan yuxarıda
   const tmw = S.orders.filter(o=>!o.deleted && o.status==="yolda" && o.items.some(i=>i.got==null && itemEta(o,i)===plusDays(1)));   // v101: 1 gün qabaq xəbərdarlıq
   const late = S.orders.filter(lateOpen);   // v100: xatırlatma — açıqlama tələb olunmur
   const ans = unanswered().filter(r=>canAnswer(r.o,r.i)).sort((a,b)=>ansLeftH(a.o,a.i)-ansLeftH(b.o,b.i));
@@ -2720,7 +2722,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v121 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v122 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -2857,7 +2859,7 @@ function orderCard(o){
     promise = '<span>🚚 <b>'+etaTxt(o)+'</b>'+(o.supplier?' · '+esc(o.supplier):"")+(late?' <span class="pill p-bad">günü keçib</span>':"")+'</span>';
   }
   const sd = sentDay(o), rd = relDay(sd);
-  const need = '<span><span class="sent'+(rd==="Bu gün"?" new":"")+'">📝 '+rd+' · '+shortT(new Date(o.created)).slice(-5)+'</span> <span class="meta">'+fmtD(sd)+'</span>'+(o.status==="acik"?' · <span class="meta">gəliş gününü Satınalma təyin edəcək</span>'+(overdue(o)?' <span class="pill p-bad">Cavab vaxtı keçib ('+shortT(new Date(ansDue(o)))+')</span>':' <span class="pill p-mute">⏳ Satınalmaya '+leftTxt(o)+' qalıb</span>'):"")+'</span>';
+  const need = '<span><span class="sent'+(rd==="Bu gün"?" new":"")+'">📝 '+rd+' · '+shortT(new Date(o.created)).slice(-5)+'</span> <span class="meta">'+fmtD(sd)+'</span>'+(o.needAt && !o.recvDone ? ' · <span class="pill '+(needLate(o) && o.status!=="anbar"?"p-bad":"p-info")+'">📅 lazımdır: '+esc(needTxt(o))+'</span>' : o.status==="acik" ? ' · <span class="meta">Satınalma təsdiqləməyib</span>' : "")+'</span>';
   const sts = o.items.map(i=>itemState(o,i)), cnt = {ok:0,warn:0,bad:0,wait:0}; sts.forEach(s=>cnt[itemCat(s)]++);
   const bar = accepted ? '<div class="bar">'+["ok","warn","bad","wait"].map(k=>cnt[k]?'<i class="b-'+k+'" style="flex:'+cnt[k]+'"></i>':"").join("")+'</div>' : "";
   const extra = [o.group?"#"+o.group+" · hissə "+o.part:"", o.parent?"#"+o.parent+" sifarişinin davamı":""].filter(Boolean).join(" · ");
@@ -2952,7 +2954,7 @@ let dlDone = false; const datalistOnce = () => dlDone ? "" : (dlDone = true, dat
 // Kartın altındakı ümumi düymə (şöbənin addımını bitirmək)
 // v96: Satınalma sifarişi 3 saatda qəbul etməyibsə (firma/gün yazmayıb) — mal gələndə anbar özü birbaşa qəbul edə bilir
 const SP_SKIP_H = 3;
-const spSkipAt = o => o.ansBy ? new Date(o.ansBy).getTime() : new Date(o.created).getTime() + SP_SKIP_H*HOUR;   // v103: anbarın seçdiyi vaxt, seçməyibsə 3 saat
+const spSkipAt = o => new Date(o.created).getTime();   // v122: vaxt həddi yoxdur — mal gələn kimi birbaşa qəbul etmək olar   // v103: anbarın seçdiyi vaxt, seçməyibsə 3 saat
 const spCanSkip = o => o.status==="acik" && !o.req && !o.deleted && !held(o) && WAREHOUSES.includes(o.wh);
 function footActions(o){
   if (o.req){
@@ -2974,10 +2976,10 @@ function footActions(o){
   if (held(o)) return holdBox(o);
   if (spCanSkip(o) && (role===o.wh || adminView())){
     if (Date.now() < spSkipAt(o)) return '<div class="meta">⏳ Satınalma hələ qəbul etməyib. Mal gəlsə, <b>'+shortT(new Date(spSkipAt(o)))+'</b>-dan sonra birbaşa qəbul edə bilərsiniz.</div>';
-    return '<div class="box late"><div class="lbl">⚠ Satınalma '+(o.ansBy?shortT(new Date(o.ansBy))+'-a qədər':SP_SKIP_H+' saatda')+' sifarişi qəbul etməyib — mal gəlibsə, birbaşa qəbul edin</div>'+
+    return '<div class="box"><div class="lbl">Satınalma hələ təsdiqləməyib — mal gəlibsə, birbaşa qəbul edin</div>'+
       '<input list="oflist" id="spf-'+o.id+'" placeholder="Hansı firma gətirdi? (istəyə görə)"><datalist id="oflist">'+(S.firms||[]).map(f=>'<option value="'+esc(f)+'">').join("")+'</datalist>'+
       '<button class="okb big" data-act="spskip" data-id="'+o.id+'">📦 Mal gəldi — birbaşa qəbul et</button>'+
-      '<div class="hint">Satınalma və Rəhbərlik xəbər tutacaq, statistikaya “Satınalma vaxtında qəbul etməyib” kimi yazılacaq. Sonra miqdarları yazıb qəbul edirsiniz.</div></div>';
+      '<div class="hint">Satınalma xəbər tutacaq. Sonra miqdarları yazıb qəbul edirsiniz.</div></div>';
   }
   if (role==="Keyfiyyət" && qcPend(o)){
     const left = o.items.filter(i=>!i.qc && i.got!==0).length, noWhy = o.items.filter(i=>i.qc==="bad" && !(i.qcWhy||"").trim()).length;
@@ -3137,17 +3139,17 @@ const etaDraft = {};   // Satınalmanın seçdiyi günlər (səhifə yenilənən
 const remember = {};
 function acceptBox(o){
   const G = firmGroups(o), none = G.find(g=>!g.firm);
-  const needBox = o.needAt ? '<div class="stk">⏰ '+esc(o.reqFrom||"")+' üçün lazımdır: <b>'+needTxt(o)+'</b> — malı bu vaxta qədər təmin edin</div>' : "";
+  const needBox = o.needAt ? '<div class="'+(needLate(o)?"stk":"spn")+'">📅 '+esc(o.reqFrom||o.from||"")+' üçün lazımdır: <b>'+needTxt(o)+'</b> — gəliş günü budur, malı bu günə qədər təmin edin</div>' : "";
   const body = G.map(g=>{
     const key = o.id+"|"+g.firm;
-    const dateIn = '<label class="qby"><span>📅 Gəliş günü</span><input type="date" data-eta="'+esc(key)+'" value="'+(etaDraft[key]||etaDraft[o.id+"|*"]||o.eta||(o.needAt && o.needAt.slice(0,10)>=today() ? o.needAt.slice(0,10) : isDriver(g.firm)?today():plusDays(1)))+'" min="'+today()+'"'+(o.needAt?' max="'+o.needAt.slice(0,10)+'"':"")+' aria-label="Gəliş günü"></label>';
+    const dateIn = needDay(o) ? '' : '<label class="qby"><span>📅 Gəliş günü</span><input type="date" data-eta="'+esc(key)+'" value="'+(etaDraft[key]||etaDraft[o.id+"|*"]||o.eta||(o.needAt && o.needAt.slice(0,10)>=today() ? o.needAt.slice(0,10) : isDriver(g.firm)?today():plusDays(1)))+'" min="'+today()+'"'+(o.needAt?' max="'+o.needAt.slice(0,10)+'"':"")+' aria-label="Gəliş günü"></label>';
     const head = !g.firm ? '<b class="rs">⚠ Firması yoxdur · '+g.idx.length+' mal — hər birinə firma və ya Təchizatçı seçin</b>'+dateIn
       : '<div class="pn"><b>'+(isDriver(g.firm)?"🚚 ":"")+esc(g.firm)+'</b><span class="meta">'+g.idx.length+' mal</span></div>'+dateIn;
     return '<div class="fgrp">'+head+g.idx.map(k=>{ const i = o.items[k];
       return '<div class="rrow"><span class="nm">'+esc(pname(i.pid))+' <span class="meta mono">'+esc(i.qty)+'</span></span><select data-dest="'+o.id+'-'+k+'" style="width:auto;max-width:48%;padding:4px 6px;font-size:13px" aria-label="Hara">'+destOpts(dest(i))+'</select></div>'; }).join("")+'</div>';
   }).join("");
-  const allDate = G.length>1 ? '<label class="qby"><span>📅 Hamısı üçün eyni gün</span><input type="date" data-etaall="'+o.id+'" value="'+esc(etaDraft[o.id+"|*"]||"")+'" min="'+today()+'"></label>' : "";
-  return '<div class="box">'+needBox+ansBox(o)+'<div class="lbl">Kimdən, nə vaxt gələcək?</div>'+allDate+'<div class="hint">Hər mala firma seçin və gəliş gününü yazın.</div>'+body+
+  const allDate = G.length>1 && !needDay(o) ? '<label class="qby"><span>📅 Hamısı üçün eyni gün</span><input type="date" data-etaall="'+o.id+'" value="'+esc(etaDraft[o.id+"|*"]||"")+'" min="'+today()+'"></label>' : "";
+  return '<div class="box">'+needBox+ansBox(o)+'<div class="lbl">'+(needDay(o)?'Kimdən gələcək?':'Kimdən, nə vaxt gələcək?')+'</div>'+allDate+'<div class="hint">'+(needDay(o)?'Hər mala firma seçin — gəliş günü sifarişi verənin yazdığı gündür.':'Hər mala firma seçin və gəliş gününü yazın.')+'</div>'+body+
     '<label class="row meta"><input type="checkbox" data-remember="'+o.id+'"'+(remember[o.id]?" checked":"")+' style="width:auto"> Firma dəyişikliyini kataloqda da yadda saxla</label>'+
     '<input id="spn-'+o.id+'" placeholder="Qeyd (məs. qabartma tozu yenidir, yoxlayın)">'+whoChips("a"+o.id,[o.wh],o)+
     '<button class="pri big" data-act="accept" data-id="'+o.id+'"'+(none?" disabled":"")+'>'+(none?"Əvvəl hər mala firma seçin":"✓ OK · "+(G.length>1?G.length+" firma · bir sifariş":"Anbar gözləsin"))+'</button></div>';
@@ -3156,7 +3158,7 @@ function acceptOrder(o){
   const G = firmGroups(o), parts = [];
   const nf = G.find(g=>!g.firm); if (nf) return toast(nf.idx.length+" malın firması seçilməyib");
   for (const g of G){
-    const el = document.querySelector('[data-eta="'+CSS.escape(o.id+"|"+g.firm)+'"]'), eta = (el ? el.value : "") || etaDraft[o.id+"|*"] || etaDraft[o.id+"|"] || "";
+    const el = document.querySelector('[data-eta="'+CSS.escape(o.id+"|"+g.firm)+'"]'), eta = needDay(o) || (el ? el.value : "") || etaDraft[o.id+"|*"] || etaDraft[o.id+"|"] || "";
     if (!eta) return toast(g.firm+": gəliş gününü seçin");
     parts.push({ eta, sup:g.firm, items:g.idx.map(i=>o.items[i]) });
   }
@@ -3449,7 +3451,7 @@ function stats(a,b){
     if (ev.some(e=>e.days>0) || (miss && missDays>0) || (miss && o.recvDone)) st.notOnTime.push({ o, i, ev, miss, missDays });
   }));
   st.wkClosed = S.orders.filter(o=>!o.deleted).flatMap(o=>o.items.filter(i=>i.wkClose && inR(i.wkClose.at.slice(0,10))).map(i=>({o,i})));
-  st.spSkip = S.orders.filter(o=>!o.deleted && o.spSkip && inR(o.spSkip.at.slice(0,10)));
+  st.spSkip = [];   // v122: Satınalmanın cavab vaxtı yoxdur — “vaxtında qəbul etmədi” sayılmır
   st.retIn = S.orders.filter(o=>o.status!=="redd" && !o.deleted).flatMap(o=>o.items.filter(i=>i.ret && inR(i.ret.at.slice(0,10))).map(i=>({o,i})));
   st.other = S.orders.filter(o=>o.status!=="redd" && !o.deleted).flatMap(o=>o.items.filter(i=>i.byFirm && inR(i.byFirm.at.slice(0,10))).map(i=>({o,i})));
   st.lateRecv.forEach(({o})=>{ const k = o.supplier||"Firmasız", x = st.sup[k] = st.sup[k] || {n:0,full:0,bad:0,qc:0,bought:0,nf:0}; x.lr = (x.lr||0)+1; });
@@ -3945,9 +3947,9 @@ function vNew(){
     (role==="Texnoloq"?'<label class="row chk"><input type="checkbox" id="nSample"'+(draft.sample && !draft.newProd?" checked":"")+' style="width:auto"> <b>🧪 Nümunə</b> <span class="meta">— yeni mal sınağı (Keyfiyyətdən keçmir)</span></label>':"")+
     '<div class="meta">'+(role==="Texnoloq"?(draft.sample?'Texnoloq → Satınalma firma ilə danışıb gün təyin edir → Anbar qəbul edir → siz nəticə günü seçib nəticə verirsiniz':'Texnoloq → Satınalma → Anbar qəbul edir → siz dadına və bişirilməsinə baxırsınız'):REQ_W.includes(role)?esc(role)+' → '+esc(draft.wh||"Anbar")+' hazırlayıb verir → sizə xəbər gəlir · Satınalma yalnız görür':pickWh(role)?esc(role)+' → Satınalma → '+esc(draft.wh||"Anbar")+(draft.wh==="Anbar"||!draft.wh?' (Keyfiyyət yoxlayır)':'')+' → sizə xəbər gəlir':esc(role)+' → Satınalma'+(role==="Anbar"?' → Keyfiyyət → Anbar':' → '+esc(role)))+'</div>'+
     (pickWh(role) ? '<div class="row"><span class="hint" style="white-space:nowrap">Hara gəlsin:</span><select id="nWh">'+WAREHOUSES.map(w=>'<option'+(draft.wh===w?" selected":"")+'>'+w+'</option>').join("")+'</select></div>' : "")+
-    (!REQ_W.includes(role) ? '<label class="qby"><span>⏰ Satınalma ən gec nə vaxt qəbul etsin (gün və saat)</span><input type="datetime-local" id="nAns" min="'+dtLocal(new Date())+'" value="'+esc(draft.ansBy||"")+'"></label><div class="hint">Boş qalsa — 3 saat. Satınalma işdə olmayanda (məs. bazar günü) onun baxacağı vaxtı seçin — məs. bazar ertəsi 10:00. Vaxt keçib qəbul etməsə, mal gələndə birbaşa qəbul edə bilərsiniz.</div>' : "")+
+    (!REQ_W.includes(role) ? '<label class="qby"><span>📅 Nə vaxta lazımdır — mal bu günə qədər gəlməlidir *</span><input type="date" id="nNeedD" min="'+today()+'" value="'+esc(String(draft.need||"").slice(0,10))+'"></label>' : "")+
     (REQ_W.includes(role) ? '<div class="row"><span class="hint" style="white-space:nowrap">Nə vaxt lazımdır:</span><input type="datetime-local" id="nNeed" min="'+dtLocal(new Date())+'" value="'+esc(draft.need||"")+'"></div>' : "")+
-    (REQ_W.includes(role) ? "" : '<div class="hint">Mallar kataloqa görə firmalara avtomatik bölünəcək. Gəliş gününü və firmaları Satınalma təyin edir.</div>')+
+    (REQ_W.includes(role) ? "" : '<div class="hint">Mallar kataloqa görə firmalara avtomatik bölünəcək. Firmanı Satınalma seçir; mal yazdığınız günə qədər gəlməlidir.</div>')+
     '<div class="items-edit box"><div class="row" style="justify-content:space-between"><div class="lbl">Mallar'+(filled?' · '+filled:"")+'</div><div class="row">'+
       '<label class="btnlink">📥 Excel<input type="file" id="nXls" accept=".xlsx,.xlsm,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="fpick"></label>'+
       '<label class="btnlink">📷 Şəkil<input type="file" id="nPhoto" accept="image/*" multiple class="fpick"></label></div></div>'+
@@ -3975,7 +3977,7 @@ function bindNew(){
   if ($("nNew")) $("nNew").onchange = e => { draft.newProd = e.target.checked; if (draft.newProd) draft.sample = false; render(); };
   if ($("nWh")) $("nWh").onchange = e => { draft.wh = e.target.value; render(); };
   if ($("nNeed")) $("nNeed").onchange = e => { draft.need = e.target.value; };
-  if ($("nAns")) $("nAns").onchange = e => { draft.ansBy = e.target.value; };
+  if ($("nNeedD")) $("nNeedD").onchange = e => { draft.need = e.target.value; };
 }
 function sendOrder(){
   draft.items.forEach(i=>{ if (!i.pid && (i.pname||"").trim() && String(i.qty).trim()){
@@ -3995,7 +3997,8 @@ function sendOrder(){
   if (dup.length && !confirm("⚠ Bu mallar artıq sifariş olunub və gözlənilir:\n\n"+dup.join("\n")+"\n\nYenə də yazırsınız?")) return;
   if (REQ_W.includes(role)){ if (!draft.need) return $("nErr").textContent = "Malın nə vaxt lazım olduğunu seçin (gün və saat).";
     if (new Date(draft.need) < new Date()) return $("nErr").textContent = "Lazım olan vaxt keçmişdə ola bilməz."; }
-  if (draft.ansBy && new Date(draft.ansBy) < new Date()) return $("nErr").textContent = "Cavab vaxtı keçmişdə ola bilməz.";
+  if (!REQ_W.includes(role)){ if (!draft.need) return $("nErr").textContent = "Malın nə vaxta lazım olduğunu seçin — mal bu günə qədər gəlməlidir.";
+    if (String(draft.need).slice(0,10) < today()) return $("nErr").textContent = "Lazım olan gün keçmişdə ola bilməz."; }
   const blks = [...new Set(items.map(i=>i.blk))].sort((a,b)=>a-b);
   const made = blks.map((b,n)=>{ const its = items.filter(i=>i.blk===b); its.forEach(i=>delete i.blk);
     return makeOrder(its, [draft.note.trim(), blks.length>1?ord(n+1)+" dəstə":""].filter(Boolean).join(" · "), draft.photos.slice(), draft.files.slice()); });
@@ -4011,7 +4014,7 @@ function sendOrder(){
 function makeOrder(items, note, photos, files){
   const now = new Date().toISOString(), tech = role==="Texnoloq";
   const rw = REQ_W.includes(role);
-  const o = { id:nextId(), from:role, wh: tech ? "Anbar" : pickWh(role) ? (WAREHOUSES.includes(draft.wh) ? draft.wh : "Anbar") : role, req: rw || undefined, needAt: rw ? draft.need : undefined, ansBy: !rw && draft.ansBy ? draft.ansBy : undefined, techOrder: tech || undefined, sample: (tech && draft.sample && !draft.newProd) || undefined, newProd: (tech && draft.newProd) || undefined, created:now, items, status:"acik", last_move:now,
+  const o = { id:nextId(), from:role, wh: tech ? "Anbar" : pickWh(role) ? (WAREHOUSES.includes(draft.wh) ? draft.wh : "Anbar") : role, req: rw || undefined, needAt: draft.need || undefined, techOrder: tech || undefined, sample: (tech && draft.sample && !draft.newProd) || undefined, newProd: (tech && draft.newProd) || undefined, created:now, items, status:"acik", last_move:now,
     note, photos, files, comments:[], history:[] };
   addLog(o,"Sifariş yaradıldı",o.note);
   if (rw) o.status = "istek";
@@ -4536,13 +4539,13 @@ function orderAct(act, id){
   }
   else if (act==="allfull"){ return keep(()=>{ o.items.forEach(i=>{ if (i.qc!=="bad" && i.qc!=="none") i.got = num(i.qty); }); }); }
   else if (act==="spskip"){
-    if (!spCanSkip(o) || Date.now() < spSkipAt(o)) return toast("Hələ tezdir — Satınalmanın vaxtı "+shortT(new Date(spSkipAt(o)))+"-a qədərdir");
+    if (!spCanSkip(o)) return;
     const now = new Date().toISOString(), firm = (v("spf")||"").trim(), h = Math.round((Date.now()-new Date(o.created).getTime())/HOUR*10)/10;
     o.spSkip = { at:now, by:role, h, firm: firm || undefined };
     if (firm) o.supplier = firm;
     o.status = "yolda"; o.eta = today(); o.last_move = now;
-    addLog(o, "Satınalma qəbul etmədən mal gəldi — "+o.wh+" birbaşa qəbul edir", (firm?firm+" · ":"")+h+" saat Satınalma cavab verməyib");
-    notify(["Satınalma","Rəhbərlik"], "late", "⚠ #"+o.id+" · Satınalma sifarişi vaxtında qəbul etməyib", "Mal gəldi — "+o.wh+" birbaşa qəbul etdi"+(firm?" · "+firm:"")+" · sifarişdən "+h+" saat keçmişdi", o.items.slice(0,6).map(i=>pname(i.pid)+" "+i.qty), o.id);
+    addLog(o, "Satınalma təsdiqləmədən mal gəldi — "+o.wh+" birbaşa qəbul edir", firm||"");
+    notify(["Satınalma"], "note", "📦 #"+o.id+" · mal gəldi — "+o.wh+" Satınalmanın təsdiqini gözləmədən qəbul edir", (firm?firm+" · ":"")+o.items.length+" mal", o.items.slice(0,6).map(i=>pname(i.pid)+" "+i.qty), o.id);
     homeOpen.add(o.id); fullSet.add(o.id);
     toast("Qəbula açıldı · miqdarları yazıb “Qəbul et” basın");
   }

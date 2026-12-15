@@ -398,10 +398,7 @@ async function stuckRun(force: boolean) {
   };
   for (const o of d.orders) {
     const name = `${link(o.id)} ${o.from && o.from !== o.wh ? esc(o.from) + " → " : ""}${esc(o.wh)}`;
-    if (o.status === "acik" && !o.req) {
-      const due = o.ansBy ? new Date(o.ansBy).getTime() : new Date(o.created).getTime() + 24 * H;
-      push(`acik-${o.id}`, (now - due) / H, ["Satınalma", "Rəhbərlik", o.from], `#${o.id} · Satınalma sifarişi qəbul etməyib · ${hTxt((now - new Date(o.created).getTime()) / H)}`, `${name} · ${o.items.length} mal — firma və gəliş günü yazılmayıb`, o.id);
-    }
+    // v122: Satınalmanın sifarişi qəbul etmə vaxtı ləğv olundu — “İŞ İLİŞİB” xəbəri getmir
     if (held(o) && o.hold?.at) push(`hold-${o.id}`, (now - new Date(o.hold.at).getTime()) / H - (o.rep ? ANS_H : 2), ["Satınalma", "Rəhbərlik"], `#${o.id} · ${HOLDN[o.hold.t || "sample"]} — Satınalma cavab verməyib`, `${esc(o.wh)} · ${esc(o.hold.desc || "")}`, o.id);
     if (false && lateOpen(o)) push(`late-${o.id}`, (now - new Date(o.eta + "T23:59:00+04:00").getTime()) / H - ANS_H, ["Satınalma", "Rəhbərlik"], `#${o.id} · gəlmədi, Satınalma açıqlama yazmayıb`, `${esc(o.supplier || "Firmasız")} · ${fmtD(o.eta)} gəlməli idi → ${esc(o.wh)}`, o.id);
     const un = o.items.filter((i: any) => canAnswer(o, i) && ansLeftH(o, i) < 0);
@@ -652,7 +649,7 @@ function weeklyWhText(d: Awaited<ReturnType<typeof load>>, W: string, t: string)
   const spSkip = O.filter((o) => o.spSkip && inR(o.spSkip.at));
   const acc = O.filter((o) => o.status === "acik" && inR(o.created));
   const rtLate = (d.rets || []).filter((x: any) => x.wh === W && ((x.status === "open" && Date.now() - new Date(x.since || x.at).getTime() > 24 * H) || (x.status === "repl" && !x.replEta)));
-  const sp = [spSkip.length ? `${spSkip.length} sifarişi vaxtında qəbul etmədi (anbar özü qəbul etdi): ${spSkip.map((o) => link(o.id)).join(" ")}` : "",
+  const sp = [   // v122: “vaxtında qəbul etmədi” yoxdur
     acc.length ? `${acc.length} sifariş hələ qəbul edilməyib: ${acc.map((o) => link(o.id)).join(" ")}` : "",
     miss.length + closed.length ? `${miss.length + closed.length} mal təmin olunmadı` : "",
     rtLate.length ? `${rtLate.length} qaytarmaya gün yazmadı` : ""].filter(Boolean);
