@@ -263,3 +263,6 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Vaxt həddi yoxdur: açıq sifariş “ilişib” sayılmır (`waitOn` lim 1e9, noNotify), “Cavab vaxtı keçib” yoxdur; anbar mal gələn kimi “📦 Mal gəldi — birbaşa qəbul et” edə bilər (Satınalmaya məlumat, Rəhbərliyə yox, statistikaya “vaxtında qəbul etmədi” yazılmır).
 - `dueDay` = mal eta / sifariş eta / needDay / yazıldığı gün. Kartda “📅 lazımdır: …” (keçibsə qırmızı); status “Satınalmada · lazımdır dd.mm”.
 - Telegram: açıq sifariş üçün “İŞ İLİŞİB” və həftəlikdə “vaxtında qəbul etmədi” çıxarıldı — Deploy lazımdır. Testlər: v122 yeni; v96, v103 yeni qaydaya uyğunlaşdırıldı.
+
+## v123 — “Nə vaxta lazımdır” İSTƏYƏ GÖRƏ (məcburi deyil)
+- Sahibin düzəlişi: lazım olan günü yazmaq hər kəsin öz seçimidir. Boş qalsa sifariş göndərilir; Satınalma heç vaxt tarix yazmır (qəbul formasında tarix sahəsi yoxdur) — sifariş tarixsiz “yolda” gözlənilir, `autoWeekClose` onu həftə sonu bağlamır (gələnə qədər qalır; Admin bağlaya bilər). Telegram həftəlik baxışda tarixsiz gözlənilən mal “bu axşam bağlanır” sayılmır. `fmtD` boş tarixə dözümlüdür.
