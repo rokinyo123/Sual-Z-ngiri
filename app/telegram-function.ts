@@ -33,7 +33,7 @@ const CORS = {
 const DEPTS: Record<string, string> = {
   satinalma: "Satınalma", keyfiyyet: "Keyfiyyət", anbar: "Anbar", inqilab: "Anbar (İnqilab)",
   "anbar(inqilab)": "Anbar (İnqilab)", anbarinqilab: "Anbar (İnqilab)", texnoloq: "Texnoloq",
-  rehberlik: "Rəhbərlik", satis: "Satış", uzeyir: "Üzeyir", elcin: "Elçin", istehsalat: "İstehsalat", cesidleme: "Çeşidləmə", admin: "Admin", ehtiyat: "Ehtiyat", hamisi: "*", hamsi: "*", all: "*", "*": "*",
+  rehberlik: "Rəhbərlik", istehsalat: "İstehsalat", cesidleme: "Çeşidləmə", admin: "Admin", ehtiyat: "Ehtiyat", hamisi: "*", hamsi: "*", all: "*", "*": "*",
 };
 const ICON: Record<string, string> = { chat: "", stop: "⛔", stuck: "🚨", late: "⚠️", ok: "✅", arr: "📦", res: "📋", note: "📌" };
 
@@ -295,7 +295,7 @@ function missLine(d: Awaited<ReturnType<typeof load>>, o: any, i: any) {
 const listN = (title: string, lines: string[], n = 10) => lines.length ? `${title} · ${lines.length}\n` + lines.slice(0, n).join("\n") + (lines.length > n ? `\n… və daha ${lines.length - n}` : "") : "";
 
 // ---------- Şöbələrin siyahısı: səhər "bu gün nə etməlisiniz", axşam "nə edilmədi" ----------
-const PLAN_DEPTS = ["Satınalma", "Keyfiyyət", "Anbar", "Anbar (İnqilab)", "Texnoloq", "Satış", "Üzeyir", "Elçin", "İstehsalat", "Çeşidləmə", "Rəhbərlik"];
+const PLAN_DEPTS = ["Satınalma", "Keyfiyyət", "Anbar", "Anbar (İnqilab)", "Texnoloq", "İstehsalat", "Çeşidləmə", "Rəhbərlik"];
 const PLAN_ICON: Record<string, string> = { "Satınalma": "🛒", "Keyfiyyət": "🔍", "Anbar": "🏬", "Anbar (İnqilab)": "🏪", "Texnoloq": "🧪", "Satış": "💼", "Üzeyir": "👤", "Elçin": "👤", "İstehsalat": "🏭", "Çeşidləmə": "🧺", "Rəhbərlik": "📋" };
 const QC_PLAN_MIN = 60;
 const qcLateP = (o: any) => o.status === "anbar" && hasQC(o) && !o.qcAt && Date.now() >= new Date(o.arrivedAt || o.last_move || o.created).getTime() + QC_PLAN_MIN * 60000;
