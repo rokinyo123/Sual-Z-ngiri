@@ -1058,6 +1058,7 @@ function adminDelItem(o,k){
   const i = o.items[k]; if (!i) return;
   if (o.items.length===1){ deleteOrder(o.id); return; }
   o.items.splice(k,1); o.last_move = new Date().toISOString();
+  (o.delItems = o.delItems || []).push(Object.assign({}, i, { delAt:new Date().toISOString(), delBy:role }));   // v121: silinən mal itmir — Silinənlərdə tapılır, geri qaytarılır
   addLog(o, "Admin malı sildi", pname(i.pid)+" "+i.qty); save(); render(); toast(pname(i.pid)+" sifarişdən silindi");
 }
 // v109: keçən həftələrdən açıq qalan sifarişlər — Admin bir düymə ilə bağlayır: gəlməyən mallar ÖZ həftəsinin “Gəlməyən / Az gələn” və statistikasına düşür, xatırlatmalardan çıxır
@@ -1467,7 +1468,7 @@ function resRow(r){
     ? '<div class="cell lrecv"><span class="cl">📦 Sonradan gəldi?</span><input type="text" inputmode="decimal" autocomplete="off" id="lr-'+key+'" value="'+(rest||"")+'" placeholder="neçə gəldi" aria-label="Neçə gəldi"><button class="okb" data-lrecv="'+key+'">Qəbul et</button><button class="sm" data-other="'+key+'">🔄 Başqa firma gətirdi</button>'+(openAct[key]==="other"?otherBox(key):"")+
       '<span class="meta">Gəlməyən: '+fmtN(rest)+' — gələn qədərini yazın, qalanı siyahıda qalacaq</span></div>' : "";
   const cc = r.cat!=="ok" && (WAREHOUSES.includes(role) || role==="Satınalma" || adminView()) ? coverCands(o,i) : [];
-  const cv = cc.length ? '<div class="cell cover"><span class="cl">✓ Sonradan başqa sifarişdə qəbul olunub?</span>'+cc.map(x=>{ const y = x.items.find(z=>Number(z.pid)===Number(i.pid));
+  const cv = cc.length ? '<div class="cell cover"><span class="cl">✓ Bu mal başqa sifarişdə gəlib? (ikinci dəfə yazılıbsa — bununla bağlayın)</span>'+cc.map(x=>{ const y = x.items.find(z=>Number(z.pid)===Number(i.pid));
       return '<button class="okb" data-cover="'+key+'|'+x.id+'">#'+x.id+' · '+esc(x.supplier||"Firmasız")+' · '+fmtD(sentDay(x)).slice(0,5)+' · '+fmtN(y?y.got:0)+' gəlib — bununla bağla</button>'; }).join("")+'</div>' : "";
   const lb = i.byFirm ? '<div class="spn">🔄 '+esc(i.byFirm.firm)+' təmin etdi · '+fmtN(i.byFirm.qty)+' · '+fmtD(i.byFirm.at.slice(0,10)).slice(0,5)+'</div>' : "";
   const lh = (i.lateRecv||[]).length ? '<div class="spn">📦 Sonradan gəldi: '+i.lateRecv.map(x=>fmtN(x.qty)+" · "+fmtD(x.at.slice(0,10)).slice(0,5)+" ("+x.days+" gün gec)").join(", ")+'</div>' : "";
@@ -2719,7 +2720,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v119 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v121 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3238,7 +3239,9 @@ function otherFirm(key){
 // Gəlməyən malın sonradan BAŞQA sifarişdə qəbul olunduğu hallar: eyni anbar, eyni mal, sonra yazılıb, qəbul olunub
 function coverCands(o, i){
   if (!o.recvDone || i.cover || (i.ans && i.ans.follow)) return [];
-  return S.orders.filter(x=>x!==o && !x.deleted && x.status!=="redd" && x.wh===o.wh && x.recvDone && String(x.created)>String(o.created) &&
+  // v120: eyni mal ikinci dəfə yazılıbsa — gələn sifariş SONRA da, ƏVVƏL də (±10 gün) ola bilər
+  const t0 = new Date(o.created).getTime(), near = x => Math.abs(new Date(x.created).getTime() - t0) <= 10*864e5;
+  return S.orders.filter(x=>x!==o && !x.deleted && x.status!=="redd" && x.wh===o.wh && x.recvDone && (String(x.created)>String(o.created) || near(x)) &&
       x.items.some(y=>Number(y.pid)===Number(i.pid) && (y.got||0)>0 && !y.coverFor))
     .sort((a,b)=>(fnorm(b.supplier)===fnorm(o.supplier)) - (fnorm(a.supplier)===fnorm(o.supplier)) || String(a.created).localeCompare(String(b.created))).slice(0,3);
 }
@@ -3330,11 +3333,39 @@ function deptBoard(){
       (tot ? lines.filter(l=>l[2].length).map(l=>'<div class="dl"><b>'+l[0]+'</b>'+(l[1]?' <span class="rs">('+l[1]+'-i vaxtı keçib)</span>':"")+'<div class="dli">'+l[2].map(x=>'<div>'+x+'</div>').join("")+'</div></div>').join("") : '<div class="meta">Gözləyən işi yoxdur</div>')+'</details>';
   }).join("")+'</div>';
 }
+let trQ = "", trOpen = false;
+// v121: 🗑 Silinənlər — axtarış (mal, firma, #nömrə), malların miqdarı, tarixlər, geri qaytarma; tək silinən mallar da
 function trashBlock(){
-  if (!adminView() || !(S.trash||[]).length) return "";
-  const list = S.trash.slice().sort((a,b)=>(b.deleted&&b.deleted.at||"").localeCompare(a.deleted&&a.deleted.at||"")).slice(0,30);
-  return '<details class="dcard"><summary><span class="dn">🗑 Silinən sifarişlər</span><span class="pill p-mute">'+S.trash.length+'</span></summary>'+
-    list.map(o=>'<div class="dl">#'+o.id+' · '+esc(o.from)+' → '+esc(o.wh)+(o.supplier?' · '+esc(o.supplier):"")+' <span class="meta">'+o.items.length+' mal · silinib '+(o.deleted&&o.deleted.at?shortT(new Date(o.deleted.at)):"")+(o.deleted&&o.deleted.by?' ('+esc(o.deleted.by)+')':"")+'</span> <button class="sm" data-restore="'+o.id+'">♻ Bərpa et</button></div>').join("")+'</details>';
+  if (!adminView()) return "";
+  const q = trQ.trim().toLowerCase(), dAt = o => (o.deleted && o.deleted.at) || "";
+  const txt = o => ("#"+o.id+" "+(o.supplier||"")+" "+o.wh+" "+(o.from||"")+" "+o.items.map(i=>pname(i.pid)+" "+(i.sup||"")).join(" ")).toLowerCase();
+  const T = (S.trash||[]).filter(o=>!q || txt(o).includes(q)).sort((a,b)=>dAt(b).localeCompare(dAt(a)));
+  const DI = S.orders.concat(S.trash||[]).flatMap(o=>(o.delItems||[]).map((i,k)=>({o,i,k}))).filter(({o,i})=>!q || (pname(i.pid)+" #"+o.id+" "+(o.supplier||"")).toLowerCase().includes(q)).sort((a,b)=>String(b.i.delAt).localeCompare(String(a.i.delAt)));
+  const n = (S.trash||[]).length + S.orders.concat(S.trash||[]).reduce((a,o)=>a+(o.delItems||[]).length,0);
+  if (!n) return "";
+  const irow = (i, extra) => '<div class="irow"><div class="in pn"><span><b>'+esc(pname(i.pid))+'</b> <span class="mono q">'+esc(i.qty)+'</span>'+(i.got!=null?' <span class="meta">gəlib: '+fmtN(i.got)+'</span>':' <span class="meta">gəlməyib</span>')+'</span>'+(extra||"")+'</div></div>';
+  const card = o => { const its = q ? o.items.filter(i=>pname(i.pid).toLowerCase().includes(q)) : []; const show = its.length ? its : o.items;
+    return '<div class="card"><div class="row" style="justify-content:space-between;gap:8px"><b>#'+o.id+' · '+esc(o.supplier||"Firmasız")+' → '+esc(o.wh)+'</b><button class="sm" data-restore="'+o.id+'">↺ Geri qaytar</button></div>'+
+      '<div class="irows">'+show.map(i=>irow(i)).join("")+'</div>'+(show.length<o.items.length?'<div class="meta">+ '+(o.items.length-show.length)+' başqa mal</div>':"")+
+      '<div class="meta">yazılıb '+fmtD(sentDay(o))+(o.eta?' · gəliş '+fmtD(o.eta):"")+' · '+esc(o.from||"")+' · silən: '+esc((o.deleted&&o.deleted.by)||"")+(dAt(o)?' · '+shortT(new Date(dAt(o))):"")+'</div></div>'; };
+  const lim = q ? 80 : 30;
+  const res = (T.length ? '<h3>Silinən sifarişlər · '+T.length+'</h3>'+T.slice(0,lim).map(card).join("")+(T.length>lim?'<div class="meta">… və daha '+(T.length-lim)+' — axtarışı dəqiqləşdirin</div>':"") : "")+
+    (DI.length ? '<h3>Sifarişdən tək silinən mallar · '+DI.length+'</h3><div class="irows">'+DI.slice(0,lim).map(({o,i,k})=>irow(i,'<button class="sm" data-itrest="'+o.id+'|'+k+'">↺ Geri qaytar</button>')+
+      '<div class="rmeta">#'+o.id+' · '+esc(o.supplier||"Firmasız")+' → '+esc(o.wh)+' · yazılıb '+fmtD(sentDay(o))+' · silən: '+esc(i.delBy||"")+(i.delAt?' · '+shortT(new Date(i.delAt)):"")+(o.deleted?' · <b>sifariş özü də silinib</b>':"")+'</div>').join("")+'</div>' : "")+
+    (q && !T.length && !DI.length ? '<div class="empty">“'+esc(trQ)+'” silinənlərdə tapılmadı</div>' : "");
+  // axtarış sahəsi HƏMİŞƏ görünür; yazanda nəticə dərhal açılır, boş olanda son silinənlər yığılı qalır
+  return '<h2>🗑 Silinənlər <span class="cnt">'+n+'</span></h2>'+
+    '<input id="trQ" type="search" placeholder="🔍 Silinənlərdə axtar: mal, firma, #nömrə" value="'+esc(trQ)+'">'+
+    (q ? '<div class="meta">'+T.length+' sifariş və '+DI.length+' tək mal tapıldı · “↺ Geri qaytar” iki dəfə basılır</div>'+res
+       : '<details class="dcard"><summary><span class="dn">Son silinənlərə bax</span></summary>'+res+'</details>');
+}
+function restoreItem(oid, k){
+  if (!isAdminUser()) return;
+  const o = S.orders.find(x=>x.id===oid) || (S.trash||[]).find(x=>x.id===oid); if (!o || !(o.delItems||[])[k]) return;
+  const i = o.delItems.splice(k,1)[0]; delete i.delAt; delete i.delBy; o.items.push(i);
+  addLog(o, "Admin malı geri qaytardı", pname(i.pid)+" "+i.qty);
+  if (o.deleted) restoreOrder(o.id); else { save(); render(); }
+  toast(pname(i.pid)+" #"+o.id+" sifarişinə qaytarıldı");
 }
 // Admin: proqramı sıfırla — sınaq bitəndə təmiz başlamaq üçün
 function resetBlock(){
@@ -3624,7 +3655,7 @@ function vOrders(){
   return '<h2>Sifarişlər</h2>'+
     '<input id="oQ" type="search" placeholder="🔍 Hər yerdə axtar: məhsul, firma, #nömrə..." value="'+esc(oq)+'">'+
     '<div class="seg osec">'+SEC.map(([k,l,n])=>'<button class="'+(osec===k && !(oq||"").trim()?"on":"")+'" data-osec="'+k+'">'+l+'<span class="k">'+n+'</span></button>').join("")+'</div>'+
-    rangeBar() + (["tam","gelmeyen","az","qayt"].includes(osec) && !(oq||"").trim() ? wkBar() : "") + body;
+    rangeBar() + (["tam","gelmeyen","az","qayt"].includes(osec) && !(oq||"").trim() ? wkBar() : "") + body + (adminView() && !(oq||"").trim() ? trashBlock() : "");   // v121: 🗑 Silinənlər Admin üçün Sifarişlərin altında da
 }
 
 // ----- Gəlişlər: həftə zolağı → seçilən günün hər malı -----
@@ -4315,6 +4346,7 @@ $("main").addEventListener("click", e => {
   if (d.aclose){ const [o,i] = itemOf(d.aclose); return sure(t, ()=>{ adminCloseItem(o,i); save(); render(); toast(pname(i.pid)+" bağlandı"); }); }
   if (d.adel){ const [oid,k] = d.adel.split("-").map(Number), o = S.orders.find(x=>x.id===oid); if (o) return sure(t, ()=>adminDelItem(o,k)); return; }
   if (d.restore) return sure(t, ()=>restoreOrder(Number(d.restore)));
+  if (d.itrest){ const [a,b] = d.itrest.split("|").map(Number); return sure(t, ()=>restoreItem(a,b)); }
   if (d.arrit){ const [oid,k] = d.arrit.split("|").map(Number), S0 = arrSel[oid]; if (S0){ S0.has(k) ? S0.delete(k) : S0.add(k); keep(()=>{}); } return; }
   if (d.act==="reopen" || d.act==="restnone") return sure(t, ()=>orderAct(d.act, Number(d.id)));
   if (d.act) orderAct(d.act, Number(d.id));
@@ -4385,6 +4417,7 @@ $("main").addEventListener("input", e => {
   if (el.dataset.ii!=null) setItem(el);
   if (el.id==="cQ"){ catQ=el.value; filterRows(el); }
   if (el.id==="xmQ"){ const q = el.value.trim().toLowerCase(); document.querySelectorAll("#xmBody tr").forEach(tr=>{ tr.style.display = !q || tr.dataset.s.includes(q) ? "" : "none"; }); return; }
+  if (el.id==="trQ"){ trQ=el.value; trOpen=true; clearTimeout(window.__tr); window.__tr=setTimeout(()=>{ render(); const q=$("trQ"); if (q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } },300); return; }
   if (el.id==="lgQ"){ lgQ=el.value; clearTimeout(window.__lg); window.__lg=setTimeout(()=>{ render(); const q=$("lgQ"); q.focus(); q.setSelectionRange(q.value.length,q.value.length); },250); return; }
   if (el.id==="oQ"){ oq=el.value; clearTimeout(window.__oq); window.__oq=setTimeout(()=>{ render(); const q=$("oQ"); q.focus(); q.setSelectionRange(q.value.length,q.value.length); },250); }
 });

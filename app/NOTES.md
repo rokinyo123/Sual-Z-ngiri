@@ -249,3 +249,10 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 
 ## v119 — Axtarışda silinən sifarişlər: miqdar, tarixlər, “↺ Geri qaytar”
 - Admin axtarışında (Sifarişlər → axtarış) “🗑 Silinənlər” bloku: ən son silinən yuxarıda; axtarılan mal (miqdarı, gəlibsə gələn), yazılma / gəliş günü, kim və nə vaxt sildi; `data-restore` düyməsi (iki dəfə basılır) sifarişi bərpa edir. Test: `tests/v119.js`.
+
+## v120 — “✓ Bu mal başqa sifarişdə gəlib?”: ikinci dəfə yazılan mal
+- `coverCands`: eyni anbarda eyni mal başqa qəbul olunmuş sifarişdə gəlibsə — o sifariş SONRA yazılıbsa (əvvəlki kimi) VƏ YA ±10 gün ərzində ƏVVƏL yazılıbsa da təklif olunur (pendir ağ iki dəfə yazılıb, birində gəlib). Test: `tests/v120.js`.
+
+## v121 — 🗑 Silinənlər: axtarış, tək silinən mallar, geri qaytarma
+- `trashBlock` (Admin): Sifarişlər səhifəsinin altında (axtarış boşdursa) və Statistika → Şöbələrdə. Axtarış sahəsi həmişə görünür (`trQ`): mal, firma, #nömrə üzrə BÜTÜN silinənlərdə; hər kartda mallar (miqdar, gəlib/gəlməyib), yazılma/gəliş günü, kim/nə vaxt sildi, “↺ Geri qaytar”.
+- `adminDelItem` silinən malı `o.delItems`-ə yazır (bundan sonra silinənlər); “Sifarişdən tək silinən mallar” — `restoreItem` malı sifarişə qaytarır (sifariş silinibsə onu da bərpa edir). Əvvəl tək silinən mallar yalnız tarixçədədir. Test: `tests/v121.js`.
