@@ -2719,7 +2719,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v118 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v119 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3615,7 +3615,11 @@ function vOrders(){
             '<div class="rmeta">#'+o.id+' · '+esc(o.supplier||"Firmasız")+' → '+esc(o.wh)+' · yazılıb '+fmtD(sentDay(o)).slice(0,5)+' · <b>'+esc(sg.t)+'</b></div></button>'; }).join("")+'</div>'+(its.length>80?'<div class="meta">… və daha '+(its.length-80)+'</div>':"") : '<div class="empty">Tapılmadı. Malın adını qısa yazın (məs. “lahmacun”) və ya #nömrə.</div>');
     }
     body = body+
-      (gone.length ? '<h3>🗑 Silinənlər · '+gone.length+'</h3>'+gone.map(o=>'<div class="nline"><b>#'+o.id+' '+esc(o.supplier||"")+'</b><span>'+esc(o.items.map(i=>pname(i.pid)).join(", "))+' · silən: '+esc((o.deleted&&o.deleted.by)||"")+'</span></div>').join("") : "");
+      (gone.length ? '<h3>🗑 Silinənlər · '+gone.length+'</h3>'+gone.slice().sort((x,y)=>((y.deleted&&y.deleted.at)||"").localeCompare((x.deleted&&x.deleted.at)||"")).map(o=>{   // v119: miqdar, tarixlər və geri qaytar
+          const its = o.items.filter(i=>!q || pname(i.pid).toLowerCase().includes(q)), show = its.length ? its : o.items;
+          return '<div class="card"><div class="row" style="justify-content:space-between;gap:8px"><b>#'+o.id+' · '+esc(o.supplier||"Firmasız")+' → '+esc(o.wh)+'</b><button class="sm" data-restore="'+o.id+'">↺ Geri qaytar</button></div>'+
+            '<div class="irows">'+show.map(i=>'<div class="irow"><div class="in pn"><span><b>'+esc(pname(i.pid))+'</b> <span class="mono q">'+esc(i.qty)+'</span>'+(i.got!=null?' <span class="meta">gəlib: '+fmtN(i.got)+'</span>':"")+'</span></div></div>').join("")+'</div>'+
+            '<div class="meta">yazılıb '+fmtD(sentDay(o))+(o.eta?' · gəliş '+fmtD(o.eta):"")+' · '+esc(o.from||"")+' · silən: '+esc((o.deleted&&o.deleted.by)||"")+(o.deleted&&o.deleted.at?' · '+shortT(new Date(o.deleted.at)):"")+'</div></div>'; }).join("") : "");
   }
   return '<h2>Sifarişlər</h2>'+
     '<input id="oQ" type="search" placeholder="🔍 Hər yerdə axtar: məhsul, firma, #nömrə..." value="'+esc(oq)+'">'+

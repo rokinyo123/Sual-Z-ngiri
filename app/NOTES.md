@@ -246,3 +246,6 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - `openMissing`: yalnız BU HƏFTƏNİN (gəliş gününə görə) gəlməyən / az gələn malları; Admin bağlayan (`ans.closed`), həftə sonu / Admin bağlayan (`wkClose`) və qəbul olunan davam sifarişi olan mallar düşmür. Başlıq: “Bu həftə gəlməyən və az gələn mallar”.
 - `MISS_RE`-dən “Qaytarıldı” çıxarıldı (qaytarılan mal gəlməyən sayılmır). `missLine`-da “cavab yoxdur” yazılmır (v115). `cmdProblemler`: “✅ İlişən iş yoxdur.”
 - Deploy lazımdır (Supabase → Edge Functions → telegram).
+
+## v119 — Axtarışda silinən sifarişlər: miqdar, tarixlər, “↺ Geri qaytar”
+- Admin axtarışında (Sifarişlər → axtarış) “🗑 Silinənlər” bloku: ən son silinən yuxarıda; axtarılan mal (miqdarı, gəlibsə gələn), yazılma / gəliş günü, kim və nə vaxt sildi; `data-restore` düyməsi (iki dəfə basılır) sifarişi bərpa edir. Test: `tests/v119.js`.
