@@ -85,6 +85,14 @@ The user goes through the Quran ayah by ayah (Bəqərə 15–16 → 17–18 → 
 - **Fallback the user accepts:** a CapCut package (`capcut/`: text-free mixed video, `diktor.mp3`, ayah PNGs, `yazilar.txt`); the user places texts on the waveform in free CapCut.
 - **What performs (vidIQ, Nov 2026):** best = "Qəlbinə möhür vurulubmu?" (2:7) 106K YT + 88K TT, 1.1K comments — because the CTA is a dhikr ("Əstəğfirullah yaz"), the hook asks about *your* heart ("sən"), fear → immediate hope, one simple image (black dot), 2:33. 2:10 dua-CTA ("Allahım, qəlbimə şəfa ver") 147K YT. Third-person scholarly hooks ("münafiqlər üçün məsəlin təfsiri") and 2:45+ length underperform. Every new script: "sən" hook, dhikr/dua comment CTA, ≤2:20.
 
+## ★★★ YouTube monetization (Dec 2026) — rules for EVERY new video
+YPP application was rejected for "Tekrar eden içerik" (repetitious, looks mass-produced/automated) and "Tekrar kullanılan içerik" (reused, unclear it is the channel's own). Numbers were fine (14.2K subs, ~7.4K public watch hours). The user appealed with a face-to-camera video (edited by us: B-roll of scripts, sources, prompts, raw vs final clips, Turkish subtitles). While the appeal is open: never delete videos.
+- No fixed template: vary the hook, structure, title pattern and ending of every video. No "Ayənin sirri #N" numbering, no 😳 in every title, no identical "Şərhə Amin yaz… Növbəti videoda… Abunə olmağı unutma" outro.
+- Human presence: prefer the user's own voice (or their own ElevenLabs voice clone, not the shared library voice); show the user's face/hands where possible.
+- Show original contribution on screen: sources, his own commentary/opinion, not just translation.
+- Keep making long-form (Peyğəmbərlər series etc.): they earn watch hours and look like real work. From 2027-02-01 new applicants need 8K watch hours.
+- Appeal/edit assets: `esgarow_out/youtube_itiraz/` (script). The appeal video itself contains the user's face — never commit it to this public repo.
+
 ## Files
 - Reference project: `esgarow_out/tesvif_zaman/` (`out/final4.mp4`, `src/Flow.tsx`, `src/segs.json`, `flow/segs.json`, `flow/promptlar.txt`, `flow/klip01_start.png`, `flow/mkseg.py`).
 - Engine template: `esgarow_out/flow_engine/` (src, fonts, sfx, tools: mkseg.py, align.py, sfx.py, cut.py for transparent PNG cut-outs with rembg).
