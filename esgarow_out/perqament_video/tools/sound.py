@@ -13,6 +13,16 @@ def fade(x, a=0.01, r=0.05):
 def bell(f0, d=2.5, dec=1.6):
     t = tt(d); parts = [(1, 1), (2.76, .5), (5.4, .25), (8.9, .12)]
     return norm(sum(a * np.sin(2 * np.pi * f0 * m * t) * np.exp(-t * dec * (1 + m * .35)) for m, a in parts))
+def shimmer(d=1.6):
+    x = np.zeros(int(d * SR))
+    for _ in range(6):
+        b = bell(rng.uniform(1800, 3200), 1.0, 4); o = int(rng.uniform(0, .5) * SR); n = min(len(b), len(x) - o); x[o:o + n] += b[:n] * rng.uniform(.3, .8)
+    return norm(x)
+def scatter(gen, k, d, spread):
+    x = np.zeros(int(d * SR))
+    for _ in range(k):
+        b = gen(); o = int(rng.uniform(0, spread) * SR); n = min(len(b), len(x) - o); x[o:o + n] += b[:n] * rng.uniform(.4, 1)
+    return norm(x)
 S = {
  'paper':   lambda: norm(bp(nz(.7), 1200, 7000) * np.convolve((rng.random(int(.7*SR)) < .003).astype(float), np.exp(-np.arange(500)/90), 'same') + .15*bp(nz(.7),1500,6000)*np.sin(np.pi*tt(.7)/.7)),
  'ink':     lambda: norm(bp(nz(.9), 2500, 9000) * (0.5 + 0.5 * np.sin(2*np.pi*9*tt(.9))) * np.sin(np.pi*tt(.9)/.9)),
@@ -21,13 +31,13 @@ S = {
  'swish':   lambda: norm(bp(nz(.6), 600, 6000) * np.sin(np.pi*tt(.6)/.6)**2),
  'inkblot': lambda: norm(np.sin(2*np.pi*70*tt(.8))*np.exp(-tt(.8)*6) + .6*bp(nz(.8),200,1800)*np.exp(-tt(.8)*5)),
  'boom':    lambda: norm(np.sin(2*np.pi*46*tt(2.2))*np.exp(-tt(2.2)*1.8) + .3*bp(nz(2.2),30,180)*np.exp(-tt(2.2)*3)),
- 'shimmer': lambda: norm(sum(bell(rng.uniform(1800, 3200), 1.6, 3.5) * rng.uniform(.3, .8) * 0 + np.pad(bell(rng.uniform(1800,3200),1.0,4), (int(rng.uniform(0,.5)*SR), 0))[:int(1.6*SR)] for _ in range(6))),
+ 'shimmer': lambda: shimmer(),
  'tick':    lambda: norm(bp(nz(.08), 800, 4000) * np.exp(-tt(.08)*60) + np.sin(2*np.pi*900*tt(.08))*np.exp(-tt(.08)*70)),
  'chime':   lambda: bell(rng.choice([784, 880, 988, 1175]), 2.0, 2.2),
  'metal':   lambda: norm(bell(310, 1.5, 3) + .4*bp(nz(1.5),2000,8000)*np.exp(-tt(1.5)*9)),
  'drum':    lambda: norm(np.sin(2*np.pi*(90*np.exp(-tt(.8)*3)+55)*tt(.8))*np.exp(-tt(.8)*5)),
  'sword':   lambda: norm(bp(nz(1.4), 3000, 10000)*np.exp(-tt(1.4)*4)*np.minimum(1,tt(1.4)*30) + .5*bell(2400, 1.4, 2.5)),
- 'coins':   lambda: norm(sum(np.pad(bell(rng.uniform(2500,4200), .5, 9), (int(rng.uniform(0,.45)*SR),0))[:int(.9*SR)] for _ in range(7))),
+ 'coins':   lambda: scatter(lambda: bell(rng.uniform(2500, 4200), .5, 9), 7, .9, .45),
  'door':    lambda: norm(bp(nz(1.6),120,900)*(0.6+0.4*np.sin(2*np.pi*13*tt(1.6)))*np.sin(np.pi*tt(1.6)/1.6) + 0.8*np.pad(np.sin(2*np.pi*60*tt(.6))*np.exp(-tt(.6)*7),(int(1.2*SR),0))[:int(1.6*SR)]),
  'stamp':   lambda: norm(np.sin(2*np.pi*80*tt(.7))*np.exp(-tt(.7)*9) + .7*bp(nz(.7),300,2500)*np.exp(-tt(.7)*14)),
 }

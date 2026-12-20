@@ -1,105 +1,274 @@
 {
  "fps": 30,
- "duration": 106.5,
- "items": [
+ "duration": 106.8,
+ "clips": [
   {
-   "type": "card",
-   "at": 0.0,
-   "text": "NİZAMİ GƏNCƏVİ",
-   "sub": "Padşahlara boyun əyməyən dahinin gizli dünyası",
-   "end": 5.6
-  },
-  {
-   "type": "card",
-   "at": 5.6,
-   "text": "1174 • GƏNCƏ",
-   "sub": "I fəsil — Gəncədə doğulan bir dahi",
-   "end": 9.4
-  },
-  {
-   "type": "scene",
-   "at": 9.4,
-   "note": "1 · Gəncə gecə",
-   "end": 19.4,
+   "at": 9.41,
+   "end": 19.36,
    "file": "scenes/1.mp4",
    "speed": 0.75,
-   "hold": 0.13
+   "hold": 0.08,
+   "note": "Gəncə gecə"
   },
   {
-   "type": "scene",
-   "at": 19.4,
-   "note": "2 · elm, sənət qarışıb",
-   "end": 26.0,
+   "at": 19.36,
+   "end": 26.02,
    "file": "scenes/2.mp4",
-   "speed": 1.081,
-   "hold": 0.0
+   "speed": 1.005,
+   "hold": 0.0,
+   "note": "elm, ticarət, sənət"
   },
   {
-   "type": "scene",
-   "at": 26.0,
-   "note": "3 · Nizami",
-   "end": 39.6,
+   "at": 26.02,
+   "end": 39.64,
    "file": "scenes/3.mp4",
    "speed": 0.75,
-   "hold": 3.73
+   "hold": 3.75,
+   "note": "doğulacaq insan — Nizami"
   },
   {
-   "type": "card",
-   "at": 39.6,
-   "text": "BƏHRAM ŞAHIN SARAYI",
-   "end": 43.4
-  },
-  {
-   "type": "scene",
-   "at": 43.4,
-   "note": "4 · saray",
-   "end": 52.0,
+   "at": 44.43,
+   "end": 52.56,
    "file": "scenes/4.mp4",
-   "speed": 0.851,
-   "hold": 0.0
+   "speed": 0.896,
+   "hold": 0.0,
+   "note": "torpaq, ordu, qılınc"
   },
   {
-   "type": "scene",
-   "at": 52.0,
-   "note": "5 · hökmdar",
-   "end": 66.1,
+   "at": 52.56,
+   "end": 58.3,
    "file": "scenes/5.mp4",
-   "speed": 0.75,
-   "hold": 4.23
+   "speed": 0.917,
+   "hold": 0.0,
+   "note": "başqa meyarlar"
   },
   {
-   "type": "card",
-   "at": 66.1,
-   "text": "Bismillahir-rəhmanir-rəhim",
-   "sub": "Hikmət xəzinəsinin açarı",
-   "end": 70.0
-  },
-  {
-   "type": "scene",
-   "at": 70.0,
-   "note": "6 · qapı və açar",
-   "end": 85.3,
+   "at": 58.3,
+   "end": 66.14,
    "file": "scenes/6.mp4",
-   "speed": 0.75,
-   "hold": 5.43
+   "speed": 0.926,
+   "hold": 0.0,
+   "note": "taxt-tac, sərvət, ordu"
   },
   {
-   "type": "scene",
-   "at": 85.3,
-   "note": "7 · ədalət tərəzisi",
-   "end": 96.7,
+   "at": 66.14,
+   "end": 72.35,
    "file": "scenes/7.mp4",
-   "speed": 0.75,
-   "hold": 1.53
+   "speed": 0.927,
+   "hold": 0.0,
+   "note": "ağıl, ədalət, mərhəmət"
   },
   {
-   "type": "scene",
-   "at": 96.7,
-   "note": "8 · saray, şöhrət",
-   "end": 106.5,
+   "at": 72.35,
+   "end": 85.28,
    "file": "scenes/8.mp4",
-   "speed": 0.755,
-   "hold": 0.0
+   "speed": 0.75,
+   "hold": 3.06,
+   "note": "elmlər — xəzinənin açarı"
+  }
+ ],
+ "parchment": [
+  {
+   "at": 0.0,
+   "end": 9.41
+  },
+  {
+   "at": 39.64,
+   "end": 44.43
+  },
+  {
+   "at": 85.28,
+   "end": 106.8
+  }
+ ],
+ "overlays": [
+  {
+   "kind": "inkTitle",
+   "at": 0.15,
+   "end": 5.6,
+   "text": "NİZAMİ GƏNCƏVİ",
+   "sub": "Padşahlara boyun əyməyən dahinin gizli dünyası",
+   "subAt": 1.7
+  },
+  {
+   "kind": "chapter",
+   "at": 5.71,
+   "end": 9.3,
+   "num": "I",
+   "text": "Gəncədə doğulan bir dahi"
+  },
+  {
+   "kind": "location",
+   "at": 9.6,
+   "end": 16.0,
+   "text": "GƏNCƏ",
+   "sub": "XII əsr",
+   "coords": "40.68° N · 46.36° E"
+  },
+  {
+   "kind": "caption",
+   "at": 16.12,
+   "end": 19.2,
+   "text": "Uzaqdan karvan zənglərinin səsi…"
+  },
+  {
+   "kind": "chips",
+   "at": 19.36,
+   "end": 25.9,
+   "words": [
+    "ELM",
+    "TİCARƏT",
+    "SƏNƏT",
+    "MƏDƏNİYYƏT"
+   ],
+   "times": [
+    21.4,
+    22.3,
+    23.1,
+    23.8
+   ]
+  },
+  {
+   "kind": "quote",
+   "at": 26.6,
+   "end": 33.4,
+   "text": "…dünyanın ən böyük şairlərindən biri",
+   "hi": "ən böyük şairlərindən"
+  },
+  {
+   "kind": "nameCard",
+   "at": 33.78,
+   "end": 39.4,
+   "text": "NİZAMİ",
+   "sub": "İlyas ibn Yusif Gəncəvi",
+   "subAt": 36.09
+  },
+  {
+   "kind": "bigNumber",
+   "at": 39.8,
+   "end": 44.3,
+   "num": 1141,
+   "pre": "təxminən",
+   "post": "Gəncədə doğulub"
+  },
+  {
+   "kind": "engraved",
+   "at": 44.43,
+   "end": 52.4,
+   "words": [
+    "TORPAQ",
+    "ORDU",
+    "QILINC"
+   ],
+   "times": [
+    48.6,
+    49.7,
+    50.6
+   ],
+   "lead": "hökmdarların gücü"
+  },
+  {
+   "kind": "caption",
+   "at": 52.56,
+   "end": 58.1,
+   "text": "Lakin Nizami böyüklüyü",
+   "hi": "başqa meyarlarla",
+   "hiAt": 55.2
+  },
+  {
+   "kind": "strike",
+   "at": 58.3,
+   "end": 66.0,
+   "words": [
+    "TAXT-TAC",
+    "SƏRVƏT",
+    "ORDU"
+   ],
+   "times": [
+    60.4,
+    62.0,
+    64.0
+   ]
+  },
+  {
+   "kind": "values",
+   "at": 66.14,
+   "end": 72.2,
+   "words": [
+    "AĞIL",
+    "ƏDALƏT",
+    "MƏRHƏMƏT",
+    "MƏNƏVİYYAT"
+   ],
+   "times": [
+    67.6,
+    68.5,
+    69.4,
+    70.4
+   ],
+   "lead": "əsl böyüklük"
+  },
+  {
+   "kind": "list",
+   "at": 75.83,
+   "end": 85.1,
+   "words": [
+    "Ədəbiyyat",
+    "Tarix",
+    "Fəlsəfə",
+    "Astronomiya",
+    "Dini biliklər"
+   ],
+   "icons": [
+    "✒",
+    "⌛",
+    "☯",
+    "✦",
+    "۞"
+   ],
+   "times": [
+    75.9,
+    77.1,
+    77.8,
+    78.9,
+    80.6
+   ],
+   "lead": "dövrünün elmləri"
+  },
+  {
+   "kind": "inkLine",
+   "at": 85.4,
+   "end": 88.6,
+   "text": "O, yalnız şeir yazan bir sənətkar deyildi."
+  },
+  {
+   "kind": "triad",
+   "at": 88.73,
+   "end": 96.5,
+   "words": [
+    "İnsan təbiəti",
+    "Cəmiyyətin ziddiyyətləri",
+    "Hakimiyyətin məsuliyyəti"
+   ],
+   "times": [
+    88.9,
+    90.6,
+    92.5
+   ],
+   "stamp": "MÜTƏFƏKKİR",
+   "stampAt": 94.9
+  },
+  {
+   "kind": "question",
+   "at": 96.71,
+   "end": 103.1,
+   "text": "Bəs necə oldu ki, bu şairin adı əsrləri aşaraq bütün Şərqə yayıldı?"
+  },
+  {
+   "kind": "finale",
+   "at": 103.28,
+   "end": 106.8,
+   "text": "Cavab onun qələmində idi."
   }
  ]
 }

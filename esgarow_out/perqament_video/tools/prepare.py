@@ -14,13 +14,14 @@ run('ffmpeg', '-v', 'error', '-y', '-ss', str(a['start']), '-to', str(a['end']),
     'deesser=i=0.25,acompressor=threshold=-21dB:ratio=2.5:attack=8:release=140:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9',
     '-ar', '48000', '-ac', '1', 'public/voice.wav')
 clips = []
+SKIP = '--skip-clips' in sys.argv
 for n, c in enumerate(cfg['clips'], 1):
     need = c['end'] - c['at'] + XF; L = c['out'] - c['in']
     sp = min(1.15, max(0.75, L / need)); hold = max(0.0, need - L / sp)
     vf = (f"trim={c['in']}:{c['out']},setpts=(PTS-STARTPTS)/{sp:.5f},minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
           f"scale=1920:1080:flags=lanczos,unsharp=5:5:0.4:5:5:0,tpad=stop_mode=clone:stop_duration={hold + 0.2:.3f},format=yuv420p")
     f = f'public/scenes/{n}.mp4'
-    run('ffmpeg', '-v', 'error', '-y', '-i', c['src'], '-vf', vf, '-an', '-t', f'{need:.3f}', '-r', str(FPS), '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', f)
+    if not SKIP: run('ffmpeg', '-v', 'error', '-y', '-i', c['src'], '-vf', vf, '-an', '-t', f'{need:.3f}', '-r', str(FPS), '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', f)
     clips.append({'at': c['at'], 'end': c['end'], 'file': f'scenes/{n}.mp4', 'speed': round(sp, 3), 'hold': round(hold, 2), 'note': c.get('note', '')})
     print(f"clip {n}: {c.get('note','')}  {need:.1f}s  speed {sp:.2f}x  hold {hold:.1f}s")
 run('python3', 'tools/sound.py', sys.argv[1], str(dur))

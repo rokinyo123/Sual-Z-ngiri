@@ -93,8 +93,10 @@ const K: Record<string, React.FC<{ o: O; t: number }>> = {
   nameCard: ({ o, t }) => {
     const e = env(t, o.at, o.end, 0.3, 0.7);
     return (<div style={{ position: "absolute", left: 0, right: 0, bottom: 110, textAlign: "center", opacity: e }}>
-      <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 150, letterSpacing: 26, background: `linear-gradient(180deg, ${GOLD_L}, ${GOLD} 60%, #9C6B23)`, WebkitBackgroundClip: "text", color: "transparent", filter: "drop-shadow(0 4px 18px rgba(0,0,0,.85))" }}>
-        {o.text.split("").map((ch: string, i: number) => <span key={i} style={{ opacity: L(t, o.at + i * 0.09, o.at + i * 0.09 + 0.4, 0, 1), display: "inline-block", transform: `translateY(${(1 - L(t, o.at + i * 0.09, o.at + i * 0.09 + 0.5, 0, 1, outE)) * 30}px)` }}>{ch}</span>)}</div>
+      <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 150, letterSpacing: 26, filter: "drop-shadow(0 4px 18px rgba(0,0,0,.85))" }}>
+        {o.text.split("").map((ch: string, i: number) => <span key={i} style={{ opacity: L(t, o.at + i * 0.09, o.at + i * 0.09 + 0.4, 0, 1), display: "inline-block",
+          background: `linear-gradient(180deg, ${GOLD_L}, ${GOLD} 60%, #9C6B23)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
+          transform: `translateY(${(1 - L(t, o.at + i * 0.09, o.at + i * 0.09 + 0.5, 0, 1, outE)) * 30}px)` }}>{ch}</span>)}</div>
       <Draw t={t} a={o.at + 0.8} w={700} />
       <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 54, color: CREAM, textShadow: SH, marginTop: 12, opacity: L(t, o.subAt, o.subAt + 0.6, 0, 1), letterSpacing: L(t, o.subAt, o.subAt + 1.5, 8, 2, outE) }}>{o.sub}</div>
     </div>);
@@ -146,12 +148,12 @@ const K: Record<string, React.FC<{ o: O; t: number }>> = {
     </div>),
   inkLine: ({ o, t }) => (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 200px", ...out(t, o.end, 0.6) }}>
-      <Ink t={t} a={o.at} d={1.6}><div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 76, color: INK, textAlign: "center", textShadow: GLOW }}>{o.text}</div></Ink>
+      <Ink t={t} a={o.at} d={1.6}><div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 92, color: INK, textAlign: "center", textShadow: GLOW }}>{o.text}</div></Ink>
     </AbsoluteFill>),
   triad: ({ o, t }) => {
     const s = L(t, o.stampAt, o.stampAt + 0.35, 0, 1, Easing.out(Easing.quad));
     return (<AbsoluteFill style={{ alignItems: "center", justifyContent: "center", ...out(t, o.end, 0.6) }}>
-      {o.words.map((w: string, i: number) => (<Ink key={i} t={t} a={o.times[i]} d={1.1}><div style={{ fontFamily: SERIF, fontSize: 70, color: INK, margin: "6px 0", textShadow: GLOW }}>{w}</div></Ink>))}
+      {o.words.map((w: string, i: number) => (<Ink key={i} t={t} a={o.times[i]} d={1.1}><div style={{ fontFamily: SERIF, fontSize: 84, color: INK, margin: "6px 0", textShadow: GLOW }}>{w}</div></Ink>))}
       <div style={{ marginTop: 36, opacity: s, transform: `rotate(-6deg) scale(${2.2 - 1.2 * s})`, border: "6px solid #9E2A1E", borderRadius: 14, padding: "8px 34px",
         fontFamily: SERIF, fontWeight: 800, fontSize: 82, letterSpacing: 10, color: "#9E2A1E", mixBlendMode: "multiply", filter: "url(#rough)" }}>{o.stamp}</div>
     </AbsoluteFill>);
@@ -159,7 +161,7 @@ const K: Record<string, React.FC<{ o: O; t: number }>> = {
   question: ({ o, t }) => (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 190px", ...out(t, o.end, 0.6) }}>
       <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 260, color: INK, opacity: 0.12 * L(t, o.at, o.at + 1, 0, 1), position: "absolute", transform: `scale(${L(t, o.at, o.at + 5, 0.9, 1.1)})` }}>?</div>
-      <Ink t={t} a={o.at + 0.1} d={2.6}><div style={{ fontFamily: SERIF, fontSize: 72, lineHeight: 1.3, color: INK, textAlign: "center", textShadow: GLOW }}>{o.text}</div></Ink>
+      <Ink t={t} a={o.at + 0.1} d={2.6}><div style={{ fontFamily: SERIF, fontSize: 84, lineHeight: 1.3, color: INK, textAlign: "center", textShadow: GLOW }}>{o.text}</div></Ink>
     </AbsoluteFill>),
   finale: ({ o, t }) => (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", ...out(t, o.end, 1.0) }}>
