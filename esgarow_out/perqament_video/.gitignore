@@ -4,3 +4,7 @@ public/scenes/
 public/ses.mp3
 chk*/
 *.log
+public/voice.wav
+public/mix.wav
+public/mix.m4a
+prep.log

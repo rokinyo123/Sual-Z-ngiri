@@ -1,19 +1,47 @@
 {
-  "name": "nizami_fesil1",
-  "audio": { "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/2e7cc29d-nizami_gencevi_ses.mpeg", "start": 0.0, "end": 105.6 },
-  "tail": 0.9,
-  "items": [
-    { "type": "card",  "at": 0.0,  "text": "NİZAMİ GƏNCƏVİ", "sub": "Padşahlara boyun əyməyən dahinin gizli dünyası" },
-    { "type": "card",  "at": 5.6,  "text": "1174 • GƏNCƏ", "sub": "I fəsil — Gəncədə doğulan bir dahi" },
-    { "type": "scene", "at": 9.4,  "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/5eae9078-Parchment_transforms_into_mediev__2dcc1b11.mp4", "note": "1 · Gəncə gecə" },
-    { "type": "scene", "at": 19.4, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/491403df-Particles_rising_from_blank_parc__2e48bbaa.mp4", "note": "2 · elm, sənət qarışıb" },
-    { "type": "scene", "at": 26.0, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/9897a881-Poet_sitting_at_desk_9bea2f63.mp4", "note": "3 · Nizami" },
-    { "type": "card",  "at": 39.6, "text": "BƏHRAM ŞAHIN SARAYI" },
-    { "type": "scene", "at": 43.4, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/92b56257-Palace_interior_forms_from_parch__dc84d713.mp4", "note": "4 · saray" },
-    { "type": "scene", "at": 52.0, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/73e32443-Ruler_sitting_in_palace_hall_10f2f182.mp4", "note": "5 · hökmdar" },
-    { "type": "card",  "at": 66.1, "text": "Bismillahir-rəhmanir-rəhim", "sub": "Hikmət xəzinəsinin açarı" },
-    { "type": "scene", "at": 70.0, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/362b6213-Golden_dust_forms_ancient_door_92089b0e.mp4", "note": "6 · qapı və açar" },
-    { "type": "scene", "at": 85.3, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/a8e8b2b0-Particles_forming_realms_from_pa__eef922d5.mp4", "note": "7 · ədalət tərəzisi" },
-    { "type": "scene", "at": 96.7, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/b1e91424-Royal_court_forms_from_parchment_227203a7.mp4", "note": "8 · saray, şöhrət" }
-  ]
+ "name": "nizami_fesil1",
+ "audio": { "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/2e7cc29d-nizami_gencevi_ses.mpeg", "start": 0.0, "end": 105.6 },
+ "tail": 1.2,
+ "clips": [
+  { "at": 9.41,  "end": 19.36, "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/5eae9078-Parchment_transforms_into_mediev__2dcc1b11.mp4", "in": 0.0, "out": 8.0, "note": "Gəncə gecə" },
+  { "at": 19.36, "end": 26.02, "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/491403df-Particles_rising_from_blank_parc__2e48bbaa.mp4", "in": 0.5, "out": 8.0, "note": "elm, ticarət, sənət" },
+  { "at": 26.02, "end": 39.64, "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/9897a881-Poet_sitting_at_desk_9bea2f63.mp4", "in": 0.0, "out": 8.0, "note": "doğulacaq insan — Nizami" },
+  { "at": 44.43, "end": 52.56, "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/b1e91424-Royal_court_forms_from_parchment_227203a7.mp4", "in": 0.0, "out": 8.0, "note": "torpaq, ordu, qılınc" },
+  { "at": 52.56, "end": 58.30, "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/92b56257-Palace_interior_forms_from_parch__dc84d713.mp4", "in": 2.0, "out": 8.0, "note": "başqa meyarlar" },
+  { "at": 58.30, "end": 66.14, "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/73e32443-Ruler_sitting_in_palace_hall_10f2f182.mp4", "in": 0.0, "out": 8.0, "note": "taxt-tac, sərvət, ordu" },
+  { "at": 66.14, "end": 72.35, "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/a8e8b2b0-Particles_forming_realms_from_pa__eef922d5.mp4", "in": 1.5, "out": 8.0, "note": "ağıl, ədalət, mərhəmət" },
+  { "at": 72.35, "end": 85.28, "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/362b6213-Golden_dust_forms_ancient_door_92089b0e.mp4", "in": 0.0, "out": 8.0, "note": "elmlər — xəzinənin açarı" }
+ ],
+ "parchment": [ { "at": 0.0, "end": 9.41 }, { "at": 39.64, "end": 44.43 }, { "at": 85.28, "end": 106.8 } ],
+ "overlays": [
+  { "kind": "inkTitle",  "at": 0.15, "end": 5.6,  "text": "NİZAMİ GƏNCƏVİ", "sub": "Padşahlara boyun əyməyən dahinin gizli dünyası", "subAt": 1.7 },
+  { "kind": "chapter",   "at": 5.71, "end": 9.3,  "num": "I", "text": "Gəncədə doğulan bir dahi" },
+  { "kind": "location",  "at": 9.6,  "end": 16.0, "text": "GƏNCƏ", "sub": "XII əsr", "coords": "40.68° N · 46.36° E" },
+  { "kind": "caption",   "at": 16.12,"end": 19.2, "text": "Uzaqdan karvan zənglərinin səsi…" },
+  { "kind": "chips",     "at": 19.36,"end": 25.9, "words": ["ELM", "TİCARƏT", "SƏNƏT", "MƏDƏNİYYƏT"], "times": [21.4, 22.3, 23.1, 23.8] },
+  { "kind": "quote",     "at": 26.6, "end": 33.4, "text": "…dünyanın ən böyük şairlərindən biri", "hi": "ən böyük şairlərindən" },
+  { "kind": "nameCard",  "at": 33.78,"end": 39.4, "text": "NİZAMİ", "sub": "İlyas ibn Yusif Gəncəvi", "subAt": 36.09 },
+  { "kind": "bigNumber", "at": 39.8, "end": 44.3, "num": 1141, "pre": "təxminən", "post": "Gəncədə doğulub" },
+  { "kind": "engraved",  "at": 44.43,"end": 52.4, "words": ["TORPAQ", "ORDU", "QILINC"], "times": [48.6, 49.7, 50.6], "lead": "hökmdarların gücü" },
+  { "kind": "caption",   "at": 52.56,"end": 58.1, "text": "Lakin Nizami böyüklüyü", "hi": "başqa meyarlarla", "hiAt": 55.2 },
+  { "kind": "strike",    "at": 58.30,"end": 66.0, "words": ["TAXT-TAC", "SƏRVƏT", "ORDU"], "times": [60.4, 62.0, 64.0] },
+  { "kind": "values",    "at": 66.14,"end": 72.2, "words": ["AĞIL", "ƏDALƏT", "MƏRHƏMƏT", "MƏNƏVİYYAT"], "times": [67.6, 68.5, 69.4, 70.4], "lead": "əsl böyüklük" },
+  { "kind": "list",      "at": 75.83,"end": 85.1, "words": ["Ədəbiyyat", "Tarix", "Fəlsəfə", "Astronomiya", "Dini biliklər"], "icons": ["✒", "⌛", "☯", "✦", "۞"], "times": [75.9, 77.1, 77.8, 78.9, 80.6], "lead": "dövrünün elmləri" },
+  { "kind": "inkLine",   "at": 85.4, "end": 88.6, "text": "O, yalnız şeir yazan bir sənətkar deyildi." },
+  { "kind": "triad",     "at": 88.73,"end": 96.5, "words": ["İnsan təbiəti", "Cəmiyyətin ziddiyyətləri", "Hakimiyyətin məsuliyyəti"], "times": [88.9, 90.6, 92.5], "stamp": "MÜTƏFƏKKİR", "stampAt": 94.9 },
+  { "kind": "question",  "at": 96.71,"end": 103.1, "text": "Bəs necə oldu ki, bu şairin adı əsrləri aşaraq bütün Şərqə yayıldı?" },
+  { "kind": "finale",    "at": 103.28,"end": 106.8, "text": "Cavab onun qələmində idi." }
+ ],
+ "sfx": [
+  ["paper", 0.1], ["ink", 0.4], ["ink", 1.8], ["whoosh", 5.6], ["paper", 5.8], ["ink", 6.0],
+  ["inkblot", 9.2], ["windNight", 9.4, 10.0], ["bells", 16.0, 4.0], ["shimmer", 19.3],
+  ["tick", 21.4], ["tick", 22.3], ["tick", 23.1], ["tick", 23.8], ["inkblot", 25.9],
+  ["candle", 26.0, 13.6], ["swish", 33.8], ["paper", 39.6], ["ink", 39.9], ["boom", 40.3],
+  ["inkblot", 44.3], ["metal", 48.6], ["drum", 49.7], ["sword", 50.6], ["whoosh", 52.5],
+  ["scratch", 60.4], ["scratch", 62.0], ["coins", 62.1], ["scratch", 64.0], ["whoosh", 66.0],
+  ["chime", 67.6], ["chime", 68.5], ["chime", 69.4], ["chime", 70.4], ["inkblot", 72.2],
+  ["door", 73.5], ["tick", 75.9], ["tick", 77.1], ["tick", 77.8], ["tick", 78.9], ["tick", 80.6],
+  ["paper", 85.3], ["ink", 85.5], ["ink", 88.9], ["ink", 90.6], ["ink", 92.5], ["stamp", 94.9],
+  ["swish", 96.7], ["boom", 103.2], ["ink", 103.4]
+ ]
 }
