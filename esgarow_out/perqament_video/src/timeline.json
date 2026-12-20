@@ -1,0 +1,105 @@
+{
+ "fps": 30,
+ "duration": 106.5,
+ "items": [
+  {
+   "type": "card",
+   "at": 0.0,
+   "text": "NİZAMİ GƏNCƏVİ",
+   "sub": "Padşahlara boyun əyməyən dahinin gizli dünyası",
+   "end": 5.6
+  },
+  {
+   "type": "card",
+   "at": 5.6,
+   "text": "1174 • GƏNCƏ",
+   "sub": "I fəsil — Gəncədə doğulan bir dahi",
+   "end": 9.4
+  },
+  {
+   "type": "scene",
+   "at": 9.4,
+   "note": "1 · Gəncə gecə",
+   "end": 19.4,
+   "file": "scenes/1.mp4",
+   "speed": 0.75,
+   "hold": 0.13
+  },
+  {
+   "type": "scene",
+   "at": 19.4,
+   "note": "2 · elm, sənət qarışıb",
+   "end": 26.0,
+   "file": "scenes/2.mp4",
+   "speed": 1.081,
+   "hold": 0.0
+  },
+  {
+   "type": "scene",
+   "at": 26.0,
+   "note": "3 · Nizami",
+   "end": 39.6,
+   "file": "scenes/3.mp4",
+   "speed": 0.75,
+   "hold": 3.73
+  },
+  {
+   "type": "card",
+   "at": 39.6,
+   "text": "BƏHRAM ŞAHIN SARAYI",
+   "end": 43.4
+  },
+  {
+   "type": "scene",
+   "at": 43.4,
+   "note": "4 · saray",
+   "end": 52.0,
+   "file": "scenes/4.mp4",
+   "speed": 0.851,
+   "hold": 0.0
+  },
+  {
+   "type": "scene",
+   "at": 52.0,
+   "note": "5 · hökmdar",
+   "end": 66.1,
+   "file": "scenes/5.mp4",
+   "speed": 0.75,
+   "hold": 4.23
+  },
+  {
+   "type": "card",
+   "at": 66.1,
+   "text": "Bismillahir-rəhmanir-rəhim",
+   "sub": "Hikmət xəzinəsinin açarı",
+   "end": 70.0
+  },
+  {
+   "type": "scene",
+   "at": 70.0,
+   "note": "6 · qapı və açar",
+   "end": 85.3,
+   "file": "scenes/6.mp4",
+   "speed": 0.75,
+   "hold": 5.43
+  },
+  {
+   "type": "scene",
+   "at": 85.3,
+   "note": "7 · ədalət tərəzisi",
+   "end": 96.7,
+   "file": "scenes/7.mp4",
+   "speed": 0.75,
+   "hold": 1.53
+  },
+  {
+   "type": "scene",
+   "at": 96.7,
+   "note": "8 · saray, şöhrət",
+   "end": 106.5,
+   "file": "scenes/8.mp4",
+   "speed": 0.755,
+   "hold": 0.0
+  }
+ ]
+}
