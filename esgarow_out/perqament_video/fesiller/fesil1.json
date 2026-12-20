@@ -1,0 +1,19 @@
+{
+  "name": "nizami_fesil1",
+  "audio": { "src": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/2e7cc29d-nizami_gencevi_ses.mpeg", "start": 0.0, "end": 105.6 },
+  "tail": 0.9,
+  "items": [
+    { "type": "card",  "at": 0.0,  "text": "NİZAMİ GƏNCƏVİ", "sub": "Padşahlara boyun əyməyən dahinin gizli dünyası" },
+    { "type": "card",  "at": 5.6,  "text": "1174 • GƏNCƏ", "sub": "I fəsil — Gəncədə doğulan bir dahi" },
+    { "type": "scene", "at": 9.4,  "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/5eae9078-Parchment_transforms_into_mediev__2dcc1b11.mp4", "note": "1 · Gəncə gecə" },
+    { "type": "scene", "at": 19.4, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/491403df-Particles_rising_from_blank_parc__2e48bbaa.mp4", "note": "2 · elm, sənət qarışıb" },
+    { "type": "scene", "at": 26.0, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/9897a881-Poet_sitting_at_desk_9bea2f63.mp4", "note": "3 · Nizami" },
+    { "type": "card",  "at": 39.6, "text": "BƏHRAM ŞAHIN SARAYI" },
+    { "type": "scene", "at": 43.4, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/92b56257-Palace_interior_forms_from_parch__dc84d713.mp4", "note": "4 · saray" },
+    { "type": "scene", "at": 52.0, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/73e32443-Ruler_sitting_in_palace_hall_10f2f182.mp4", "note": "5 · hökmdar" },
+    { "type": "card",  "at": 66.1, "text": "Bismillahir-rəhmanir-rəhim", "sub": "Hikmət xəzinəsinin açarı" },
+    { "type": "scene", "at": 70.0, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/362b6213-Golden_dust_forms_ancient_door_92089b0e.mp4", "note": "6 · qapı və açar" },
+    { "type": "scene", "at": 85.3, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/a8e8b2b0-Particles_forming_realms_from_pa__eef922d5.mp4", "note": "7 · ədalət tərəzisi" },
+    { "type": "scene", "at": 96.7, "clip": "/root/.claude/uploads/082ffc7a-b076-5133-a44d-2027c5a445c7/b1e91424-Royal_court_forms_from_parchment_227203a7.mp4", "note": "8 · saray, şöhrət" }
+  ]
+}
