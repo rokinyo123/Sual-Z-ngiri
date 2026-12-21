@@ -3,7 +3,9 @@ import { Img } from 'remotion';
 import { C, FONT } from '../theme';
 import { COVER } from '../pagesData';
 import { resolveMedia } from '../media';
-import { StaggeredText } from './StaggeredText';
+import { StaggeredKeywords } from './StaggeredKeywords';
+import { Gold3DText } from './Gold3DText';
+import { InkDividerSVG } from './InkDividerSVG';
 
 export const Leather: React.FC<{ w: number; h: number; radius?: string; style?: React.CSSProperties }> = ({ w, h, radius = '14px', style }) => (
   <div style={{ position: 'absolute', width: w, height: h, borderRadius: radius, background: C.leather, boxShadow: 'inset 0 0 70px rgba(0,0,0,.65)', overflow: 'hidden', ...style }}>
@@ -35,18 +37,12 @@ export const CoverFront: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ position: 'absolute', left: 100, top: 110, width: 620, height: 349, border: `4px solid ${C.gold}`, boxShadow: `0 0 0 2px #6d4f10, 0 0 0 8px rgba(212,175,55,.2), 0 10px 30px rgba(0,0,0,.6)`, overflow: 'hidden', background: '#000' }}>
         {m ? <Img src={m.src} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1 + 0.02 * Math.min(t, 5) / 5})` }} /> : null}
       </div>
-      <div style={{ position: 'absolute', left: 50, width: W - 100, top: 520, textAlign: 'center' }}>
-        <StaggeredText t={t} words={COVER.title.split(' ')} at={COVER.titleAt} stagger={0.35} sep="" size={74} letterSpacing={6} color={C.gold}
-          style={{ textShadow: '0 2px 0 #000' }} />
-        <svg width={420} height={26} style={{ margin: '16px 0 10px', opacity: Math.min(1, Math.max(0, (t - 1.1) / 0.5)) }}>
-          <path d="M10 13H180M240 13H410" stroke={C.gold} strokeWidth={2} />
-          <path d="M210 2L221 13L210 24L199 13Z" fill={C.gold} />
-        </svg>
-        <div style={{ fontFamily: FONT, fontSize: 38, letterSpacing: 3, lineHeight: 1.4 }}>
-          {[COVER.subtitle.split(' ').slice(0, 3), COVER.subtitle.split(' ').slice(3)].map((line, li) => (
-            <StaggeredText key={li} t={t} words={line} at={COVER.subtitleAt + li * 3 * COVER.subtitleStagger} stagger={COVER.subtitleStagger} sep="" size={38} letterSpacing={3} weight={600} color="#E9D27E" />
-          ))}
-        </div>
+      <div style={{ position: 'absolute', left: 30, width: W - 60, top: 505, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <Gold3DText t={t} at={COVER.titleAt} text={COVER.title} size={76} letterSpacing={6} tone="cover" />
+        <div style={{ margin: '14px 0 10px' }}><InkDividerSVG t={t} at={COVER.dividerAt} width={440} color="#D4AF37" ink="#120a04" /></div>
+        {COVER.subtitle.map((line, li) => (
+          <StaggeredKeywords key={li} t={t} words={line.split(' ')} at={COVER.subtitleAt + li * 3 * COVER.subtitleStagger} stagger={COVER.subtitleStagger} sep="" size={38} letterSpacing={3} weight={600} color="#E9D27E" style={{ marginTop: 6 }} />
+        ))}
       </div>
     </div>
   );

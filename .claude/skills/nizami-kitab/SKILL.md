@@ -5,7 +5,7 @@ description: Builds HORIZONTAL (1920x1080, 30fps) @esgarow documentary chapters 
 
 # Canlanan Qədim Kitab (Nizami series)
 
-Project: `esgarow_out/nizami_kitab/` (Remotion 4.0.242, React/TS). Reference render: chapter I (`out/nizami_kitab_fesil1.mp4`, not committed).
+Project: `esgarow_out/nizami_kitab/` (Remotion 4.0.242, React/TS). Reference render: chapter I (`out/nizami_kitab_fesil1_final.mp4`, not committed).
 
 ## Assets (public/)
 | file | what |
@@ -30,18 +30,60 @@ Project: `esgarow_out/nizami_kitab/` (Remotion 4.0.242, React/TS). Reference ren
 - Book never changes size (no zoom). Leather `#2C1A12`, gold `#D4AF37`, parchment `#F3E5AB`.
 - **Page turn = like a real book:** the right leaf lifts and turns over; its front is the old right page, its back the new left page; the new right page is revealed underneath. Pictures that cross the gutter are split by the leaf. **Never cross-fade pictures.** Every turn plays `vereq.mp3`.
 - Texts come from the narration only, appear when the word is spoken (no subtitles).
-- Font must render ə ö ü ğ ç ş ı İ → EB Garamond ('KitabSerif') first, Georgia fallback.
+- No empty/quiet page: every spread animates (see Components).
+- No falling gold particles; a lamp glow only. Page sound must stay under the voice.
+- Font: EB Garamond first (Georgia lacks some Azerbaijani glyphs on some systems) — ə ö ü ğ ç ş ı İ must render.
 
-## Components
-- **PageTurn** (`src/components/PageTurn.tsx`): leaf cut into `strips` (14) hinged with nested `preserve-3d` divs; base angle `-180·easeInOut(p)` + per-strip bend `-curl·sin(2πp) − 0.35·curl·sin(πp)` (edge leads while lifting, trails while landing). Front/back slices are opaque with `backface-visibility:hidden`; back slice offset `-(w-(i+1)·sw)`. Per-strip shading is a gradient from this strip's angle to the next (no seams); slices overlap 1.5px. `curl=0, strips=1` = rigid cover board. `turnShadows(p)` gives the shadow on the page below and the page it falls onto. The leaf sits at `translateZ(1.5px)` to avoid z-fighting.
-- **YearCountdown**: odometer — each digit a 0-9 drum; lower digit rolls continuously, higher digits roll only while the lower ones pass 9→0; blur ∝ drum speed; glow flash when it lands. Badge (on the picture) or margin (big ink) variants.
-- **StaggeredText**: per-word ink reveal — feathered left→right mask, blur 5→0, 10px rise, glow pulse on landing; `ats[]` per-word times (preferred, from silencedetect) or `at`+`stagger`; `sep` "•" in gold, or empty → real word gap.
-- **GoldParticles**: `<canvas>` redrawn in `useLayoutEffect` per frame; seeded `random()`, depth-based size/speed, brighter near the lamp, additive blending.
-- **Spread / PageFace**: a spread is drawn once as 1600x960 (gold 16:9 frame 1360x765 + bottom-margin accents); a PageFace shows its half + gutter shading. Same PageFace is used for static pages and leaf faces → pixel-identical hand-over.
-- **Cover**: CoverFront (leather, double gold frame, corner diamonds, portrait, title written word by word). Cover opens as a rigid board while the book slides from centred-closed to centred-open.
+## Components (src/components/) — reusable, all narration-timed
+**Rule: no page may sit still.** Every spread has a picture motion (Ken Burns / zoom), a frame sheen, a corner watermark AND at least one narration-timed text accent.
+
+- **PageTurn**: the leaf is cut into `strips` (14) hinged with nested `preserve-3d` divs. The base angle is `-180·easeInOut(p)` and each strip adds a bend `-curl·sin(2πp) − 0.35·curl·sin(πp)`, so the free edge leads while lifting and trails while landing. Front and back slices are opaque with `backface-visibility:hidden`; the back slice is offset by `-(w-(i+1)·sw)`. Shading inside each strip is a gradient from this strip's angle to the next, so no seams show, and slices overlap 1.5px. `curl=0, strips=1` gives the rigid cover board. `turnShadows(p)` casts the leaf's shadow on the page below and on the page it falls onto. The leaf sits at `translateZ(1.5px)`.
+- **Gold3DText**: embossed antique-gold or dark-bronze lettering, not plastic.
+  - Layers: an extruded base (one `text-shadow` per pixel of depth, ≈ size/12 layers, colours darkening down to deep bronze) plus a soft shadow cast on the parchment that grows as the letters stand up. On top sits a separate metallic gradient face (`background-clip:text`). The layers must be separate because a clipped face shows its own shadow through itself.
+  - Motion: `perspective:1000px`; it rises from the page with `rotateX 45°→0°` hinged at the baseline, then sways slowly with parallax `rotateY ±3°`.
+  - Tones: `gold` (on parchment, with a thin dark `-webkit-text-stroke` for legibility), `bronze` (dark ink-bronze; the final sentence must read sharply), `cover` (bright gold on leather). `until` fades it out.
+- **InkDividerSVG**: a gold stroke plus a thin ink hairline that draw themselves from the centre outwards (`stroke-dashoffset`) and end in curled flourishes. Gold dots pop in along the line and a diamond spins into the middle.
+- **YearCountdown**: counts fast from 2026 down to the target year as an odometer.
+  - Each digit is a 0–9 drum. Lower drums roll continuously; higher ones roll only while the lower drums pass 9→0. Blur grows with drum speed.
+  - On arrival the number settles in 3D: `rotateX 18°→0`, scale 1.12→1 with a small bounce, and the extruded emboss grows in.
+  - Two placements: `badge`, a dark plate with a gold border on the picture; `margin`, big bronze digits with a label.
+- **StaggeredKeywords**: word-by-word ink reveal (feathered left→right mask, blur 5→0, 10px rise, glow pulse on landing), separated by gold "•".
+  - Timing: always give **`ats[]` = the second each word is spoken**. Find them with `ffmpeg -af silencedetect=n=-34dB:d=0.1` on the sentence. Fall back to `at` + `stagger` 0.4 s only when you have no word times.
+  - An empty `sep` leaves a real word gap.
+- **FrameMotion & Watermark** (`FrameMotion.tsx`):
+  - `frameBorder(t)` is a 5px gold border made from a moving 300% gradient, so a highlight travels slowly around the frame.
+  - `PictureSheen` sends a faint diagonal light band across the picture every 7 s (`screen` blend, strength 0.08; 0.14 on "Əsl böyüklük").
+  - `Watermark` is an animated line drawing at opacity 0.12 in an empty margin corner: `astrolabe` (rete rotates), `compass` (rose turns slowly), or `quill` (quill sways, ink wave writes itself).
+- **AmbientLampGlow**: a very faint warm amber oil-lamp light falling on the book from its upper-right corner (radial gradient, `screen` blend). Its opacity breathes between 0.08 and 0.14 using two incommensurate sines, so the loop never shows.
+  - It **replaces GoldParticles**, which was removed: the user disliked "something shiny pouring from the sky". Do not bring falling particles back.
+- **Spread / PageFace**: a spread is drawn once at 1600x960.
+  - Gold 16:9 frame: x 200, y 40, 1200x675. The text margin runs from y≈725 to 940; set each accent's `y`.
+  - A PageFace shows one half of the spread plus gutter shading. The same PageFace is used for static pages and leaf faces, so the hand-over is pixel-identical.
+- **Cover**: CoverFront (leather, double gold frame, corner diamonds, portrait) + `Gold3DText` title (`cover` tone) + `InkDividerSVG` + subtitle as StaggeredKeywords. The cover opens as a rigid board while the book slides from centred-closed to centred-open.
+
+## Accent kinds in pagesData.ts
+`gold3d {at,text,y,size,tone,until}` · `divider {at,y,width}` · `keywords {at|ats[],words,y,size,until}` · `countdown {at,from,to,dur,place:'badge'|'margin',y,label,tone}`.
+Per page: `watermark {kind,corner:'bl'|'br'}`, `zoom` (Ken Burns end scale, default 1.08; final page 1.22 = slow dramatic push-in), `sheen`.
+
+## Chapter I plan (as built, all times = spoken words)
+| spread | picture | accents |
+|---|---|---|
+| cover 0–4.2 | portrait | Gold3D "NİZAMİ GƏNCƏVİ" 0.25, divider 1.2, subtitle words from 1.7 |
+| 1 (5.71) | — | Gold3D "I", "FƏSİL" (bronze), divider, title in 2 lines 6.9; astrolabe watermark on the left page |
+| 2 (9.41) | Gəncə night | badge countdown 2026→1141 · Gold3D "XII ƏSR • GƏNCƏ" 10.6 · divider · compass |
+| 3 (19.36) | bazaar | keywords ELM 20.6 · TİCARƏT 21.31 · SƏNƏT 21.99 · MƏDƏNİYYƏT 22.89 · divider · astrolabe |
+| 4 (26.02) | poet | divider · "NİZAMİ" 34.6 (fades) → Gold3D "İLYAS İBN YUSİF GƏNCƏVİ" 36.9 · quill |
+| 5 (39.64) | cavalry | margin countdown 2026→1141 (bronze, settles) · TORPAQ 47.4 · ORDU 48.16 · QILINC 49.5 · compass |
+| 6 (52.56) | scales & crown | divider · Gold3D "ƏSL BÖYÜKLÜK" 66.15 · AĞIL 67.45 · ƏDALƏT 68.26 · MƏRHƏMƏT 69.19 · MƏNƏVİYYAT 70.07 · strong sheen |
+| 7 (72.35) | astronomy | ƏDƏBİYYAT 75.83 · TARİX 76.77 · FƏLSƏFƏ 77.58 · ASTRONOMİYA 78.55 · divider · astrolabe |
+| 8 (85.28) | city gate | divider · İNSAN 88.73 · CƏMİYYƏT 90.16 · MƏSULİYYƏT 93.2 · Gold3D "BÖYÜK MÜTƏFƏKKİR" 94.9 |
+| 9 (96.71) | reed pen | slow zoom to 1.22 · Gold3D bronze "CAVAB ONUN QƏLƏMİNDƏ İDİ." 103.28 · divider · quill |
+
+Page-flip sound volume 0.36 (it was 0.55; the user asked for −35 % so it never covers the voice).
 
 ## Timing (chapter I)
 Cover 0–4.2 (title 0.25, subtitle 1.7) → opens 4.2–5.7 → chapter page ("Birinci fəsil" 5.71) → a turn starts 1.0 s before each spread's sentence and lands ~0.2 s after it starts.
 
 ## Changelog
+- v2 (Dec 2026): GoldParticles → AmbientLampGlow; Gold3DText, InkDividerSVG, FrameMotion/Watermark, 3D-settling YearCountdown, StaggeredKeywords (renamed from StaggeredText); every spread animated; page sound −35 %; frame shrunk to 1200x675 to give the margin room for two text rows.
 - v1 (Dec 2026): chapter I built. User asked explicitly: pictures must not mix during a turn, real-book behaviour, page sound on every turn.

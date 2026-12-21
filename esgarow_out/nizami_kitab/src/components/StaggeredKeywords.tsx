@@ -4,7 +4,7 @@ import { C, FONT, clamp, easeOut } from '../theme';
 /** Kinetic "ink" reveal: each word is written left→right (feathered mask), comes out of a blur
  *  and flashes a warm glow when it lands. `ats` = the second each word appears (narration-timed),
  *  or give `at` + `stagger`. */
-export const StaggeredText: React.FC<{
+export const StaggeredKeywords: React.FC<{
   t: number; words: string[]; ats?: number[]; at?: number; stagger?: number; size?: number;
   sep?: string; gold?: boolean; color?: string; letterSpacing?: number; weight?: number; dur?: number; style?: React.CSSProperties;
 }> = ({ t, words, ats, at = 0, stagger = 0.4, size = 56, sep = '•', gold, color, letterSpacing = 4, weight = 700, dur = 0.7, style }) => {

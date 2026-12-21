@@ -6,7 +6,7 @@ import { hasStatic } from './media';
 import { PageTurn, turnShadows } from './components/PageTurn';
 import { PageFace } from './components/Spread';
 import { CoverFront, Leather } from './components/Cover';
-import { GoldParticles } from './components/GoldParticles';
+import { AmbientLampGlow } from './components/AmbientLampGlow';
 
 const LEAD = 1.0;                       // a turn starts LEAD s before its sentence → lands ~0.2 s after
 export const timeline = () => {
@@ -54,7 +54,7 @@ export const Kitab: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: '#0c0704', fontFamily: FONT }}>
       <Img src={staticFile('masa.jpg')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-      <AbsoluteFill style={{ background: `radial-gradient(55% 65% at 28% 12%,rgba(255,186,100,${0.26 * flicker}),rgba(0,0,0,0) 62%)` }} />
+      <AbsoluteFill style={{ background: `radial-gradient(55% 65% at 80% 8%,rgba(255,176,90,${0.18 * flicker}),rgba(0,0,0,0) 62%)` }} />
       {/* soft shadow of the book on the desk */}
       <div style={{ position: 'absolute', left: 960 - footprint / 2 + 30, top: 120, width: footprint, height: 900, borderRadius: 40, background: 'rgba(0,0,0,.6)', filter: 'blur(40px)' }} />
 
@@ -96,7 +96,7 @@ export const Kitab: React.FC = () => {
         </div>
       </AbsoluteFill>
 
-      <GoldParticles count={90} />
+      <AmbientLampGlow t={t} />
       <AbsoluteFill style={{ background: 'radial-gradient(120% 95% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.7) 100%)' }} />
       <div style={{ position: 'absolute', right: 36, bottom: 22, fontFamily: FONT, fontSize: 24, letterSpacing: 2, color: 'rgba(233,210,126,.55)' }}>@esgarow</div>
       <AbsoluteFill style={{ background: '#000', opacity: 1 - fade }} />
