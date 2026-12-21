@@ -11,8 +11,9 @@ import { AmbientLampGlow } from './components/AmbientLampGlow';
 const LEAD = 1.0;                       // a turn starts LEAD s before its sentence → lands ~0.2 s after
 export const timeline = () => {
   const openStart = COVER.openAt, openEnd = openStart + COVER_OPEN;
-  const turns = PAGES.map((p) => p.at - LEAD);
-  return { openStart, openEnd, turns };
+  const turns = PAGES.slice(1).map((p) => p.at - LEAD);   // PAGES[0] is opened by the cover
+  const closeStart = COVER.closeAt ?? Infinity;
+  return { openStart, openEnd, turns, closeStart };
 };
 
 const Edges: React.FC = () => (
@@ -29,7 +30,7 @@ export const Kitab: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const t = frame / FPS;
-  const { openStart, openEnd, turns } = timeline();
+  const { openStart, openEnd, turns, closeStart } = timeline();
   const end = durationInFrames / FPS;
   const span = (s: number) => ({ from: s === 0 ? openStart : turns[s - 1], to: s < turns.length ? turns[s] + TURN : end });
 
@@ -44,9 +45,12 @@ export const Kitab: React.FC = () => {
   const rightS = cur;
   const sh = turning ? turnShadows(pTurn) : null;
 
-  const shift = -G.spine / 2 * (1 - easeInOut(pOpen));
+  const pClose = clamp((t - closeStart) / COVER_OPEN);
+  const closed = pOpen <= 0 || pClose >= 1;
+  const openBook = pOpen >= 1 && pClose <= 0;
+  const shift = -G.spine / 2 * (1 - easeInOut(pOpen)) - G.spine / 2 * easeInOut(pClose);
   const flicker = 1 + 0.025 * Math.sin(t * 7.3) + 0.02 * (random(`fl-${Math.floor(t * 8)}`) - 0.5);
-  const footprint = G.bookW - (G.bookW / 2) * (1 - easeInOut(pOpen));
+  const footprint = G.bookW - (G.bookW / 2) * (1 - easeInOut(pOpen)) - (G.bookW / 2) * easeInOut(pClose);
   const fade = clamp(t / 0.7) * clamp((end - t) / 1.0);
 
   const page = (side: 'L' | 'R', s: number) => <PageFace side={side} s={s} t={t} times={span(s)} />;
@@ -63,31 +67,37 @@ export const Kitab: React.FC = () => {
           transformStyle: 'preserve-3d', transform: `scale(0.9) translateX(${shift}px) rotateX(13deg)` }}>
           {/* boards */}
           <Leather w={G.spine} h={G.bookH} radius="4px 14px 14px 4px" style={{ left: G.spine }} />
-          {pOpen >= 1 ? <Leather w={G.spine} h={G.bookH} radius="14px 4px 4px 14px" style={{ left: 0 }} /> : null}
-          {pOpen >= 1 ? <Edges /> : <div style={{ position: 'absolute', left: G.bookW - 20, top: G.pageTop + 4, width: 14, height: G.pageH - 8, background: 'repeating-linear-gradient(90deg,#eadba2 0 2px,#c9b374 2px 3px)' }} />}
+          {openBook ? <Leather w={G.spine} h={G.bookH} radius="14px 4px 4px 14px" style={{ left: 0 }} /> : null}
+          {openBook ? <Edges /> : <div style={{ position: 'absolute', left: G.bookW - 20, top: G.pageTop + 4, width: 14, height: G.pageH - 8, background: 'repeating-linear-gradient(90deg,#eadba2 0 2px,#c9b374 2px 3px)' }} />}
 
           {/* static pages */}
-          {pOpen > 0 ? (
+          {pOpen > 0 && pClose < 1 ? (
             <div style={{ position: 'absolute', left: G.spine, top: G.pageTop }}>
               {page('R', rightS)}
               {sh ? <div style={{ position: 'absolute', left: 0, top: 0, width: G.pageW, height: G.pageH, background: sh.right }} /> : null}
             </div>
           ) : null}
-          {pOpen >= 1 ? (
+          {openBook ? (
             <div style={{ position: 'absolute', left: 20, top: G.pageTop }}>
               {page('L', leftS)}
               {sh ? <div style={{ position: 'absolute', left: 0, top: 0, width: G.pageW, height: G.pageH, background: sh.left }} /> : null}
             </div>
           ) : null}
           {/* spine shadow */}
-          {pOpen >= 1 ? <div style={{ position: 'absolute', left: G.spine - 26, top: G.pageTop, width: 52, height: G.pageH, background: 'linear-gradient(90deg,rgba(40,20,5,0),rgba(40,20,5,.35),rgba(40,20,5,0))' }} /> : null}
+          {openBook ? <div style={{ position: 'absolute', left: G.spine - 26, top: G.pageTop, width: 52, height: G.pageH, background: 'linear-gradient(90deg,rgba(40,20,5,0),rgba(40,20,5,.35),rgba(40,20,5,0))' }} /> : null}
 
           {/* closed cover */}
-          {pOpen <= 0 ? <div style={{ position: 'absolute', left: G.spine, top: 0, width: G.spine, height: G.bookH, transform: 'translateZ(2px)' }}><CoverFront t={t} /></div> : null}
+          {closed ? <div style={{ position: 'absolute', left: G.spine, top: 0, width: G.spine, height: G.bookH, transform: 'translateZ(2px)' }}><CoverFront t={t} /></div> : null}
           {/* cover opening (rigid board) */}
-          <PageTurn progress={pOpen} x={G.spine} top={0} w={G.spine} h={G.bookH} strips={1} curl={0} radius={14}
+          <PageTurn progress={pOpen >= 1 ? 1 : pOpen} x={G.spine} top={0} w={G.spine} h={G.bookH} strips={1} curl={0} radius={14}
             front={<CoverFront t={t} />}
             back={<div style={{ position: 'absolute', inset: 0 }}><Leather w={G.spine} h={G.bookH} radius="14px 4px 4px 14px" /><div style={{ position: 'absolute', left: 20, top: G.pageTop }}>{page('L', 0)}</div></div>} />
+          {/* closing at the end: the left board (with the last left page) swings back over the book */}
+          {pClose > 0 && pClose < 1 ? (
+            <PageTurn progress={1 - pClose} x={G.spine} top={0} w={G.spine} h={G.bookH} strips={1} curl={0} radius={14}
+              front={<CoverFront t={t} />}
+              back={<div style={{ position: 'absolute', inset: 0 }}><Leather w={G.spine} h={G.bookH} radius="14px 4px 4px 14px" /><div style={{ position: 'absolute', left: 20, top: G.pageTop }}>{page('L', cur)}</div></div>} />
+          ) : null}
           {/* page turn (paper) */}
           {turning ? (
             <PageTurn progress={pTurn} x={G.spine} top={G.pageTop} w={G.pageW} h={G.pageH} strips={8} curl={7}
@@ -105,6 +115,7 @@ export const Kitab: React.FC = () => {
       {hasStatic(PAGE_SOUND.file) ? (
         <>
           <Sequence from={Math.round(openStart * FPS)} durationInFrames={50}><Audio src={staticFile(PAGE_SOUND.file)} volume={PAGE_SOUND.volume * 0.9} playbackRate={0.8} /></Sequence>
+          {isFinite(closeStart) ? <Sequence from={Math.round(closeStart * FPS)} durationInFrames={50}><Audio src={staticFile(PAGE_SOUND.file)} volume={PAGE_SOUND.volume * 0.9} playbackRate={0.8} /></Sequence> : null}
           {turns.map((ts, i) => (
             <Sequence key={i} from={Math.round(ts * FPS)} durationInFrames={45}><Audio src={staticFile(PAGE_SOUND.file)} volume={PAGE_SOUND.volume} /></Sequence>
           ))}

@@ -65,6 +65,14 @@ Project: `esgarow_out/nizami_kitab/` (Remotion 4.0.242, React/TS). Reference ren
 `gold3d {at,text,y,size,tone,until}` · `divider {at,y,width}` · `keywords {at|ats[],words,y,size,until}` · `countdown {at,from,to,dur,place:'badge'|'margin',y,label,tone}`.
 Per page: `watermark {kind,corner:'bl'|'br'}`, `zoom` (Ken Burns end scale, default 1.08; final page 1.22 = slow dramatic push-in), `sheen`.
 
+## Whole book in one video (I–VII, Dec 2026)
+The user wants ALL chapters as ONE long video (≈13 min). `AUDIO.end = 785.95`, `COVER.closeAt` = the book closes when "Nizami Gəncəvi." is said at the end and the cover stays to the last word.
+- `PAGES` holds every spread in order. `kind:'chapter'` spreads have `roman`, `title[]` (2 lines, auto-sized to the page) and `titleAt`, and use the ex-libris left page. `PAGES[0]` (chapter I) is opened by the cover; every later spread is reached by a page turn.
+- Pictures for chapters II–VII are `public/p_NN.jpg`, in the user's own numbering (1–10, 22–49); the missing numbers are the chapter title pages. Resize them to 1600px wide before use, which makes rendering cheaper.
+- How the plan was made: `flow_engine/tools/align.py` per chapter block, run with fine silences (`silencedetect=n=-36dB:d=0.3`; the coarse d=0.45 failed on chapter VI). Chapter blocks are the long pauses at 105.3 / 349.1 / 475.8 / 572.3 / 672.2; the II/III boundary at 198.8 came from the alignment. Word times inside a sentence ∝ syllables before the word (± 0.3 s), good enough for keywords. The generator lives in the scratchpad (`plan.py`), and its output is pasted into pagesData.ts as `CHAPTERS_II_VII`.
+- Margin text auto-shrinks to stay within ~1450px (`fit()` in Spread.tsx). Use `until` to swap a row when the narration moves on.
+- Render time on 4 CPUs is ≈1.15 fps, so ~6 h for 13 min. Run it detached: `setsid nohup npx remotion render … &`. The Bash tool's background limit is 2 h.
+
 ## Chapter I plan (as built, all times = spoken words)
 | spread | picture | accents |
 |---|---|---|
@@ -85,5 +93,6 @@ Page-flip sound volume 0.36 (it was 0.55; the user asked for −35 % so it never
 Cover 0–4.2 (title 0.25, subtitle 1.7) → opens 4.2–5.7 → chapter page ("Birinci fəsil" 5.71) → a turn starts 1.0 s before each spread's sentence and lands ~0.2 s after it starts.
 
 ## Changelog
+- v3 (Dec 2026): whole book (I–VII) in one video; chapter title spreads generalised; book closes at the end; 34 pictures for II–VII mapped to narration sentences.
 - v2 (Dec 2026): GoldParticles → AmbientLampGlow; Gold3DText, InkDividerSVG, FrameMotion/Watermark, 3D-settling YearCountdown, StaggeredKeywords (renamed from StaggeredText); every spread animated; page sound −35 %; frame shrunk to 1200x675 to give the margin room for two text rows.
 - v1 (Dec 2026): chapter I built. User asked explicitly: pictures must not mix during a turn, real-book behaviour, page sound on every turn.

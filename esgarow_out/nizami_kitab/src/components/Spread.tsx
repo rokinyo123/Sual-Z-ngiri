@@ -1,7 +1,7 @@
 import React from 'react';
 import { Img, OffthreadVideo, Sequence, staticFile } from 'remotion';
 import { C, FONT, G, clamp, easeOut } from '../theme';
-import { CHAPTER, FPS, PAGES, Page, Accent } from '../pagesData';
+import { EX_LIBRIS, FPS, PAGES, Page, Accent } from '../pagesData';
 import { resolveMedia } from '../media';
 import { StaggeredKeywords } from './StaggeredKeywords';
 import { YearCountdown } from './YearCountdown';
@@ -14,6 +14,10 @@ import { frameBorder, PictureSheen, Watermark } from './FrameMotion';
 const SW = G.pageW * 2, SH = G.pageH;
 export const FRAME = { x: 200, y: 40, w: 1200, h: 675 };   // 16:9 gold frame across the spread
 
+// keep a margin line inside the spread: shrink the font if the text would be wider than ~1450px
+const fit = (size: number, chars: number, k = 0.72) => Math.min(size, Math.floor(1450 / Math.max(1, chars * k)));
+const fitWords = (size: number, words: string[]) => fit(size, words.join('').length + words.length * 2.2);
+
 const Row: React.FC<{ y: number; children: React.ReactNode }> = ({ y, children }) => (
   <div style={{ position: 'absolute', left: 0, width: SW, top: y, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>{children}</div>
 );
@@ -21,7 +25,7 @@ const Row: React.FC<{ y: number; children: React.ReactNode }> = ({ y, children }
 const AccentView: React.FC<{ a: Accent; t: number }> = ({ a, t }) => {
   switch (a.kind) {
     case 'gold3d':
-      return <Row y={a.y}><Gold3DText t={t} at={a.at} text={a.text} size={a.size} tone={a.tone} until={a.until} /></Row>;
+      return <Row y={a.y}><Gold3DText t={t} at={a.at} text={a.text} size={fit(a.size ?? 60, a.text.length, 0.74)} tone={a.tone} until={a.until} /></Row>;
     case 'divider':
       return <Row y={a.y}><InkDividerSVG t={t} at={a.at} width={a.width} /></Row>;
     case 'keywords': {
@@ -30,7 +34,7 @@ const AccentView: React.FC<{ a: Accent; t: number }> = ({ a, t }) => {
       return (
         <Row y={a.y}>
           <div style={{ opacity: 1 - out, filter: out ? `blur(${4 * out}px)` : undefined }}>
-            <StaggeredKeywords t={t} words={a.words} ats={ats} at={Array.isArray(a.at) ? 0 : a.at} stagger={a.stagger ?? 0.4} size={a.size ?? 52} />
+            <StaggeredKeywords t={t} words={a.words} ats={ats} at={Array.isArray(a.at) ? 0 : a.at} stagger={a.stagger ?? 0.4} size={fitWords(a.size ?? 52, a.words)} />
           </div>
         </Row>
       );
@@ -67,27 +71,31 @@ const Media: React.FC<{ page: Page; t: number; from: number; to: number; idx: nu
   ) : <Img src={m.src} style={style} />;
 };
 
-const ChapterArt: React.FC<{ t: number }> = ({ t }) => (
-  <div style={{ position: 'absolute', inset: 0 }}>
-    {/* left: inside-cover leaf */}
-    <div style={{ position: 'absolute', left: 70, top: 70, width: 660, height: 820, border: '2px solid rgba(43,27,18,.35)', boxShadow: 'inset 0 0 0 10px rgba(0,0,0,0), inset 0 0 0 12px rgba(168,128,28,.3)' }} />
-    <div style={{ position: 'absolute', left: 325, top: 210 }}><Watermark t={t} kind="astrolabe" size={150} opacity={0.12} /></div>
-    <div style={{ position: 'absolute', left: 0, width: 800, top: 420, textAlign: 'center', fontFamily: FONT, fontSize: 30, letterSpacing: 12, color: C.ink, opacity: 0.55 }}>{CHAPTER.ex}</div>
-    <div style={{ position: 'absolute', left: 90, top: 470 }}><InkDividerSVG t={t} at={4.5} width={620} /></div>
-    {/* right: chapter title */}
-    <div style={{ position: 'absolute', left: 800, width: 800, top: 200, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <Gold3DText t={t} at={CHAPTER.at} text={CHAPTER.roman} size={190} letterSpacing={0} />
-      <Gold3DText t={t} at={CHAPTER.at + 0.35} text={CHAPTER.word} size={42} letterSpacing={18} tone="bronze" style={{ marginTop: -6 }} />
-      <div style={{ margin: '14px 0 20px' }}><InkDividerSVG t={t} at={CHAPTER.at + 0.6} width={560} /></div>
-      {CHAPTER.title.map((ln, i) => <Gold3DText key={i} t={t} at={CHAPTER.titleAt + i * 0.55} text={ln} size={58} letterSpacing={2} style={{ marginTop: i ? 4 : 0 }} />)}
+const ChapterArt: React.FC<{ t: number; page: Page }> = ({ t, page }) => {
+  const title = page.title ?? [];
+  const tAt = page.titleAt ?? page.at + 1;
+  return (
+    <div style={{ position: 'absolute', inset: 0 }}>
+      {/* left: ex-libris leaf */}
+      <div style={{ position: 'absolute', left: 70, top: 70, width: 660, height: 820, border: '2px solid rgba(43,27,18,.35)', boxShadow: 'inset 0 0 0 10px rgba(0,0,0,0), inset 0 0 0 12px rgba(168,128,28,.3)' }} />
+      <div style={{ position: 'absolute', left: 325, top: 210 }}><Watermark t={t} kind="astrolabe" size={150} opacity={0.12} /></div>
+      <div style={{ position: 'absolute', left: 0, width: 800, top: 420, textAlign: 'center', fontFamily: FONT, fontSize: 30, letterSpacing: 12, color: C.ink, opacity: 0.55 }}>{EX_LIBRIS}</div>
+      <div style={{ position: 'absolute', left: 90, top: 470 }}><InkDividerSVG t={t} at={page.at - 1.2} width={620} /></div>
+      {/* right: chapter number + title */}
+      <div style={{ position: 'absolute', left: 800, width: 800, top: 200, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <Gold3DText t={t} at={page.at} text={page.roman ?? ''} size={190} letterSpacing={0} />
+        <Gold3DText t={t} at={page.at + 0.35} text="FƏSİL" size={42} letterSpacing={18} tone="bronze" style={{ marginTop: -6 }} />
+        <div style={{ margin: '14px 0 20px' }}><InkDividerSVG t={t} at={page.at + 0.6} width={560} /></div>
+        {title.map((ln, i) => <Gold3DText key={i} t={t} at={tAt + i * 0.55} text={ln} size={Math.min(58, Math.floor(690 / (ln.length * 0.7)))} letterSpacing={2} style={{ marginTop: i ? 4 : 0 }} />)}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
-/** The whole spread (1600x960) for spread index `s` (0 = chapter page, 1.. = PAGES). */
+/** The whole spread (1600x960) for PAGES[s] (a chapter title spread or a picture spread). */
 const SpreadArt: React.FC<{ s: number; t: number; times: { from: number; to: number } }> = ({ s, t, times }) => {
-  if (s === 0) return <ChapterArt t={t} />;
-  const page = PAGES[s - 1];
+  const page = PAGES[s];
+  if (page.kind === 'chapter') return <ChapterArt t={t} page={page} />;
   const wm = page.watermark;
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
