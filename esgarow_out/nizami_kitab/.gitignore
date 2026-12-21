@@ -1,0 +1,8 @@
+node_modules
+out/
+chk*/
+*.log
+# the user's own media stay local (public repo): voice, pictures, clips
+public/ses.*
+public/cover_nizami.*
+public/sehife_*

@@ -1,0 +1,6 @@
+{"name":"nizami-kitab","private":true,
+ "scripts":{
+  "start":"remotion studio src/index.ts",
+  "assets":"python3 tools/check_assets.py",
+  "render":"remotion render src/index.ts NizamiKitab out/nizami_kitab_fesil1.mp4 --codec=h264 --crf=18 --audio-codec=aac --audio-bitrate=192k"},
+ "dependencies":{"@remotion/bundler":"4.0.242","@remotion/cli":"4.0.242","@remotion/renderer":"4.0.242","@types/react":"^18.3.12","react":"18.3.1","react-dom":"18.3.1","remotion":"4.0.242","typescript":"^5.6.3"}}
