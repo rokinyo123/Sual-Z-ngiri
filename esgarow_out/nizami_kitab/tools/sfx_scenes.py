@@ -13,6 +13,8 @@ def build(one, amb, ticks):
     one('2212', 4.9, -17, lo=90); one('2215', 5.25, -18, lo=90)
     one('3233', 5.6, -30, src=1, dur=2.4, lo=500, fade=.3)              # rosette draws itself
     for i, t in enumerate([8.41, 18.36, 25.02, 38.64, 51.56]): turn(one, t, i)
+    # picture wakes up: pen strokes of the sketch, then a wet brush
+    for k, t in enumerate([9.0, 18.95, 25.6, 39.25]): one('3234', t, -29, src=1 + 2 * k, dur=1.3, lo=500, fade=.25); one('0785', t + .9, -31, src=1, dur=1.6, rate=.7, hi=2200, fade=.5)
     # p2 night city
     amb('0110', 8.7, 19.0, -37, src=4); amb('0155', 8.7, 19.0, -42, src=3, hi=900)
     ticks(9.45, 1.15)
@@ -27,5 +29,6 @@ def build(one, amb, ticks):
     # p5 the army
     ticks(39.75, .95)
     amb('1850', 38.9, 52.2, -33, src=2, fi=1.6); amb('0979', 38.9, 52.2, -37, src=30, fi=2); amb('1633', 39.2, 52.0, -42, src=5)
+    one('0859', 43.75, -24, hi=5000, pan=.35, fade=.05)                 # riders step out of the frame
     for t, s in [(47.3, 1), (48.06, 3)]: one('3233', t, -24, src=s, dur=.6, lo=400, fade=.08)
     one('0129', 49.42, -15, lo=200, pan=.2)

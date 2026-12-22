@@ -8,6 +8,8 @@ For any @esgarow video work (script, hook, voice, image prompts, montage, ASMR, 
 
 For videos in the **Flow one-shot style** (AI clips from Google Flow/Veo chained with Extend, like `esgarow_out/tesvif_zaman/out/final4.mp4`, which the user loves), **use the `esgarow-flow` skill** (`.claude/skills/esgarow-flow/SKILL.md`) and the template in `esgarow_out/flow_engine/`. The user's favourite genre now is the **surə təfsiri Flow hibrid** series (Bəqərə ayah by ayah, reference `esgarow_out/beqere_19_20/`); its rules are in that skill's ★ section.
 
+**YouTube studio skills** (added by the user, Dec 2026): 20 general skills (`creative-director`, `research-and-fact-check`, `sound-design`, `editing-and-retention`, `title-thumbnail-lab`, `quality-control`, …) with the overall workflow in `esgarow_out/studio/STUDIO_WORKFLOW.md`. Use them for planning, fact checks, packaging and QA of any video. Where they differ from the house skills (`esgarow-video`, `esgarow-flow`, `nizami-kitab`), the house skills win.
+
 ## Almond Anbar app (`app/`)
 
 The warehouse order-chain PWA for Almond lives in `app/`. Before any change to it, **read `app/NOTES.md`**: architecture, data model, roles, deploy flow and the rules the owner set. The owner writes in Azerbaijani; answer in Azerbaijani. The owner's handbook (non-technical) is a Claude Doc, "Almond Anbar — İdarəetmə kitabçası".

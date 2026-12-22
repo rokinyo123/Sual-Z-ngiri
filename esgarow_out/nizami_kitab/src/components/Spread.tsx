@@ -7,6 +7,7 @@ import { StaggeredKeywords } from './StaggeredKeywords';
 import { YearCountdown } from './YearCountdown';
 import { Gold3DText } from './Gold3DText';
 import { InkDividerSVG } from './InkDividerSVG';
+import { Headpiece, MarginVines, Vine } from './Tezhib';
 import { Caravan, Girih, IconWord, Plaque, QuillText } from './InkArt';
 import { frameBorder, PictureSheen, Watermark } from './FrameMotion';
 
@@ -104,12 +105,27 @@ const ChapterArt: React.FC<{ t: number; page: Page }> = ({ t, page }) => {
       <div style={{ position: 'absolute', left: 92, top: 170 }}><Girih t={t} at={page.at - 0.5} size={620} /></div>
       <div style={{ position: 'absolute', left: 280, top: 360, width: 240, height: 240, borderRadius: 120, background: 'radial-gradient(circle,#ecd4a8 70%,rgba(236,212,168,0) 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: clamp((t - page.at - 0.7) / 0.7), fontFamily: FONT, fontWeight: 700, color: '#3a1d0e', letterSpacing: 4, fontSize: 40, lineHeight: 1.15 }}>{EX_LIBRIS.split(' ').map((w) => <div key={w}>{w}</div>)}</div>
       {/* right: chapter number + title */}
-      <div style={{ position: 'absolute', left: 800, width: 776, top: 190, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Gold3DText t={t} at={page.at} text={page.roman ?? ''} size={190} letterSpacing={0} />
+      <div style={{ position: 'absolute', left: 868, top: 60 }}><Headpiece t={t} at={page.at - 0.6} /></div>
+      <svg width={800} height={960} style={{ position: 'absolute', left: 800, top: 0, overflow: 'visible' }}><g transform="translate(78 868)"><Vine t={t} at={page.at + 0.8} len={620} amp={20} step={104} dur={2.2} /></g></svg>
+      <div style={{ position: 'absolute', left: 800, width: 776, top: 232, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <Gold3DText t={t} at={page.at} text={page.roman ?? ''} size={170} letterSpacing={0} />
         <Gold3DText t={t} at={page.at + 0.35} text="FƏSİL" size={42} letterSpacing={18} tone="bronze" style={{ marginTop: -6 }} />
         <div style={{ margin: '14px 0 20px' }}><InkDividerSVG t={t} at={page.at + 0.6} width={560} /></div>
         {title.map((ln, i) => <div key={i} style={{ marginTop: i ? 14 : 6 }}><Plaque t={t} at={tAt + i * 0.55} text={ln} width={650} height={112} /></div>)}
       </div>
+    </div>
+  );
+};
+
+/** Figures that ride out of the gold frame onto the paper (cut out by tools/cutout.py). */
+const Pop: React.FC<{ t: number; at: number; base: string }> = ({ t, at, base }) => {
+  const k = t - at; if (k <= 0) return null; const e = easeOut(clamp(k / 1.3)), g = Math.sin(t * 11);
+  const box = { x: 0.54, y: 0.3298, w: 0.44, h: 0.6444 }, H = 1340 * 1125 / 2000, y0 = FRAME.y - (H - FRAME.h) / 2;
+  const L = FRAME.x + box.x * 1340, T = y0 + box.y * H, W = box.w * 1340, HH = box.h * H;
+  return (
+    <div style={{ position: 'absolute', left: L, top: T, width: W, height: HH, opacity: clamp(k / 0.3), transformOrigin: '50% 70%', transform: `translate(${8 + 16 * e}px,${6 + 22 * e + 2.4 * g}px) scale(${1.06 + 0.13 * e}) rotate(${0.35 * Math.sin(t * 11 + 1)}deg)` }}>
+      <Img src={staticFile(`live/${base}_pop.png`)} style={{ position: 'absolute', width: '100%', height: '100%', filter: `drop-shadow(${4 + 10 * e}px ${4 + 12 * e}px ${4 + 5 * e}px rgba(40,18,2,.55))` }} />
+      {Array.from({ length: 9 }, (_, i) => { const u = ((t * 0.55 + i * 0.37) % 1), r = 26 + 52 * u; return <div key={i} style={{ position: 'absolute', left: `${8 + ((i * 47) % 84) - 9 * u}%`, top: `${92 - (i % 3) * 5 - 7 * u}%`, width: r * 2.4, height: r, marginLeft: -r * 1.2, marginTop: -r / 2, borderRadius: '50%', opacity: 0.5 * Math.sin(Math.PI * u) * e, background: 'radial-gradient(closest-side,rgba(205,170,120,1),rgba(205,170,120,0))' }} />; })}
     </div>
   );
 };
@@ -128,7 +144,9 @@ const SpreadArt: React.FC<{ s: number; t: number; times: { from: number; to: num
           <PictureSheen t={t} phase={s * 2.3} strength={page.sheen ?? 0.08} />
         </div>
       </div>
-      {wm && !(page.accents ?? []).some((a) => ['icons', 'caravan', 'quill'].includes(a.kind)) ? <div style={{ position: 'absolute', top: 760, left: wm.corner === 'bl' ? 40 : SW - 40 - 160 }}><Watermark t={t} kind={wm.kind} size={160} /></div> : null}
+      <MarginVines t={t} at={page.at + 1.0} />
+      {page.pop ? <Pop t={t} at={page.pop} base={page.file!} /> : null}
+      {false && wm && !(page.accents ?? []).some((a) => ['icons', 'caravan', 'quill'].includes(a.kind)) ? <div style={{ position: 'absolute', top: 760, left: wm.corner === 'bl' ? 40 : SW - 40 - 160 }}><Watermark t={t} kind={wm.kind} size={160} /></div> : null}
       {(page.accents ?? []).map((a, i) => <AccentView key={i} a={a} t={t} page={page} />)}
     </div>
   );
@@ -144,6 +162,7 @@ export const PageFace: React.FC<{ side: 'L' | 'R'; s: number; t: number; times: 
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: side === 'L'
       ? 'linear-gradient(270deg,rgba(70,40,10,.55) 0,rgba(70,40,10,.18) 40px,rgba(70,40,10,0) 110px), linear-gradient(90deg,rgba(255,245,220,.10),rgba(0,0,0,0) 30%)'
       : 'linear-gradient(90deg,rgba(70,40,10,.55) 0,rgba(70,40,10,.18) 40px,rgba(70,40,10,0) 110px), linear-gradient(270deg,rgba(0,0,0,.08),rgba(0,0,0,0) 30%)' }} />
+    <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(1500px 1150px at ${side === 'L' ? 1180 : 380}px 120px,rgba(255,236,190,.10) 0%,rgba(120,70,20,0) 42%,rgba(70,34,6,.34) 100%)` }} />
   </div>
 );
 
@@ -151,6 +170,7 @@ export const PageFace: React.FC<{ side: 'L' | 'R'; s: number; t: number; times: 
 export const PaperFace: React.FC<{ side: 'L' | 'R'; children?: React.ReactNode }> = ({ side, children }) => (
   <div style={{ position: 'absolute', left: 0, top: 0, width: G.pageW, height: G.pageH, overflow: 'hidden', background: `${C.parchment} url(${staticFile('perqament.jpg')}) ${side === 'L' ? '0%' : '100%'} 50% / ${SW}px ${SH}px` }}>
     {children}
-    <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${side === 'L' ? 270 : 90}deg,rgba(70,40,10,.5) 0,rgba(70,40,10,.15) 40px,rgba(70,40,10,0) 110px)` }} />
+    <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${side === 'L' ? 270 : 90}deg,rgba(70,40,10,.5) 0,rgba(70,40,10,.15) 40px,rgba(70,40,10,0) 110px)${side === 'L' ? ', linear-gradient(90deg,rgba(255,245,220,.10),rgba(0,0,0,0) 30%)' : ', linear-gradient(270deg,rgba(0,0,0,.08),rgba(0,0,0,0) 30%)'}` }} />
+    <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(1500px 1150px at ${side === 'L' ? 1180 : 380}px 120px,rgba(255,236,190,.10) 0%,rgba(120,70,20,0) 42%,rgba(70,34,6,.34) 100%)` }} />
   </div>
 );

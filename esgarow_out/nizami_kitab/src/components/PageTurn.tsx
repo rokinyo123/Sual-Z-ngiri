@@ -77,7 +77,7 @@ export const LiveEdge: React.FC<{ side: 'L' | 'R'; angle: number; pageW: number;
     <div style={{ position: 'absolute', left: R ? (i ? sw - 0.6 : 0) : undefined, right: R ? undefined : (i ? sw - 0.6 : 0), top: 0, width: sw + 1, height: h, transformStyle: 'preserve-3d', transformOrigin: R ? '0 50%' : '100% 50%', transform: `rotateY(${R ? -angle : angle}deg)` }}>
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: i === n - 1 ? (R ? '0 6px 6px 0' : '6px 0 0 6px') : 0 }}>
         <div style={{ position: 'absolute', left: R ? -(pageW - w + i * sw) : -(w - (i + 1) * sw), top: 0 }}>{face}</div>
-        <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${R ? 90 : 270}deg,rgba(255,244,214,${0.012 * angle * i}),rgba(255,244,214,${0.02 * angle * (i + 1)}))` }} />
+        <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${R ? 90 : 270}deg,rgba(255,244,214,${0.006 * angle * i}),rgba(255,244,214,${0.009 * angle * (i + 1)}))` }} />
       </div>
       {build(i + 1)}
     </div>
@@ -85,7 +85,7 @@ export const LiveEdge: React.FC<{ side: 'L' | 'R'; angle: number; pageW: number;
   const sh = Math.min(0.55, 0.07 * angle);
   return (
     <div style={{ position: 'absolute', left: R ? pageW - w : 0, top: 0, width: w, height: h, transformStyle: 'preserve-3d' }}>
-      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${R ? 90 : 270}deg,rgba(35,18,4,${sh}),rgba(35,18,4,${sh * 0.35}))` }} />
+      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${R ? 90 : 270}deg,rgba(35,18,4,${sh}),rgba(35,18,4,${sh * 0.6}))` }} />
       <div style={{ position: 'absolute', left: R ? 0 : undefined, right: R ? undefined : 0, top: 0, width: w, height: h, transformStyle: 'preserve-3d', transform: 'translateZ(.6px)' }}><div style={{ position: 'absolute', left: R ? 0 : undefined, right: R ? undefined : 0, width: sw, height: h, transformStyle: 'preserve-3d' }}>{build(0)}</div></div>
     </div>
   );

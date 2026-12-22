@@ -35,6 +35,7 @@ export type Page = {
   watermark?: { kind: 'astrolabe' | 'compass' | 'quill'; corner: 'bl' | 'br' };
   zoom?: number;                                 // Ken Burns end scale (default 1.08)
   sheen?: number;                                // light pass over the picture (default 0.08)
+  pop?: number;                                  // second when cut-out figures step out of the frame
   note?: string;
 };
 
@@ -69,7 +70,7 @@ const CHAPTER_I: Page[] = [
       { kind: 'gold3d', at: 34.5, text: 'NİZAMİ', y: 748 },
       { kind: 'quill', at: 36.6, text: 'İlyas ibn Yusif Gəncəvi', dur: 2.3, size: 58 },
     ] },
-  { id: 'p5', file: 'sehife_05', at: 39.64, note: 'Təxminən 1141… torpaq, ordu, qılınc', watermark: { kind: 'compass', corner: 'bl' },
+  { id: 'p5', file: 'sehife_05', at: 39.64, pop: 43.64, note: 'Təxminən 1141… torpaq, ordu, qılınc', watermark: { kind: 'compass', corner: 'bl' },
     accents: [
       { kind: 'countdown', at: 39.75, from: 2026, to: 1141, dur: 0.95, place: 'margin', y: 724, label: 'TƏXMİNƏN', tone: 'bronze' },
       { kind: 'icons', at: [47.4, 48.16, 49.5], words: ['TORPAQ', 'ORDU', 'QILINC'], icons: ['land', 'army', 'sword'] },

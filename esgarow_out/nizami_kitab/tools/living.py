@@ -35,10 +35,23 @@ class Scene:
             red = ((hsv[..., 1] > 105) & (hsv[..., 2] > 80)).astype(np.float32)
             red = cv2.GaussianBlur(cv2.dilate(red, np.ones((9, 9))), (0, 0), 4)
             s.R['flags'] = [(m * red, r) for m, r in s.R['flags']]
+        s.pop = None
+        if 'pop' in c:                                                 # figures that step out of the frame: hide them in the picture afterwards
+            pp = cv2.imread(f'{ROOT}/public/live/{name}_pop.png', -1); x0, y0, tp = c['pop']; al = np.zeros((h, w), np.uint8)
+            X0, Y0 = round(x0 * w), round(y0 * h); al[Y0:Y0 + pp.shape[0], X0:X0 + pp.shape[1]] = pp[..., 3]
+            al = cv2.resize(al[s.y0:s.y0 + ch], (W, H)); mk = cv2.dilate(al, np.ones((11, 11))) > 20
+            small = cv2.inpaint((cv2.resize(s.im, (W // 3, H // 3)) * 255).astype(np.uint8), cv2.resize(mk.astype(np.uint8), (W // 3, H // 3)) * 255, 9, cv2.INPAINT_TELEA)
+            fill = cv2.GaussianBlur(cv2.resize(small, (W, H)).astype(np.float32) / 255, (0, 0), 5); f = cv2.GaussianBlur(mk.astype(np.float32), (0, 0), 4)[..., None]
+            s.pop = (s.im * (1 - f) + fill * f, tp)
         g = cv2.cvtColor(s.im, cv2.COLOR_BGR2GRAY)
         if 'stars' in s.R:
             pk = np.clip((g - cv2.GaussianBlur(g, (0, 0), 6)) * 6, 0, 1); s.star = sum(m for m, _ in s.R['stars']) * pk * np.clip(1.25 - s.d * 5, 0, 1) * np.clip(2 - cv2.GaussianBlur(g, (0, 0), 9) * 6, 0, 1)
             s.tw = noise(W, H, ((180, 1),))
+        # ink sketch on paper: the page starts as a drawing and is coloured in like watercolour
+        gb = cv2.GaussianBlur(1 - g, (0, 0), 7); dodge = np.clip(g / (1.001 - gb), 0, 1); fine = np.clip(1 - (cv2.GaussianBlur(g, (0, 0), 2.2) - g) * 7, 0, 1)
+        k = np.clip((dodge * .75 + .25) ** 1.6 * fine, 0, 1) * (.80 + .20 * np.clip(g * 1.6, 0, 1)); k = np.clip((k - .12) / .88, 0, 1)[..., None]
+        paper = np.float32([.63, .80, .90]) * (.95 + .08 * noise(W, H, ((40, 1), (160, .6))))[..., None]; ink = np.float32([.10, .16, .27])
+        s.sketch = paper * k + ink * (1 - k); s.rv = .62 * noise(W, H, ((5, 1), (12, .6), (30, .35), (90, .15))) 
         s.sprites = []
         for m, r in s.R.get('walk', []):
             mask = (m > .5).astype(np.uint8) * 255
@@ -51,6 +64,7 @@ class Scene:
         return (q(s.X - a) * q(c - s.X) * q(s.Y - b) * q(d - s.Y)).astype(np.float32)
     def frame(s, t):
         c = s.c; img = s.im
+        if s.pop is not None and t > s.pop[1]: q = min(1, (t - s.pop[1]) / .35); img = img * (1 - q) + s.pop[0] * q
         for src, a, r in s.sprites:                                    # caravan walks slowly
             dx = r[5] * t; bob = np.sin(t * 5 + s.X / 14) * .8
             mx, my = s.X - dx, s.Y - bob
@@ -79,6 +93,7 @@ class Scene:
                 vx, vy = r[5], r[6]; T = 5.; a = (t / T) % 1; b = (a + .5) % 1; o = []
                 for u in (a, b): o.append(cv2.remap(img, s.X - vx * (u - .5) * T, s.Y - vy * (u - .5) * T, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT))
                 wa = 1 - abs(2 * a - 1); f = o[0] * wa + o[1] * (1 - wa); img = img * (1 - m[..., None]) + f * m[..., None]
+        rp = (t - c.get('reveal', (1.0, 3.0))[0]) / c.get('reveal', (1.0, 3.0))[1]
         flow(s.R.get('flow', []), 1)
         if 'stars' in s.R: img = img * (1 + (s.star * (1.3 * np.sin(t * 2.6 + s.tw * 40)))[..., None])
         out = cv2.remap(img, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
@@ -98,6 +113,11 @@ class Scene:
             streak = np.interp((ac * 60 + t * 5) % 1024, np.arange(1024), N[300]).astype(np.float32)
             add += (np.exp(-ac ** 2 * 2) * np.clip(al * 6, 0, 1) * np.clip(1.15 - al, 0, 1) * (al > 0) * a * (.4 + streak))[..., None] * np.float32([.55, .8, 1.])
         out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(add, 0, .95))
+        if rp < 1:                                                     # wet edge spreads from the focus point
+            sk = cv2.remap(s.sketch, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+            dist = np.hypot((s.X - fx) / W, (s.Y - fy) / W); e = max(0, rp); f = (e * e * (3 - 2 * e)) * 1.75 - .12 - (dist * 1.05 + s.rv * .55)
+            m = np.clip(f / .10, 0, 1); m = (m * m * (3 - 2 * m))[..., None]; rim = np.exp(-((f - .02) / .022) ** 2)[..., None] * (rp > 0)
+            wash = out * .55 + sk * .45; soft = np.clip((f - .02) / .30, 0, 1)[..., None]; out = sk * (1 - m) + (wash * (1 - soft) + out * soft) * m; out *= 1 - .38 * rim * np.float32([1, .8, .6])
         u8 = (np.clip(out, 0, 1) * 255).astype(np.uint8)
         for i, (x, y, vx, vy, sz, dl) in enumerate(c.get('birds', [])):
             tt = t - dl
@@ -109,7 +129,7 @@ class Scene:
 if __name__ == '__main__':
     name, dur = sys.argv[1], float(sys.argv[2]); sc = Scene(name); cv2.setNumThreads(1)
     if len(sys.argv) > 3:
-        cv2.imwrite(sys.argv[3], np.vstack([sc.frame(t) for t in (1.0, 1.0 + dur / 2)])); sys.exit()
+        cv2.imwrite(sys.argv[3], np.vstack([sc.frame(t) for t in (.8, 1.9, 2.5, 2.9)])); sys.exit()
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-g', '15', '-pix_fmt', 'yuv420p', f'{ROOT}/public/live/{name}.mp4'], stdin=subprocess.PIPE)
     for i in range(int(dur * FPS)): ff.stdin.write(sc.frame(i / FPS).tobytes())
     ff.stdin.close(); ff.wait(); print(name, 'ok')

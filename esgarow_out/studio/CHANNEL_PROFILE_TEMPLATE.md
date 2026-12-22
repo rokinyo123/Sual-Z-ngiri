@@ -1,0 +1,23 @@
+# CHANNEL PROFILE
+
+- Channel name:
+- Channel language(s):
+- Audience and target geography:
+- Main subject:
+- Editorial promise (what viewers reliably get):
+- Tone:
+- Visual identity:
+- Long-form target runtime:
+- Shorts target duration:
+- Narration voice / delivery:
+- Preferred production tools:
+- Topics to prioritize:
+- Topics to avoid:
+- Source standards:
+- Monetization / rights constraints:
+- Existing series and continuity:
+- Example videos the user likes (describe traits, do not imitate):
+- Mandatory branding / spelling:
+- On-screen text language:
+- Upload cadence:
+- Current channel stage and known analytics:
