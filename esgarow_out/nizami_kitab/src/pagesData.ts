@@ -1007,8 +1007,7 @@ const CHAPTERS_II_VII: Page[] = [
   "watermark": {
    "kind": "compass",
    "corner": "bl"
-  },
-  "pop": 467.4
+  }
  },
  {
   "id": "V",
