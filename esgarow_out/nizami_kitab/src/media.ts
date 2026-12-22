@@ -6,6 +6,8 @@ export type Media = { src: string; video: boolean; found: boolean };
 export const resolveMedia = (base?: string): Media | null => {
   if (!base) return null;
   const files = getStaticFiles().map((f) => f.name);
+  const live = files.find((n) => n === `live/${base}.mp4`);      // living clip made by tools/living.py wins
+  if (live) return { src: staticFile(live), video: true, found: true };
   for (const e of [...IMG, ...VID]) {
     const hit = files.find((n) => n.toLowerCase() === `${base}.${e}`.toLowerCase());
     if (hit) return { src: staticFile(hit), video: VID.includes(e), found: true };

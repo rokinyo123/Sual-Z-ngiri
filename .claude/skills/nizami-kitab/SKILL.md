@@ -26,6 +26,15 @@ Project: `esgarow_out/nizami_kitab/` (Remotion 4.0.242, React/TS). Reference ren
    `npx remotion render src/index.ts NizamiKitab out/x.mp4 --codec=h264 --crf=18 --audio-codec=aac --browser-executable=/opt/pw-browsers/chromium --concurrency=4`
 5. Studio: `npm start` (Remotion Studio). In a cloud session the user CANNOT open it — send renders/stills, or tell them to clone the branch, `npm i`, put their files in `public/`, `npm start` on their PC.
 
+## v4: living book (Dec 2026) — current look
+The user asked for more than still pictures: living pages, topic-matched sounds. **Show a board of real frames first, then render** (they want to SEE the animations before a long render).
+- **Living pictures**: `tools/make_depth.py` (MiDaS small ONNX → `tools/depth/*.png`) then `tools/living.py <base> <seconds>` → `public/live/<base>.mp4` (1440x742, matches the 1340x690 frame). `media.ts` prefers the live clip. Scenes in `tools/living_scenes.py` (fractions of the source picture): regions `flags cloth gallop hammer write breathe walk stars flow fog`, plus `lights smoke rays birds`. Clip length = time the spread is visible (own turn start → end of next turn). Keep `flow` (two-phase cloud advection) off hard edges (castles, moon): it ghosts them.
+- **Text never crosses the gutter**: titles sit on the left page (`Plaque`, lapis/gold; `tone:'bronze'` = red), words on the right page. Keep ~64 px at the outer edge free: the lifted corner covers it.
+- **New accents** (`InkArt.tsx`): `icons {at[],words,icons}` drawn on the spoken word, `caravan {at}`, `quill {at,text,dur}`; chapter spreads draw a girih rosette. Rows are laid out automatically, so `y` is ignored.
+- **Living paper**: `LiveEdge` (free edge breathes, rises before a turn, swings after landing), 12-strip softer `PageTurn` with `peel`, blank leaves flutter at the cover opening and at chapter turns, lapis endpaper, page piles change thickness, ribbon. The camera floats a little but the book's size never changes.
+- **Sound**: `tools/mix_sfx.py` + `tools/sfx_scenes.py` → `public/sfx_bed.wav` (replaces the single vereq.mp3 when present). Raw sounds are BigSoundBank (CC0, commercial use allowed). Bed sits ~20 dB under the voice and ducks under speech; page turns rotate through 5 real recordings.
+- Render is slower than v3 (≈1 fps on 4 CPUs).
+
 ## Rules the user set
 - Book never changes size (no zoom). Leather `#2C1A12`, gold `#D4AF37`, parchment `#F3E5AB`.
 - **Page turn = like a real book:** the right leaf lifts and turns over; its front is the old right page, its back the new left page; the new right page is revealed underneath. Pictures that cross the gutter are split by the leaf. **Never cross-fade pictures.** Every turn plays `vereq.mp3`.
@@ -93,6 +102,7 @@ Page-flip sound volume 0.36 (it was 0.55; the user asked for −35 % so it never
 Cover 0–4.2 (title 0.25, subtitle 1.7) → opens 4.2–5.7 → chapter page ("Birinci fəsil" 5.71) → a turn starts 1.0 s before each spread's sentence and lands ~0.2 s after it starts.
 
 ## Changelog
+- v4 (Dec 2026): living pictures, living paper, ink animations, story sound bed (see the v4 section).
 - v3 (Dec 2026): whole book (I–VII) in one video; chapter title spreads generalised; book closes at the end; 34 pictures for II–VII mapped to narration sentences.
 - v2 (Dec 2026): GoldParticles → AmbientLampGlow; Gold3DText, InkDividerSVG, FrameMotion/Watermark, 3D-settling YearCountdown, StaggeredKeywords (renamed from StaggeredText); every spread animated; page sound −35 %; frame shrunk to 1200x675 to give the margin room for two text rows.
 - v1 (Dec 2026): chapter I built. User asked explicitly: pictures must not mix during a turn, real-book behaviour, page sound on every turn.

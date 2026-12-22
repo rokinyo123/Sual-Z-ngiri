@@ -17,9 +17,12 @@ export const TURN = 1.2;
 export const COVER_OPEN = 1.5;
 
 export type Accent =
-  | { kind: 'gold3d'; at: number; text: string; y: number; size?: number; tone?: Tone; until?: number }
+  | { kind: 'gold3d'; at: number; text: string; y: number; size?: number; tone?: Tone; until?: number; side?: 'L' | 'R' }
   | { kind: 'divider'; at: number; y: number; width?: number }
   | { kind: 'keywords'; at: number | number[]; words: string[]; y: number; stagger?: number; size?: number; until?: number }
+  | { kind: 'icons'; at: number[]; words: string[]; icons: string[] }          // InkArt ICONS, drawn on the spoken word
+  | { kind: 'caravan'; at: number }
+  | { kind: 'quill'; at: number; text: string; dur?: number; size?: number }
   | { kind: 'countdown'; at: number; from: number; to: number; dur?: number; place: 'badge' | 'margin'; y?: number; label?: string; tone?: Tone };
 
 export type Page = {
@@ -53,23 +56,23 @@ const CHAPTER_I: Page[] = [
     accents: [
       { kind: 'countdown', at: 9.45, from: 2026, to: 1141, dur: 1.15, place: 'badge' },
       { kind: 'gold3d', at: 10.6, text: 'XII ƏSR • GƏNCƏ', y: 738, size: 66 },
-      { kind: 'divider', at: 11.1, y: 838, width: 700 },
+      { kind: 'caravan', at: 15.4 },
     ] },
   { id: 'p3', file: 'sehife_03', at: 19.36, note: 'elm, ticarət, sənət, mədəniyyət', watermark: { kind: 'astrolabe', corner: 'br' },
     accents: [
-      { kind: 'keywords', at: [20.6, 21.31, 21.99, 22.89], words: ['ELM', 'TİCARƏT', 'SƏNƏT', 'MƏDƏNİYYƏT'], y: 752, size: 56 },
+      { kind: 'icons', at: [20.6, 21.31, 21.99, 22.89], words: ['ELM', 'TİCARƏT', 'SƏNƏT', 'MƏDƏNİYYƏT'], icons: ['astrolabe', 'scales', 'vase', 'book'] },
       { kind: 'divider', at: 23.6, y: 846, width: 760 },
     ] },
   { id: 'p4', file: 'sehife_04', at: 26.02, note: 'Onun adı Nizami… Tam adı İlyas ibn Yusif', watermark: { kind: 'quill', corner: 'br' },
     accents: [
       { kind: 'divider', at: 26.6, y: 850, width: 560 },
-      { kind: 'keywords', at: 34.6, words: ['NİZAMİ'], y: 748, size: 60, until: 36.4 },
-      { kind: 'gold3d', at: 36.9, text: 'İLYAS İBN YUSİF GƏNCƏVİ', y: 740, size: 60 },
+      { kind: 'gold3d', at: 34.5, text: 'NİZAMİ', y: 748 },
+      { kind: 'quill', at: 36.6, text: 'İlyas ibn Yusif Gəncəvi', dur: 2.3, size: 58 },
     ] },
   { id: 'p5', file: 'sehife_05', at: 39.64, note: 'Təxminən 1141… torpaq, ordu, qılınc', watermark: { kind: 'compass', corner: 'bl' },
     accents: [
       { kind: 'countdown', at: 39.75, from: 2026, to: 1141, dur: 0.95, place: 'margin', y: 724, label: 'TƏXMİNƏN', tone: 'bronze' },
-      { kind: 'keywords', at: [47.4, 48.16, 49.5], words: ['TORPAQ', 'ORDU', 'QILINC'], y: 868, size: 44 },
+      { kind: 'icons', at: [47.4, 48.16, 49.5], words: ['TORPAQ', 'ORDU', 'QILINC'], icons: ['land', 'army', 'sword'] },
     ] },
   { id: 'p6', file: 'sehife_06', at: 52.56, note: 'taxt-tac, sərvət… əsl böyüklük: ağıl, ədalət, mərhəmət, mənəviyyat', sheen: 0.14, watermark: { kind: 'astrolabe', corner: 'bl' },
     accents: [
