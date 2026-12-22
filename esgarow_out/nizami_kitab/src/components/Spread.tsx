@@ -8,7 +8,8 @@ import { YearCountdown } from './YearCountdown';
 import { Gold3DText } from './Gold3DText';
 import { InkDividerSVG } from './InkDividerSVG';
 import { Headpiece, MarginVines, Vine } from './Tezhib';
-import { Caravan, Girih, IconWord, Plaque, QuillText } from './InkArt';
+import POPS from '../pops.json';
+import { Caravan, Girih, IconWord, InkBirds, InkShip, Plaque, QuillText } from './InkArt';
 import { frameBorder, PictureSheen, Watermark } from './FrameMotion';
 
 // One "spread" = two facing pages drawn as ONE 1600x960 picture; a PageFace shows its half,
@@ -38,22 +39,33 @@ const Words: React.FC<{ t: number; words: string[]; ats: number[]; size: number;
   return <Cell x={x} y={MID} h={190}>{L.map((ix, i) => <StaggeredKeywords key={i} t={t} words={ix.map((j) => words[j])} ats={ix.map((j) => ats[j])} size={sz} color={i % 2 ? '#8c2416' : undefined} style={{ margin: '7px 0' }} />)}</Cell>;
 };
 
+/** wipes an ink drawing away when the next one takes its place */
+const Fade: React.FC<{ t: number; until?: number; children: React.ReactNode }> = ({ t, until, children }) => {
+  const o = until === undefined ? 0 : clamp((t - until) / 0.45); if (o >= 1) return null;
+  return <div style={o ? { opacity: 1 - o, filter: `blur(${4 * o}px)` } : undefined}>{children}</div>;
+};
 const AccentView: React.FC<{ a: Accent; t: number; page: Page }> = ({ a, t, page }) => {
   const list = page.accents ?? [], hasTitle = list.some((b) => b.kind === 'gold3d' || (b.kind === 'countdown' && b.place === 'margin'));
   switch (a.kind) {
     case 'gold3d':
       return <Cell x={a.side === 'R' ? RX : LX} y={MID} h={190}><Plaque t={t} at={a.at} text={a.text} until={a.until} red={a.tone === 'bronze'} /></Cell>;
     case 'divider': {
-      const alone = !list.some((b) => ['keywords', 'icons', 'caravan', 'quill'].includes(b.kind));
+      const alone = !list.some((b) => ['keywords', 'icons', 'caravan', 'quill', 'birds', 'ship'].includes(b.kind));
       return <>{alone ? <Cell x={RX} y={MID} h={40}><InkDividerSVG t={t} at={a.at} width={560} /></Cell> : null}</>;
     }
     case 'icons': {
       const half = hasTitle ? 0 : Math.ceil(a.words.length / 2);
-      const grp = (from: number, to: number, x: number) => <Cell x={x} y={MID} h={190}><div style={{ display: 'flex', justifyContent: 'center', gap: 0 }}>{a.words.slice(from, to).map((w, i) => <div key={i} style={{ width: 650 / (to - from), display: 'flex', justifyContent: 'center' }}><IconWord t={t} at={a.at[from + i]} icon={a.icons[from + i]} word={w} /></div>)}</div></Cell>;
-      return <>{half ? grp(0, half, LX) : null}{grp(half, a.words.length, RX)}</>;
+const grp = (from: number, to: number, x: number) => {
+        const n = to - from, ws = a.words.slice(from, to), grid = n > 3, len = Math.max(...ws.flatMap((w) => w.split(' ').map((q) => q.length)));
+        const font = Math.min(32, Math.floor(((grid ? 232 : 650 / n) - 16) / (len * (grid ? 0.8 : 0.78))));      // one size for the whole group
+        return <Cell x={x} y={MID} h={190}><div style={{ display: 'flex', justifyContent: 'center', flexWrap: grid ? 'wrap' : 'nowrap', width: 660, rowGap: 14 }}>{ws.map((w, i) => <div key={i} style={{ width: grid ? 326 : 650 / n, display: 'flex', justifyContent: 'center' }}><IconWord t={t} at={a.at[from + i]} icon={a.icons[from + i]} word={w} w={grid ? 326 : 650 / n} size={grid ? 80 : ws.some((q) => q.includes(' ')) ? 92 : 104} font={font} row={grid} /></div>)}</div></Cell>;
+      };
+      return <Fade t={t} until={a.until}>{half ? grp(0, half, LX) : null}{grp(half, a.words.length, RX)}</Fade>;
     }
-    case 'caravan': return <Cell x={RX} y={MID} h={190}><Caravan t={t} at={a.at} /></Cell>;
-    case 'quill': return <Cell x={RX} y={MID + 8} h={190}><QuillText t={t} at={a.at} text={a.text} dur={a.dur} size={a.size} /></Cell>;
+    case 'caravan': return <Fade t={t} until={a.until}><Cell x={RX} y={MID} h={190}><Caravan t={t} at={a.at} /></Cell></Fade>;
+    case 'birds': return <Fade t={t} until={a.until}><Cell x={RX} y={MID} h={190}><InkBirds t={t} at={a.at} /></Cell></Fade>;
+    case 'ship': return <Fade t={t} until={a.until}><Cell x={RX} y={MID} h={190}><InkShip t={t} at={a.at} /></Cell></Fade>;
+    case 'quill': return <Fade t={t} until={a.until}><Cell x={RX} y={MID + 8} h={190}><QuillText t={t} at={a.at} text={a.text} dur={a.dur} size={a.size} /></Cell></Fade>;
     case 'keywords': {
       const ats = Array.isArray(a.at) ? a.at : a.words.map((_, i) => (a.at as number) + i * (a.stagger ?? 0.4));
       const out = a.until !== undefined ? clamp((t - a.until) / 0.45) : 0; const half = hasTitle || a.words.length < 2 ? 0 : Math.ceil(a.words.length / 2);
@@ -106,7 +118,7 @@ const ChapterArt: React.FC<{ t: number; page: Page }> = ({ t, page }) => {
       <div style={{ position: 'absolute', left: 280, top: 360, width: 240, height: 240, borderRadius: 120, background: 'radial-gradient(circle,#ecd4a8 70%,rgba(236,212,168,0) 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: clamp((t - page.at - 0.7) / 0.7), fontFamily: FONT, fontWeight: 700, color: '#3a1d0e', letterSpacing: 4, fontSize: 40, lineHeight: 1.15 }}>{EX_LIBRIS.split(' ').map((w) => <div key={w}>{w}</div>)}</div>
       {/* right: chapter number + title */}
       <div style={{ position: 'absolute', left: 868, top: 60 }}><Headpiece t={t} at={page.at - 0.6} /></div>
-      <svg width={800} height={960} style={{ position: 'absolute', left: 800, top: 0, overflow: 'visible' }}><g transform="translate(78 868)"><Vine t={t} at={page.at + 0.8} len={620} amp={20} step={104} dur={2.2} /></g></svg>
+      <svg width={800} height={960} style={{ position: 'absolute', left: 800, top: 0, overflow: 'visible' }}><g transform={`translate(78 ${title.filter((q) => q.length > 17).length > 1 ? 912 : 868})`}><Vine t={t} at={page.at + 0.8} len={620} amp={20} step={104} dur={2.2} /></g></svg>
       <div style={{ position: 'absolute', left: 800, width: 776, top: 232, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <Gold3DText t={t} at={page.at} text={page.roman ?? ''} size={170} letterSpacing={0} />
         <Gold3DText t={t} at={page.at + 0.35} text="FƏSİL" size={42} letterSpacing={18} tone="bronze" style={{ marginTop: -6 }} />
@@ -117,15 +129,15 @@ const ChapterArt: React.FC<{ t: number; page: Page }> = ({ t, page }) => {
   );
 };
 
-/** Figures that ride out of the gold frame onto the paper (cut out by tools/cutout.py). */
+/** Figures that step out of the gold frame onto the paper (cut out by tools/cutout.py). */
+const RIDERS = ['sehife_05', 'p_03', 'p_10'];
 const Pop: React.FC<{ t: number; at: number; base: string }> = ({ t, at, base }) => {
-  const k = t - at; if (k <= 0) return null; const e = easeOut(clamp(k / 1.3)), g = Math.sin(t * 11);
-  const box = { x: 0.54, y: 0.3298, w: 0.44, h: 0.6444 }, H = 1340 * 1125 / 2000, y0 = FRAME.y - (H - FRAME.h) / 2;
-  const L = FRAME.x + box.x * 1340, T = y0 + box.y * H, W = box.w * 1340, HH = box.h * H;
+  const k = t - at; const box = (POPS as Record<string, { x: number; y: number; w: number; h: number }>)[base]; if (k <= 0 || !box) return null;
+  const ride = RIDERS.includes(base), e = easeOut(clamp(k / 1.3)), g = ride ? Math.sin(t * 11) : 0.8 * Math.sin(t * 1.6), dir = base === 'p_03' ? -1 : 1, H = 1340 * 1125 / 2000, y0 = FRAME.y - (H - FRAME.h) / 2;
   return (
-    <div style={{ position: 'absolute', left: L, top: T, width: W, height: HH, opacity: clamp(k / 0.3), transformOrigin: '50% 70%', transform: `translate(${8 + 16 * e}px,${6 + 22 * e + 2.4 * g}px) scale(${1.06 + 0.13 * e}) rotate(${0.35 * Math.sin(t * 11 + 1)}deg)` }}>
+    <div style={{ position: 'absolute', left: FRAME.x + box.x * 1340, top: y0 + box.y * H, width: box.w * 1340, height: box.h * H, opacity: clamp(k / 0.3), transformOrigin: '50% 70%', transform: `translate(${base === 'p_30' ? -78 * e : dir * (8 + 16 * e)}px,${6 + (base === 'p_30' ? 10 : 22) * e + 2.4 * g}px) scale(${1.06 + (base === 'p_30' ? 0.05 : 0.13) * e}) rotate(${(ride ? 0.35 * Math.sin(t * 11 + 1) : 0.4 * Math.sin(t * 0.9)).toFixed(3)}deg)` }}>
       <Img src={staticFile(`live/${base}_pop.png`)} style={{ position: 'absolute', width: '100%', height: '100%', filter: `drop-shadow(${4 + 10 * e}px ${4 + 12 * e}px ${4 + 5 * e}px rgba(40,18,2,.55))` }} />
-      {Array.from({ length: 9 }, (_, i) => { const u = ((t * 0.55 + i * 0.37) % 1), r = 26 + 52 * u; return <div key={i} style={{ position: 'absolute', left: `${8 + ((i * 47) % 84) - 9 * u}%`, top: `${92 - (i % 3) * 5 - 7 * u}%`, width: r * 2.4, height: r, marginLeft: -r * 1.2, marginTop: -r / 2, borderRadius: '50%', opacity: 0.5 * Math.sin(Math.PI * u) * e, background: 'radial-gradient(closest-side,rgba(205,170,120,1),rgba(205,170,120,0))' }} />; })}
+      {ride ? Array.from({ length: 9 }, (_, i) => { const u = ((t * 0.55 + i * 0.37) % 1), r = 26 + 52 * u; return <div key={i} style={{ position: 'absolute', left: `${8 + ((i * 47) % 84) - 9 * u * dir}%`, top: `${92 - (i % 3) * 5 - 7 * u}%`, width: r * 2.4, height: r, marginLeft: -r * 1.2, marginTop: -r / 2, borderRadius: '50%', opacity: 0.5 * Math.sin(Math.PI * u) * e, background: 'radial-gradient(closest-side,rgba(205,170,120,1),rgba(205,170,120,0))' }} />; }) : null}
     </div>
   );
 };

@@ -20,9 +20,9 @@ export type Accent =
   | { kind: 'gold3d'; at: number; text: string; y: number; size?: number; tone?: Tone; until?: number; side?: 'L' | 'R' }
   | { kind: 'divider'; at: number; y: number; width?: number }
   | { kind: 'keywords'; at: number | number[]; words: string[]; y: number; stagger?: number; size?: number; until?: number }
-  | { kind: 'icons'; at: number[]; words: string[]; icons: string[] }          // InkArt ICONS, drawn on the spoken word
-  | { kind: 'caravan'; at: number }
-  | { kind: 'quill'; at: number; text: string; dur?: number; size?: number }
+  | { kind: 'icons'; at: number[]; words: string[]; icons: string[]; until?: number }          // InkArt ICONS, drawn on the spoken word
+  | { kind: 'caravan' | 'birds' | 'ship'; at: number; until?: number }            // ink drawings that keep long pages alive
+  | { kind: 'quill'; at: number; text: string; dur?: number; size?: number; until?: number }
   | { kind: 'countdown'; at: number; from: number; to: number; dur?: number; place: 'badge' | 'margin'; y?: number; label?: string; tone?: Tone };
 
 export type Page = {
@@ -57,6 +57,7 @@ const CHAPTER_I: Page[] = [
     accents: [
       { kind: 'countdown', at: 9.45, from: 2026, to: 1141, dur: 1.15, place: 'badge' },
       { kind: 'gold3d', at: 10.6, text: 'XII ƏSR • GƏNCƏ', y: 738, size: 66 },
+      { kind: 'quill', at: 11.1, text: 'Gecə yarısıdır…', dur: 1.5, until: 14.8 },
       { kind: 'caravan', at: 15.4 },
     ] },
   { id: 'p3', file: 'sehife_03', at: 19.36, note: 'elm, ticarət, sənət, mədəniyyət', watermark: { kind: 'astrolabe', corner: 'br' },
@@ -66,36 +67,40 @@ const CHAPTER_I: Page[] = [
     ] },
   { id: 'p4', file: 'sehife_04', at: 26.02, note: 'Onun adı Nizami… Tam adı İlyas ibn Yusif', watermark: { kind: 'quill', corner: 'br' },
     accents: [
-      { kind: 'divider', at: 26.6, y: 850, width: 560 },
+      { kind: 'quill', at: 30.4, text: 'ən böyük şairlərindən biri', dur: 2.2, until: 35.6 },
       { kind: 'gold3d', at: 34.5, text: 'NİZAMİ', y: 748 },
       { kind: 'quill', at: 36.6, text: 'İlyas ibn Yusif Gəncəvi', dur: 2.3, size: 58 },
     ] },
   { id: 'p5', file: 'sehife_05', at: 39.64, pop: 43.64, note: 'Təxminən 1141… torpaq, ordu, qılınc', watermark: { kind: 'compass', corner: 'bl' },
     accents: [
       { kind: 'countdown', at: 39.75, from: 2026, to: 1141, dur: 0.95, place: 'margin', y: 724, label: 'TƏXMİNƏN', tone: 'bronze' },
+      { kind: 'quill', at: 41.6, text: 'doğulduğu qəbul edilir', dur: 1.9, until: 46.8 },
       { kind: 'icons', at: [47.4, 48.16, 49.5], words: ['TORPAQ', 'ORDU', 'QILINC'], icons: ['land', 'army', 'sword'] },
     ] },
   { id: 'p6', file: 'sehife_06', at: 52.56, note: 'taxt-tac, sərvət… əsl böyüklük: ağıl, ədalət, mərhəmət, mənəviyyat', sheen: 0.14, watermark: { kind: 'astrolabe', corner: 'bl' },
     accents: [
-      { kind: 'divider', at: 53.2, y: 850, width: 560 },
+      { kind: 'icons', at: [61.3, 62.5, 64.7], words: ['TAXT-TAC', 'SƏRVƏT', 'ORDU'], icons: ['crown', 'coins', 'army'], until: 65.7 },
+      { kind: 'birds', at: 53.4, until: 60.6 },
       { kind: 'gold3d', at: 66.15, text: 'ƏSL BÖYÜKLÜK', y: 732, size: 62 },
-      { kind: 'keywords', at: [67.45, 68.26, 69.19, 70.07], words: ['AĞIL', 'ƏDALƏT', 'MƏRHƏMƏT', 'MƏNƏVİYYAT'], y: 862, size: 46 },
+      { kind: 'icons', at: [67.45, 68.26, 69.19, 70.07], words: ['AĞIL', 'ƏDALƏT', 'MƏRHƏMƏT', 'MƏNƏVİYYAT'], icons: ['lamp', 'scales', 'heart', 'star'] },
     ] },
   { id: 'p7', file: 'sehife_07', at: 72.35, note: 'elmlər', watermark: { kind: 'astrolabe', corner: 'br' },
     accents: [
-      { kind: 'keywords', at: [75.83, 76.77, 77.58, 78.55], words: ['ƏDƏBİYYAT', 'TARİX', 'FƏLSƏFƏ', 'ASTRONOMİYA'], y: 752, size: 52 },
-      { kind: 'divider', at: 79.3, y: 846, width: 760 },
+      { kind: 'icons', at: [75.83, 76.77, 77.58, 78.55], words: ['ƏDƏBİYYAT', 'TARİX', 'FƏLSƏFƏ', 'ASTRONOMİYA'], icons: ['quill', 'hourglass', 'lamp', 'astrolabe'], until: 80.4 },
+      { kind: 'quill', at: 81.0, text: 'dünyagörüşünün formalaşması', dur: 2.2 },
+      { kind: 'birds', at: 72.8, until: 75.5 },
     ] },
   { id: 'p8', file: 'sehife_08', at: 85.28, note: 'şair deyil — böyük mütəfəkkir', watermark: { kind: 'compass', corner: 'bl' },
     accents: [
-      { kind: 'divider', at: 85.7, y: 832, width: 700 },
+      { kind: 'quill', at: 85.7, text: 'yalnız şeir yazan deyildi', dur: 2, until: 88.3 },
       { kind: 'keywords', at: [88.73, 90.16, 93.2], words: ['İNSAN', 'CƏMİYYƏT', 'MƏSULİYYƏT'], y: 868, size: 44 },
       { kind: 'gold3d', at: 94.9, text: 'BÖYÜK MÜTƏFƏKKİR', y: 734, size: 64 },
     ] },
   { id: 'p9', file: 'sehife_09', at: 96.71, note: 'Bəs necə oldu ki… Cavab onun qələmində idi.', zoom: 1.22, watermark: { kind: 'quill', corner: 'bl' },
     accents: [
       { kind: 'gold3d', at: 103.28, text: 'CAVAB ONUN QƏLƏMİNDƏ İDİ.', y: 740, size: 64, tone: 'bronze' },
-      { kind: 'divider', at: 103.9, y: 846, width: 760 },
+      { kind: 'quill', at: 96.9, text: 'Bəs necə oldu ki…', dur: 1.5, until: 100.0 },
+      { kind: 'quill', at: 100.5, text: 'əsrləri aşaraq…', dur: 1.4, until: 103.0 },
     ] },
 ];
 
@@ -126,21 +131,18 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 114.91,
-    "y": 838,
-    "width": 640
-   },
-   {
     "kind": "keywords",
-    "at": [
-     126.63
-    ],
-    "words": [
-     "SARAY ŞAİRİ KİMİ YAŞAMADI"
+    "at": [126.63, 127.43], "words": ["SARAY ŞAİRİ KİMİ", "YAŞAMADI"
     ],
     "y": 868,
     "size": 44
+   },
+   {
+    "kind": "quill",
+    "at": 118.82,
+    "text": "müxtəlif hakim dairələri",
+    "dur": 2.3,
+    "until": 125.8
    }
   ],
   "watermark": {
@@ -161,10 +163,8 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 70
    },
    {
-    "kind": "divider",
-    "at": 131.92,
-    "y": 838,
-    "width": 640
+    "kind": "birds",
+    "at": 134.4
    }
   ],
   "watermark": {
@@ -185,18 +185,8 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 141.06,
-    "y": 838,
-    "width": 640
-   },
-   {
     "kind": "keywords",
-    "at": [
-     144.13
-    ],
-    "words": [
-     "SARAY HƏYATINA BAĞLI DEYİLDİ"
+    "at": [144.13, 144.93], "words": ["SARAY HƏYATINA", "BAĞLI DEYİLDİ"
     ],
     "y": 868,
     "size": 44
@@ -205,7 +195,8 @@ const CHAPTERS_II_VII: Page[] = [
   "watermark": {
    "kind": "compass",
    "corner": "bl"
-  }
+  },
+  "pop": 144.6
  },
  {
   "id": "ii4",
@@ -220,13 +211,7 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 70
    },
    {
-    "kind": "divider",
-    "at": 153.65,
-    "y": 838,
-    "width": 640
-   },
-   {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      155.66,
      156.83
@@ -235,8 +220,10 @@ const CHAPTERS_II_VII: Page[] = [
      "SÖZ",
      "MƏSULİYYƏT"
     ],
-    "y": 868,
-    "size": 44
+    "icons": [
+     "quill",
+     "scales"
+    ]
    }
   ],
   "watermark": {
@@ -257,13 +244,7 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 163.29,
-    "y": 838,
-    "width": 640
-   },
-   {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      163.75,
      164.78,
@@ -274,8 +255,18 @@ const CHAPTERS_II_VII: Page[] = [
      "XALQIN HAQQI",
      "MÜVƏQQƏTİ HAKİMİYYƏT"
     ],
-    "y": 868,
-    "size": 44
+    "icons": [
+     "scales",
+     "people",
+     "hourglass"
+    ],
+    "until": 170.3
+   },
+   {
+    "kind": "quill",
+    "at": 171.41,
+    "text": "Nizami belə səslənirdi…",
+    "dur": 2.4
    }
   ],
   "watermark": {
@@ -294,7 +285,7 @@ const CHAPTERS_II_VII: Page[] = [
     "text": "TAXT DEYİL — ƏDALƏT",
     "y": 738,
     "size": 60,
-    "until": 188.6
+    "until": 194.8
    },
    {
     "kind": "keywords",
@@ -308,7 +299,7 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 44,
-    "until": 188.6
+    "until": 184.5
    },
    {
     "kind": "gold3d",
@@ -318,10 +309,15 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 196.45,
-    "y": 838,
-    "width": 640
+    "kind": "quill",
+    "at": 187.12,
+    "text": "əsas xəttinə çevrildi",
+    "dur": 2.08,
+    "until": 188.8
+   },
+   {
+    "kind": "birds",
+    "at": 189.6
    }
   ],
   "watermark": {
@@ -354,12 +350,6 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 74
    },
    {
-    "kind": "divider",
-    "at": 210.65,
-    "y": 838,
-    "width": 640
-   },
-   {
     "kind": "keywords",
     "at": [
      211.06
@@ -369,6 +359,13 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 46
+   },
+   {
+    "kind": "quill",
+    "at": 204.11,
+    "text": "dünya ədəbiyyatındakı",
+    "dur": 2.08,
+    "until": 210.6
    }
   ],
   "watermark": {
@@ -408,10 +405,11 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 217.73,
-    "y": 838,
-    "width": 640
+    "kind": "quill",
+    "at": 217.2,
+    "text": "şeirlər toplusu deyil",
+    "dur": 2.08,
+    "until": 221.2
    }
   ],
   "watermark": {
@@ -441,7 +439,7 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 44,
-    "until": 238.6
+    "until": 235.0
    },
    {
     "kind": "keywords",
@@ -461,10 +459,11 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 44
    },
    {
-    "kind": "divider",
-    "at": 234.87,
-    "y": 838,
-    "width": 640
+    "kind": "quill",
+    "at": 236.16,
+    "text": "insanın daxili aləminə",
+    "dur": 2.15,
+    "until": 238.5
    }
   ],
   "watermark": {
@@ -485,7 +484,7 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      250.58,
      251.38,
@@ -498,9 +497,13 @@ const CHAPTERS_II_VII: Page[] = [
      "EHTİRAS",
      "MƏSULİYYƏT"
     ],
-    "y": 868,
-    "size": 44,
-    "until": 257.0
+    "until": 257.0,
+    "icons": [
+     "heart",
+     "crown",
+     "flame",
+     "scales"
+    ]
    },
    {
     "kind": "keywords",
@@ -518,16 +521,18 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 44
    },
    {
-    "kind": "divider",
-    "at": 250.33,
-    "y": 838,
-    "width": 640
+    "kind": "quill",
+    "at": 257.36,
+    "text": "Xosrov və Şirinin",
+    "dur": 1.77,
+    "until": 261.1
    }
   ],
   "watermark": {
    "kind": "quill",
    "corner": "bl"
-  }
+  },
+  "pop": 253.6
  },
  {
   "id": "iii22",
@@ -554,7 +559,7 @@ const CHAPTERS_II_VII: Page[] = [
     "until": 288.9
    },
    {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      289.74,
      292.06,
@@ -565,14 +570,23 @@ const CHAPTERS_II_VII: Page[] = [
      "AZADLIQ",
      "İNSAN RUHU"
     ],
-    "y": 868,
-    "size": 44
+    "icons": [
+     "people",
+     "bird",
+     "star"
+    ]
    },
    {
-    "kind": "divider",
-    "at": 273.96,
-    "y": 838,
-    "width": 640
+    "kind": "caravan",
+    "at": 270.6,
+    "until": 277.7
+   },
+   {
+    "kind": "quill",
+    "at": 278.13,
+    "text": "Məcnunun Leyliyə olan məhəbbəti",
+    "dur": 2.4,
+    "until": 282.7
    }
   ],
   "watermark": {
@@ -602,7 +616,7 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 44,
-    "until": 305.3
+    "until": 301.6
    },
    {
     "kind": "keywords",
@@ -620,10 +634,11 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 44
    },
    {
-    "kind": "divider",
+    "kind": "quill",
     "at": 302.59,
-    "y": 838,
-    "width": 640
+    "text": "Bəhram Gurun həyatı",
+    "dur": 2.22,
+    "until": 305.4
    }
   ],
   "watermark": {
@@ -644,13 +659,7 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 318.22,
-    "y": 838,
-    "width": 640
-   },
-   {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      327.64,
      328.76,
@@ -661,8 +670,16 @@ const CHAPTERS_II_VII: Page[] = [
      "BİLİK AXTARAN",
      "ƏDALƏTLİ HÖKMDAR"
     ],
-    "y": 868,
-    "size": 44
+    "icons": [
+     "sword",
+     "astrolabe",
+     "crown"
+    ]
+   },
+   {
+    "kind": "ship",
+    "at": 318.6,
+    "until": 327.2
    }
   ],
   "watermark": {
@@ -686,12 +703,6 @@ const CHAPTERS_II_VII: Page[] = [
     "y": 756,
     "size": 46,
     "until": 344.7
-   },
-   {
-    "kind": "divider",
-    "at": 342.16,
-    "y": 838,
-    "width": 640
    },
    {
     "kind": "gold3d",
@@ -743,12 +754,6 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 66
    },
    {
-    "kind": "divider",
-    "at": 364.27,
-    "y": 838,
-    "width": 640
-   },
-   {
     "kind": "keywords",
     "at": [
      368.4,
@@ -763,7 +768,26 @@ const CHAPTERS_II_VII: Page[] = [
      "AYRILIQ"
     ],
     "y": 868,
-    "size": 44
+    "size": 44,
+    "until": 376.5
+   },
+   {
+    "kind": "quill",
+    "at": 358.06,
+    "text": "dilinin gözəlliyi",
+    "dur": 1.77,
+    "until": 361
+   },
+   {
+    "kind": "birds",
+    "at": 364.4,
+    "until": 367.9
+   },
+   {
+    "kind": "quill",
+    "at": 376.94,
+    "text": "“Leyli və Məcnun”",
+    "dur": 1.77
    }
   ],
   "watermark": {
@@ -777,7 +801,7 @@ const CHAPTERS_II_VII: Page[] = [
   "at": 381.17,
   "accents": [
    {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      381.59,
      384.65
@@ -786,9 +810,11 @@ const CHAPTERS_II_VII: Page[] = [
      "CƏMİYYƏT",
      "QƏLB"
     ],
-    "y": 868,
-    "size": 44,
-    "until": 400.5
+    "until": 387.5,
+    "icons": [
+     "people",
+     "heart"
+    ]
    },
    {
     "kind": "gold3d",
@@ -798,21 +824,23 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 66
    },
    {
-    "kind": "divider",
-    "at": 381.77000000000004,
-    "y": 838,
-    "width": 640
-   },
-   {
     "kind": "keywords",
-    "at": [
-     403.53
-    ],
-    "words": [
-     "XARİCİ ALƏMDƏN DAHA BÖYÜK"
+    "at": [403.53, 404.33], "words": ["XARİCİ ALƏMDƏN", "DAHA BÖYÜK"
     ],
     "y": 868,
     "size": 44
+   },
+   {
+    "kind": "quill",
+    "at": 390.42,
+    "text": "anlaşılmaz görünür",
+    "dur": 1.85,
+    "until": 391.7
+   },
+   {
+    "kind": "birds",
+    "at": 392.2,
+    "until": 400.4
    }
   ],
   "watermark": {
@@ -854,10 +882,22 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 62
    },
    {
-    "kind": "divider",
-    "at": 411.51,
-    "y": 838,
-    "width": 640
+    "kind": "quill",
+    "at": 407.14,
+    "text": "şəxsi həyatı",
+    "dur": 1.4,
+    "until": 416.6
+   },
+   {
+    "kind": "quill",
+    "at": 420.23,
+    "text": "müxtəlif rəvayətlər",
+    "dur": 1.93,
+    "until": 422.8
+   },
+   {
+    "kind": "birds",
+    "at": 429.4
    }
   ],
   "watermark": {
@@ -871,7 +911,7 @@ const CHAPTERS_II_VII: Page[] = [
   "at": 432.49,
   "accents": [
    {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      433.14,
      434.02,
@@ -882,14 +922,12 @@ const CHAPTERS_II_VII: Page[] = [
      "SEVGİ",
      "İTKİ"
     ],
-    "y": 748,
-    "size": 52
-   },
-   {
-    "kind": "divider",
-    "at": 437.54,
-    "y": 838,
-    "width": 640
+    "icons": [
+     "people",
+     "heart",
+     "hourglass"
+    ],
+    "until": 439.6
    },
    {
     "kind": "keywords",
@@ -901,6 +939,13 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 44
+   },
+   {
+    "kind": "quill",
+    "at": 441.03,
+    "text": "şairin duyğuları",
+    "dur": 1.85,
+    "until": 445.0
    }
   ],
   "watermark": {
@@ -921,7 +966,7 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      457.3,
      458.25,
@@ -932,32 +977,38 @@ const CHAPTERS_II_VII: Page[] = [
      "İRADƏ",
      "SEÇİM"
     ],
-    "y": 868,
-    "size": 44,
-    "until": 462.0
+    "until": 461.8,
+    "icons": [
+     "book",
+     "flame",
+     "star"
+    ]
    },
    {
     "kind": "keywords",
-    "at": [
-     467.43
-    ],
-    "words": [
-     "ÖZ QƏRARI VƏ MƏNƏVİ DÜNYASI OLAN İNSAN"
+    "at": [467.43, 468.23], "words": ["ÖZ QƏRARI VƏ", "MƏNƏVİ DÜNYASI"
     ],
     "y": 868,
     "size": 40
    },
    {
-    "kind": "divider",
-    "at": 452.8,
-    "y": 838,
-    "width": 640
+    "kind": "quill",
+    "at": 452.85,
+    "text": "Şirin, Leyli",
+    "dur": 1.4,
+    "until": 456.9
+   },
+   {
+    "kind": "birds",
+    "at": 462.5,
+    "until": 467.0
    }
   ],
   "watermark": {
    "kind": "compass",
    "corner": "bl"
-  }
+  },
+  "pop": 467.4
  },
  {
   "id": "V",
@@ -987,7 +1038,7 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 750,
     "size": 50,
-    "until": 497.9
+    "until": 487.7
    },
    {
     "kind": "gold3d",
@@ -995,12 +1046,6 @@ const CHAPTERS_II_VII: Page[] = [
     "text": "ALLAHIN ADI İLƏ",
     "y": 738,
     "size": 64
-   },
-   {
-    "kind": "divider",
-    "at": 487.76,
-    "y": 838,
-    "width": 640
    },
    {
     "kind": "keywords",
@@ -1012,6 +1057,31 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 44
+   },
+   {
+    "kind": "keywords",
+    "at": [
+     489.08,
+     490.05,
+     492.37,
+     494.62
+    ],
+    "words": [
+     "ALLAHIN ADI",
+     "PEYĞƏMBƏRLƏRƏ EHTİRAM",
+     "MƏNƏVİ MƏSULİYYƏT",
+     "İLAHİ NİZAM"
+    ],
+    "y": 860,
+    "size": 44,
+    "until": 497.9
+   },
+   {
+    "kind": "quill",
+    "at": 503.51,
+    "text": "ənənəvi giriş deyildi",
+    "dur": 2.08,
+    "until": 506.2
    }
   ],
   "watermark": {
@@ -1026,7 +1096,7 @@ const CHAPTERS_II_VII: Page[] = [
   "at": 510.33,
   "accents": [
    {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      511.05,
      511.82,
@@ -1037,9 +1107,12 @@ const CHAPTERS_II_VII: Page[] = [
      "BİLİK",
      "ƏXLAQ"
     ],
-    "y": 750,
-    "size": 50,
-    "until": 520.5
+    "until": 520.5,
+    "icons": [
+     "lamp",
+     "book",
+     "heart"
+    ]
    },
    {
     "kind": "gold3d",
@@ -1047,12 +1120,6 @@ const CHAPTERS_II_VII: Page[] = [
     "text": "BİLİK İNSANI YÜKSƏLTMƏLİDİR",
     "y": 738,
     "size": 54
-   },
-   {
-    "kind": "divider",
-    "at": 514.77,
-    "y": 838,
-    "width": 640
    },
    {
     "kind": "keywords",
@@ -1086,13 +1153,7 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 532.56,
-    "y": 838,
-    "width": 640
-   },
-   {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      542.09,
      543.95,
@@ -1103,8 +1164,16 @@ const CHAPTERS_II_VII: Page[] = [
      "XALQIN RİFAHI",
      "NƏFSİNƏ HAKİMLİK"
     ],
-    "y": 868,
-    "size": 44
+    "icons": [
+     "scales",
+     "people",
+     "heart"
+    ]
+   },
+   {
+    "kind": "birds",
+    "at": 533.6,
+    "until": 541.6
    }
   ],
   "watermark": {
@@ -1125,7 +1194,7 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 56
    },
    {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      554.77,
      558.59,
@@ -1136,9 +1205,12 @@ const CHAPTERS_II_VII: Page[] = [
      "SƏRVƏT",
      "ŞÖHRƏT"
     ],
-    "y": 868,
-    "size": 44,
-    "until": 561.4
+    "until": 561.4,
+    "icons": [
+     "crown",
+     "coins",
+     "star"
+    ]
    },
    {
     "kind": "keywords",
@@ -1152,12 +1224,6 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 44
-   },
-   {
-    "kind": "divider",
-    "at": 554.43,
-    "y": 838,
-    "width": 640
    }
   ],
   "watermark": {
@@ -1190,10 +1256,8 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 58
    },
    {
-    "kind": "divider",
-    "at": 585.08,
-    "y": 838,
-    "width": 640
+    "kind": "caravan",
+    "at": 578.6
    }
   ],
   "watermark": {
@@ -1220,12 +1284,6 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 752,
     "size": 46
-   },
-   {
-    "kind": "divider",
-    "at": 587.28,
-    "y": 838,
-    "width": 640
    }
   ],
   "watermark": {
@@ -1244,12 +1302,6 @@ const CHAPTERS_II_VII: Page[] = [
     "text": "XƏMSƏ ƏNƏNƏSİ",
     "y": 738,
     "size": 60
-   },
-   {
-    "kind": "divider",
-    "at": 593.01,
-    "y": 838,
-    "width": 640
    },
    {
     "kind": "keywords",
@@ -1281,12 +1333,6 @@ const CHAPTERS_II_VII: Page[] = [
     "text": "MİNİATÜR SƏNƏTİ",
     "y": 738,
     "size": 60
-   },
-   {
-    "kind": "divider",
-    "at": 610.95,
-    "y": 838,
-    "width": 640
    },
    {
     "kind": "keywords",
@@ -1335,24 +1381,28 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 44,
-    "until": 640.8
+    "until": 634.8
    },
    {
     "kind": "keywords",
-    "at": [
-     642.26
-    ],
-    "words": [
-     "OXŞARLIQ HƏMİŞƏ TƏSİR DEYİL"
+    "at": [642.26, 643.06], "words": ["OXŞARLIQ HƏMİŞƏ", "TƏSİR DEYİL"
     ],
     "y": 868,
-    "size": 40
+    "size": 40,
+    "until": 647.4
    },
    {
-    "kind": "divider",
-    "at": 635.17,
-    "y": 838,
-    "width": 640
+    "kind": "quill",
+    "at": 638.98,
+    "text": "ehtiyatlı olmaq lazımdır",
+    "dur": 2.3,
+    "until": 641.8
+   },
+   {
+    "kind": "quill",
+    "at": 648.75,
+    "text": "bir həqiqət danılmazdır",
+    "dur": 2.22
    }
   ],
   "watermark": {
@@ -1373,12 +1423,6 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 659.28,
-    "y": 838,
-    "width": 640
-   },
-   {
     "kind": "keywords",
     "at": [
      665.57,
@@ -1396,6 +1440,11 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 40
+   },
+   {
+    "kind": "caravan",
+    "at": 659.6,
+    "until": 665.1
    }
   ],
   "watermark": {
@@ -1437,12 +1486,6 @@ const CHAPTERS_II_VII: Page[] = [
     "until": 696.5
    },
    {
-    "kind": "divider",
-    "at": 682.11,
-    "y": 838,
-    "width": 640
-   },
-   {
     "kind": "gold3d",
     "at": 700.92,
     "text": "DÜNYASI YOX OLMADI",
@@ -1461,6 +1504,20 @@ const CHAPTERS_II_VII: Page[] = [
     ],
     "y": 868,
     "size": 44
+   },
+   {
+    "kind": "quill",
+    "at": 683.24,
+    "text": "həyatının sonuna yaxın…",
+    "dur": 2.4,
+    "until": 690.4
+   },
+   {
+    "kind": "quill",
+    "at": 694.04,
+    "text": "fərqli fikirlər",
+    "dur": 1.7,
+    "until": 696.4
    }
   ],
   "watermark": {
@@ -1488,7 +1545,7 @@ const CHAPTERS_II_VII: Page[] = [
     "until": 715.0
    },
    {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      715.49,
      716.24,
@@ -1499,8 +1556,11 @@ const CHAPTERS_II_VII: Page[] = [
      "QALA",
      "TORPAQ"
     ],
-    "y": 868,
-    "size": 44
+    "icons": [
+     "army",
+     "castle",
+     "land"
+    ]
    },
    {
     "kind": "gold3d",
@@ -1508,19 +1568,14 @@ const CHAPTERS_II_VII: Page[] = [
     "text": "SİLAHI: SÖZ",
     "y": 738,
     "size": 70
-   },
-   {
-    "kind": "divider",
-    "at": 710.81,
-    "y": 838,
-    "width": 640
    }
   ],
   "watermark": {
    "kind": "quill",
    "corner": "br"
   },
-  "sheen": 0.14
+  "sheen": 0.14,
+  "pop": 722.0
  },
  {
   "id": "vii47",
@@ -1535,13 +1590,7 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 60
    },
    {
-    "kind": "divider",
-    "at": 726.58,
-    "y": 838,
-    "width": 640
-   },
-   {
-    "kind": "keywords",
+    "kind": "icons",
     "at": [
      726.53,
      728.29,
@@ -1552,8 +1601,11 @@ const CHAPTERS_II_VII: Page[] = [
      "SÜQUT",
      "ZAMAN"
     ],
-    "y": 868,
-    "size": 44
+    "icons": [
+     "sword",
+     "castle",
+     "hourglass"
+    ]
    }
   ],
   "watermark": {
@@ -1592,10 +1644,10 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 54
    },
    {
-    "kind": "divider",
-    "at": 751.51,
-    "y": 838,
-    "width": 640
+    "kind": "quill",
+    "at": 754.72,
+    "text": "insanın böyüklüyü",
+    "dur": 1.77
    }
   ],
   "watermark": {
@@ -1652,10 +1704,9 @@ const CHAPTERS_II_VII: Page[] = [
     "size": 44
    },
    {
-    "kind": "divider",
-    "at": 760.84,
-    "y": 838,
-    "width": 640
+    "kind": "birds",
+    "at": 772.2,
+    "until": 775.8
    }
   ],
   "watermark": {

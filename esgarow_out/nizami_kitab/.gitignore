@@ -12,3 +12,6 @@ tools/depth/
 sfx/
 public/sfx_bed.wav
 __pycache__/
+tools/pages.json
+*.log
+chk*/

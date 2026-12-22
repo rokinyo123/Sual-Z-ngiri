@@ -1,1 +1,2 @@
-{"compilerOptions":{"target":"ES2020","module":"ESNext","jsx":"react-jsx","strict":false,"moduleResolution":"node","esModuleInterop":true,"skipLibCheck":true}}
+{"compilerOptions":{
+    "resolveJsonModule": true,"target":"ES2020","module":"ESNext","jsx":"react-jsx","strict":false,"moduleResolution":"node","esModuleInterop":true,"skipLibCheck":true}}
