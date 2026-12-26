@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Composition, getStaticFiles, staticFile, useCurrentFrame } from 'remotion';
 import { AgeLine, BankCards, Counter } from './hud';
 import { Grain, clamp, useFonts } from './kit';
+import { LUKS_END, Luks } from './luks';
 import { VIEW } from './scenes';
 import { END, FPS, H, SCENES, W, endOf } from './timeline';
 
@@ -21,4 +22,4 @@ const Zaman: React.FC = () => {
     </AbsoluteFill>
   );
 };
-export const Root: React.FC = () => <Composition id="Zaman" component={Zaman} width={W} height={H} fps={FPS} durationInFrames={Math.round(END * FPS)} />;
+export const Root: React.FC = () => <><Composition id="Luks" component={Luks} width={W} height={H} fps={FPS} durationInFrames={Math.round(LUKS_END * FPS)} /><Composition id="Zaman" component={Zaman} width={W} height={H} fps={FPS} durationInFrames={Math.round(END * FPS)} /></>;
