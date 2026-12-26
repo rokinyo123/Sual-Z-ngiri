@@ -59,7 +59,7 @@ const Aye: S = ({ t }) => { const p = out((t - 0.1) / 0.7), z = out((t - 4.75) /
       <div style={{ fontSize: 88, fontStyle: 'italic', lineHeight: 1.2, ...line(0.35) }}>“And olsun zamana!</div><div style={{ fontSize: 72, lineHeight: 1.2, marginTop: 26, ...line(3.35) }}>Həqiqətən, insan</div></div>
     <Big t={t} at={4.75} text="ZİYAN" y={1145} max={205 + 14 * Math.exp(-Math.pow((t - 6.4) * 3, 2))} drop={false} glow o={z} /><Intro t={t} at={5.2} text="içindədir.”" y={1330} size={80} color={C.cream} italic={false} /></>); };
 const Dord: S = ({ t, d }) => { const it = ['İMAN', 'SALEH ƏMƏL', 'HAQQ', 'SƏBR'], AT = [3.3, 4.9, 6.9, 9.4]; return (
-  <><White t={t} seed={5} /><Obj name={A.key} h={620} x={1500 - t * 72} y={1690 + 30 * Math.sin(t)} r={30 + t * 5} blur={1} o={0.92} />
+  <><White t={t} seed={5} /><Obj name={A.key} h={620} x={1560 - t * 68} y={1745 + 30 * Math.sin(t)} r={30 + t * 5} blur={1} o={0.92} />
     <Obj name={A.lantern} h={900} x={860} y={mix(-600, 330, out(t / 1))} r={5 * Math.sin(t * 1.5)} origin="50% -20%" />
     <div style={{ position: 'absolute', left: 90, top: 250, width: 560, fontFamily: F.small, fontStyle: 'italic', fontWeight: 600, fontSize: 70, lineHeight: 1.1, color: INK, opacity: out((t - 0.25) / 0.7), filter: `blur(${(1 - out((t - 0.25) / 0.7)) * 12}px)` }}>Yalnız dörd şeydən yapışanlardan başqa</div>
     {it.map((w, i) => { const at = AT[i], y = 640 + i * 285, u = out((t - at) / 0.9); return <React.Fragment key={w}>
