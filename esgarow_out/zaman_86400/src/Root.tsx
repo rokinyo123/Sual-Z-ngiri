@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Composition, getStaticFiles, staticFile, useCurren
 import { AgeLine, BankCards, Counter } from './hud';
 import { Grain, clamp, useFonts } from './kit';
 import { LUKS_END, Luks } from './luks';
+import { STUDIO_END, Studio } from './studio';
 import { VIEW } from './scenes';
 import { END, FPS, H, SCENES, W, endOf } from './timeline';
 
@@ -22,4 +23,4 @@ const Zaman: React.FC = () => {
     </AbsoluteFill>
   );
 };
-export const Root: React.FC = () => <><Composition id="Luks" component={Luks} width={W} height={H} fps={FPS} durationInFrames={Math.round(LUKS_END * FPS)} /><Composition id="Zaman" component={Zaman} width={W} height={H} fps={FPS} durationInFrames={Math.round(END * FPS)} /></>;
+export const Root: React.FC = () => <><Composition id="Studio" component={Studio} width={W} height={H} fps={FPS} durationInFrames={Math.round(STUDIO_END * FPS)} /><Composition id="Luks" component={Luks} width={W} height={H} fps={FPS} durationInFrames={Math.round(LUKS_END * FPS)} /><Composition id="Zaman" component={Zaman} width={W} height={H} fps={FPS} durationInFrames={Math.round(END * FPS)} /></>;

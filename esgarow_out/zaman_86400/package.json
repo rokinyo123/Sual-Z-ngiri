@@ -7,8 +7,11 @@
     "render": "remotion render src/index.ts Zaman out/zaman_86400.mp4"
   },
   "dependencies": {
+    "@fontsource/albert-sans": "6.0.0",
     "@fontsource/cormorant-garamond": "5.1.0",
     "@fontsource/montserrat": "5.1.0",
+    "@fontsource/noto-serif-display": "6.0.0",
+    "@fontsource/permanent-marker": "6.0.0",
     "@fontsource/playfair-display": "5.1.0",
     "@fontsource/roboto-serif": "5.1.0",
     "@remotion/cli": "4.0.242",
