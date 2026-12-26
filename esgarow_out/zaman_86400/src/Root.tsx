@@ -17,6 +17,7 @@ const Zaman: React.FC = () => {
       <Grain f={f} /><AgeLine t={t} dark={dark} /><BankCards t={t} /><Counter t={t} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 96, textAlign: 'center', fontFamily: 'Montserrat', fontWeight: 600, fontSize: 26, letterSpacing: 3, color: dark ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.45)' }}>@esgarow</div>
       {voice ? <Audio src={staticFile('audio/voice.mp3')} /> : null}
+      {getStaticFiles().some((q) => q.name === 'audio/sfx.mp3') ? <Audio src={staticFile('audio/sfx.mp3')} /> : null}
     </AbsoluteFill>
   );
 };

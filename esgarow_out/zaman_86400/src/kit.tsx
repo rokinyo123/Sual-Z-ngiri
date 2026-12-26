@@ -15,6 +15,7 @@ export const A = {
   pendulum: 'Brass_clock_pendulum_swinging_ra…_10b3f995', chains: 'Gold_chains_and_balance_scale_0c7a5051', mirror: 'Cracks_spreading_across_vintage_…_cf53d70d',
   candle: 'Candle_flame_extinguishes_with_s…_d001d55a', bust: 'Marble_statue_bust_rotating_bdeff934', book: 'Leather_book_opening_in_air_6349ad0a',
   crown: 'Royal_crown_rotating_and_descending_f0be0664', lantern: 'Antique_brass_lantern_swaying_3199a16c', key: 'Gold_key_rotating_on_green_a6df5f63',
+  hand: 'Hand_sand', quran: 'Quran_rehal', rug: 'Prayer_rug',
 };
 export const SHADOW = 'drop-shadow(0px 25px 35px rgba(0,0,0,0.45))';
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -40,12 +41,12 @@ export const fit = (text: string, width: number, max: number, font = F.big, weig
   return Math.min(max, (width / (ctx.measureText(text).width + spacing * 100 * text.length)) * 100);
 };
 
-export const Obj: React.FC<{ name: string; w?: number; h?: number; x: number; y: number; r?: number; s?: number; sx?: number; o?: number; blur?: number; origin?: string; shadow?: boolean; bright?: number; children?: React.ReactNode }> =
-  ({ name, w, h, x, y, r = 0, s = 1, sx = 1, o = 1, blur = 0, origin = '50% 50%', shadow = true, bright = 1, children }) => {
+export const Obj: React.FC<{ name: string; w?: number; h?: number; x: number; y: number; r?: number; s?: number; sx?: number; o?: number; blur?: number; origin?: string; shadow?: boolean; bright?: number; fade?: number; children?: React.ReactNode }> =
+  ({ name, w, h, x, y, r = 0, s = 1, sx = 1, o = 1, blur = 0, origin = '50% 50%', shadow = true, bright = 1, fade, children }) => {
     const [aw, ah] = (sizes as unknown as Record<string, [number, number]>)[name]; const ww = w ?? (h! * aw) / ah, hh = (ww * ah) / aw;     // x,y = centre
     return (
       <div style={{ position: 'absolute', left: x - ww / 2, top: y - hh / 2, width: ww, height: hh, opacity: o, transformOrigin: origin, transform: `rotate(${r}deg) scale(${s * sx},${s})`, filter: `${blur ? `blur(${blur}px) ` : ''}${bright !== 1 ? `brightness(${bright}) ` : ''}${shadow ? SHADOW : ''}` || undefined }}>
-        <Img src={staticFile(`assets/${name}.png`)} style={{ width: '100%', height: '100%', display: 'block' }} />{children}
+        <Img src={staticFile(`assets/${name}.png`)} style={{ width: '100%', height: '100%', display: 'block', ...(fade ? { WebkitMaskImage: `linear-gradient(180deg,transparent 0%,#000 ${fade}%)` } : {}) }} />{children}
       </div>
     );
   };
@@ -57,8 +58,8 @@ export const Rise: React.FC<React.ComponentProps<typeof Obj> & { t: number; at?:
 
 const focus = (p: number, px = 12): React.CSSProperties => ({ opacity: clamp(p * 1.4), filter: p < 1 ? `blur(${(1 - p) * px}px)` : undefined });
 /** Small line above the big word. */
-export const Intro: React.FC<{ t: number; at?: number; text: string; y: number; color?: string; size?: number; italic?: boolean; lines?: boolean; width?: number; dx?: number }> = ({ dx = 0, t, at = 0.1, text, y, color = C.gold, size = 66, italic = true, lines, width = 900 }) => {
-  const p = out((t - at) / 0.65); if (p <= 0) return null; const l = lines ? out((t - at - 0.2) / 0.8) : 0;
+export const Intro: React.FC<{ t: number; at?: number; text: string; y: number; color?: string; size?: number; italic?: boolean; lines?: boolean; width?: number; dx?: number; until?: number }> = ({ until = 1e9, dx = 0, t, at = 0.1, text, y, color = C.gold, size = 66, italic = true, lines, width = 900 }) => {
+  const p = out((t - at) / 0.65) * (1 - ease((t - until) / 0.35)); if (p <= 0) return null; const l = lines ? out((t - at - 0.2) / 0.8) : 0;
   const fs = fit(text, lines ? width - 240 : width, size, F.small, 600, 0);
   const spike = (d: 1 | -1) => <svg width={105} height={8} style={{ transform: `scaleX(${l * d})`, transformOrigin: d > 0 ? '100% 50%' : '100% 50%', flex: 'none' }}><path d="M0 4L95 2.4L105 4L95 5.6Z" fill={color} /></svg>;
   return (
@@ -70,9 +71,9 @@ export const Intro: React.FC<{ t: number; at?: number; text: string; y: number; 
   );
 };
 /** Middle layer: the huge word drops in from the top, tilted, and lands straight. */
-export const Big: React.FC<{ t: number; at?: number; text: string; y: number; color?: string; max?: number; width?: number; stretch?: number; o?: number; drop?: boolean; glow?: boolean; dx?: number }> =
-  ({ dx = 0, t, at = 0.1, text, y, color = C.gold, max = 400, width = 960, stretch = 1.3, o = 1, drop = true, glow }) => {
-    if (t < at) return null; const k = drop ? spr(t - at, 15, 105) : 1, p = out((t - at) / 0.5), fs = fit(text, width, max);
+export const Big: React.FC<{ t: number; at?: number; text: string; y: number; color?: string; max?: number; width?: number; stretch?: number; o?: number; drop?: boolean; glow?: boolean; dx?: number; until?: number }> =
+  ({ until = 1e9, dx = 0, t, at = 0.1, text, y, color = C.gold, max = 400, width = 960, stretch = 1.3, o = 1, drop = true, glow }) => {
+    if (t < at || t > until + 0.35) return null; const k = drop ? spr(t - at, 15, 105) : 1, p = out((t - at) / 0.5) * (1 - ease((t - until) / 0.35)), fs = fit(text, width, max);
     const grad = color === C.gold;
     return (
       <div style={{ position: 'absolute', left: dx, width: W, top: y - fs * 0.67, fontVariantNumeric: 'lining-nums', textAlign: 'center', opacity: o, transform: `translateY(${(1 - k) * -350}px) rotate(${(1 - k) * -7}deg)` }}>

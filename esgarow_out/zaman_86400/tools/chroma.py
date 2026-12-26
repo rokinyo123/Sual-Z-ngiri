@@ -43,7 +43,9 @@ def pieces(fg, a, name, lo, n, cut=0, solid=.9):
     return r
 def one(p):
     n = os.path.splitext(os.path.basename(p))[0]; fg, a = key(p)
-    if n.startswith('Gold_coins'): fg[..., 1] = np.minimum(fg[..., 1], .75 * fg[..., 2] + .25 * fg[..., 0])
+    if n.startswith('Quran'):                                                      # the cover IS green: keep the picture's own colour inside
+        core = cv2.erode((a > .5).astype(np.uint8), np.ones((9, 9))) > 0; fg[core] = (cv2.imread(p).astype(np.float32) / 255)[core]; a = np.where(core, 1, a)
+    if n.startswith(('Gold_coins', 'Hand')): fg[..., 1] = np.minimum(fg[..., 1], .75 * fg[..., 2] + .25 * fg[..., 0])
     r = {n: save(fg, a, n)}
     if n.startswith('Gold_coins'): r |= pieces(fg, a, 'coin', 4000, 12, 0, .95)
     if n.startswith('Vintage'): r |= pieces(fg, a, 'card', 30000, 6)

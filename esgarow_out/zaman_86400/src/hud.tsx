@@ -3,17 +3,18 @@ import { AGE_LINE, AGES, CARDS, COUNTER as K } from './timeline';
 import { C, F, clamp, ease, mix, out, spr } from './kit';
 
 export const counterValue = (t: number) => {
-  if (t >= K.back) return K.backValue;
+  if (t >= K.back) return Math.round(K.total - (K.total - K.backValue) * out((t - K.spend) / 0.8));
+  if (t >= K.midnight && t < K.refill + 1.2) return Math.round(K.total * (t < K.refill ? 1 - out((t - K.midnight) / 0.6) : out((t - K.refill) / 1)));
   if (t >= K.zero) return 0;
-  let v = K.total - Math.max(0, Math.floor(t - K.toSeconds));
+  let v = K.total - Math.max(0, Math.floor(t - K.tick));
   for (const l of K.losses) v -= l.amount * out((t - l.at) / 0.9);
   return Math.round(v * (1 - ease((t - K.zero + 0.7) / 0.7)));
 };
 const fmt = (v: number) => { const s = String(v).padStart(5, '0'); return `${s.slice(0, -3)},${s.slice(-3)}`; };
 export const Counter: React.FC<{ t: number }> = ({ t }) => {
   const live = t >= K.back; const o = live ? out((t - K.back - 0.2) / 0.6) : clamp((t - 0.25) / 0.4) * (1 - clamp((t - K.hide + 0.1) / 0.3)); if (o <= 0) return null;
-  const hit = K.losses.reduce((a, l) => { const u = t - l.at; return u > 0 && u < 1.5 ? Math.max(a, (1 - u / 1.5) * (0.55 + 0.45 * Math.cos(u * 22))) : a; }, 0);
-  const zero = t >= K.zero && !live, sw = ease((t - K.toSeconds + 0.2) / 0.5), col = hit > 0.15 ? '#FF6A5C' : zero ? '#8d8574' : C.gold;
+  const hit = [...K.losses, { at: K.midnight }, { at: K.spend }].reduce((a, l) => { const u = t - l.at; return u > 0 && u < 1.5 ? Math.max(a, (1 - u / 1.5) * (0.55 + 0.45 * Math.cos(u * 22))) : a; }, 0);
+  const zero = (t >= K.zero && !live) || (t > K.midnight + 0.6 && t < K.refill), sw = ease((t - K.toSeconds + 0.2) / 0.5), col = hit > 0.15 ? '#FF6A5C' : zero ? '#8d8574' : C.gold;
   return (
     <div style={{ position: 'absolute', top: 150, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: o, transform: `translateX(${Math.sin(t * 90) * 7 * hit}px) scale(${1 + 0.06 * hit + (live ? 0.08 * Math.max(0, 1 - (t - K.back)) : 0)})` }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 18, padding: '16px 38px 18px', borderRadius: 60, background: `linear-gradient(180deg,rgba(${hit > 0.15 ? '120,18,12' : '38,32,22'},.9),rgba(12,10,8,.88))`, border: `1.5px solid ${hit > 0.15 ? C.red : 'rgba(229,193,48,.6)'}`,
