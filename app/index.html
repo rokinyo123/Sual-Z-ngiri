@@ -320,6 +320,12 @@ span.thumb.empty{cursor:default}
 .firm{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px;background:var(--bg)}
 .firm button{padding:0 7px;border-radius:999px;font-size:13px;line-height:20px}
 .card.mine{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.scan{position:fixed;inset:0;z-index:40;background:rgba(10,12,20,.92);display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));color:#fff;overflow:auto}
+.scan video{width:100%;max-height:46vh;object-fit:cover;border-radius:16px;background:#000;border:3px solid #E8833A}
+.scan .sbar{display:flex;gap:8px;align-items:center}.scan .sbar input{flex:1}
+.scan .smsg{font-size:15px;line-height:1.4}.scan .scands{display:flex;flex-direction:column;gap:6px}
+.scan .scands button{text-align:left;justify-content:flex-start}
+.flash{animation:flash 1.6s ease-out 2}@keyframes flash{0%{box-shadow:0 0 0 4px #E8833A}100%{box-shadow:0 0 0 0 transparent}}
 .zoom{position:fixed;inset:0;z-index:30;background:rgba(20,10,4,.82);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .zoom[hidden]{display:none}
 .zoom-in{background:var(--surface);border-radius:14px;padding:10px;max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px}
@@ -811,6 +817,7 @@ const Cloud = (() => {
     (S.stops||[]).forEach(x=>out.push(["meta", "stop-"+x.id, x]));
     (S.rets||[]).forEach(x=>out.push(["meta", "rt-"+x.id, x]));
     (S.chats||[]).forEach(x=>out.push(["meta", "ch-"+x.id, x]));
+    (S.bcs||[]).forEach(x=>out.push(["meta", "bc-"+x.id, x]));   // v126: barkod → mal
     out.push(["meta","firms",{ firms:S.firms }], ["meta","reports",{ reports:S.reports||{} }], ["meta","catalog",{ catalogV:S.catalogV||0 }]);
     return out;
   }
@@ -848,6 +855,7 @@ const Cloud = (() => {
     else if (row.id.startsWith("stop-")) put(S.stops = S.stops||[], d, x=>"stop-"+x.id===row.id);
     else if (row.id.startsWith("rt-")) put(S.rets = S.rets||[], d, x=>"rt-"+x.id===row.id);
     else if (row.id.startsWith("ch-")) put(S.chats = S.chats||[], d, x=>"ch-"+x.id===row.id);
+    else if (row.id.startsWith("bc-")) put(S.bcs = S.bcs||[], d, x=>"bc-"+x.id===row.id);
     else if (row.id==="firms") S.firms = d.firms||[];
     else if (row.id==="reports") S.reports = d.reports||{};
     else if (row.id==="catalog") S.catalogV = d.catalogV;
@@ -2725,7 +2733,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v125 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v126 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3000,7 +3008,7 @@ function footActions(o){
     return '<div class="box'+(late?" late":"")+'">'+
 
       (o.supplier && firmLines(o.supplier,o.wh).some(r=>r.o.id!==o.id) ? '<button class="sm" data-firmrecv="'+o.id+'">🏭 '+esc(o.supplier)+' — bütün açıq malları ('+firmLines(o.supplier,o.wh).length+')</button>' : "")+
-      '<button class="sm" data-act="allfull" data-id="'+o.id+'">Hamısı tam gəldi</button><input id="rn-'+o.id+'" placeholder="Qeyd (istəyə görə)">'+
+      '<div class="row wrap"><button class="sm" data-scanord="'+o.id+'">📷 Barkodla qəbul</button><button class="sm" data-act="allfull" data-id="'+o.id+'">Hamısı tam gəldi</button></div><input id="rn-'+o.id+'" placeholder="Qeyd (istəyə görə)">'+
       '<button class="pri big" data-act="receive" data-id="'+o.id+'"'+(tw?" disabled":"")+'>'+(tw?"Texnoloqun qərarını gözləyir…":"✓ Qəbul et → Satınalmaya göndər")+'</button>'+
       '<div class="hint">Gələn malın yanında yazın: <b>Tam</b> və ya miqdar. Qəbul edəndə boş qalan mal <b>“Gəlmədi”</b> sayılır və “Gəlməyən” siyahısına düşür; qaytardığınız mal — “Qaytarma” bölməsinə. Sonra gəlsə, “Gəlməyən”dən qəbul edirsiniz.</div>'+
       (false ? '<button class="sm badb" data-act="restnone" data-id="'+o.id+'">Qalanları “gəlmədi” say və bağla</button>' : "")+'</div>';
@@ -3336,6 +3344,77 @@ function deptBoard(){
     return '<details class="dcard'+(bad?" bad":tot?" warn":"")+'"><summary><span class="dn">'+ic+' '+esc(name)+'</span>'+(bad?'<span class="pill p-bad">⚠ '+bad+' gecikir</span>':"")+'<span class="pill '+(tot?"p-warn":"p-ok")+'">'+(tot?tot+" iş":"✓")+'</span></summary>'+
       (tot ? lines.filter(l=>l[2].length).map(l=>'<div class="dl"><b>'+l[0]+'</b>'+(l[1]?' <span class="rs">('+l[1]+'-i vaxtı keçib)</span>':"")+'<div class="dli">'+l[2].map(x=>'<div>'+x+'</div>').join("")+'</div></div>').join("") : '<div class="meta">Gözləyən işi yoxdur</div>')+'</details>';
   }).join("")+'</div>';
+}
+// ===================== 📷 Barkod (v126) =====================
+// Barkod bir dəfə mala öyrədilir (S.bcs: barkod → mal, bütün telefonlar görür); sonra oxudanda mal özü tapılır, miqdarı anbardar yazır.
+// Android Chrome — BarcodeDetector; iPhone — ZXing kitabxanası (lazım olanda yüklənir). Bluetooth oxuyucu və ya əl ilə yazmaq da olar.
+const bcList = () => (S.bcs||[]).filter(x=>!x.deleted);
+const pidByCode = c => { const k = String(c||"").trim(), x = bcList().find(b=>b.code===k); return x ? Number(x.pid) : null; };
+const codesOf = pid => bcList().filter(b=>Number(b.pid)===Number(pid)).map(b=>b.code);
+function bcTeach(code, pid){
+  const now = new Date().toISOString(); S.bcs = S.bcs || [];
+  const b = S.bcs.find(x=>x.code===code);
+  if (b){ b.pid = Number(pid); b.by = role; b.at = now; delete b.deleted; } else S.bcs.push({ id:code, code, pid:Number(pid), by:role, at:now });
+  save();
+}
+let scanCtx = null, scanStream = null, scanTimer = null, scanZx = null;
+function scanFocus(el){ if (!el) return; el.scrollIntoView({ block:"center" }); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"), 3400); try { el.focus(); el.select && el.select(); } catch(e){} }
+function scanStop(){ clearInterval(scanTimer); scanTimer = null; if (scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream = null; } if (scanZx){ try { scanZx.reset(); } catch(e){} scanZx = null; } }
+function scanClose(){ scanStop(); const el = $("scanBox"); if (el) el.remove(); scanCtx = null; }
+function scanOpen(ctx){
+  scanClose(); scanCtx = ctx;
+  const box = document.createElement("div"); box.className = "scan"; box.id = "scanBox";
+  box.innerHTML = '<div class="sbar"><b style="flex:1">📷 '+esc(ctx.title||"Barkod oxut")+'</b><button class="sm" id="scanX">✕ Bağla</button></div>'+
+    '<video id="scanV" playsinline muted></video><div class="smsg" id="scanMsg">Kameranı barkoda tutun…</div>'+
+    '<div class="sbar"><input id="scanIn" inputmode="numeric" autocomplete="off" placeholder="və ya barkodu yazın"><button class="sm" id="scanOk">OK</button></div><div id="scanPick"></div>';
+  document.body.appendChild(box);
+  $("scanX").onclick = scanClose;
+  $("scanOk").onclick = () => { const v = $("scanIn").value.trim(); if (v) scanGot(v); };
+  $("scanIn").onkeydown = e => { if (e.key==="Enter"){ e.preventDefault(); const v = e.target.value.trim(); if (v) scanGot(v); } };
+  scanStart();
+}
+async function scanStart(){
+  const v = $("scanV"), msg = t => { const m = $("scanMsg"); if (m) m.textContent = t; };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ msg("Bu telefonda kamera açılmır — barkodu aşağıda yazın"); if (v) v.hidden = true; return; }
+  try {
+    if ("BarcodeDetector" in window){
+      const fm = await BarcodeDetector.getSupportedFormats().catch(()=>[]);
+      const det = new BarcodeDetector(fm.length ? { formats: fm } : undefined);
+      scanStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false });
+      if (!$("scanV")) return scanStop(); v.srcObject = scanStream; await v.play();
+      scanTimer = setInterval(async ()=>{ if (!scanStream || v.readyState<2) return; try { const r = await det.detect(v); if (r && r[0] && r[0].rawValue) scanGot(r[0].rawValue); } catch(e){} }, 250);
+    } else {
+      msg("Kamera açılır…");
+      if (!window.ZXing) await new Promise((ok, no)=>{ const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      if (!$("scanV")) return;
+      scanZx = new ZXing.BrowserMultiFormatReader();
+      await scanZx.decodeFromVideoDevice(null, "scanV", (res)=>{ if (res && scanZx) scanGot(res.getText()); });
+      msg("Kameranı barkoda tutun…");
+    }
+  } catch(e){ msg("Kamera açılmadı (icazə verin və ya barkodu aşağıda yazın)"); if (v) v.hidden = true; scanStop(); }
+}
+function scanGot(code){
+  code = String(code).trim(); if (!scanCtx || !code) return;
+  scanStop(); try { navigator.vibrate && navigator.vibrate(80); } catch(e){}
+  const v = $("scanV"); if (v) v.hidden = true;
+  const pid = pidByCode(code), ctx = scanCtx;
+  if (pid && ctx.onPid(pid, code) !== false){ toast("📷 "+pname(pid)+" — miqdarı yazın"); return scanClose(); }
+  // tanınmır və ya bu siyahıda yoxdur → hansı mal olduğunu soruş (öyrət / düzəlt)
+  const msg = pid ? 'Bu barkod <b>'+esc(pname(pid))+'</b> malına bağlıdır, amma bu siyahıda yoxdur. Səhv bağlanıbsa, düzgün malı seçin:' : 'Barkod <b class="mono">'+esc(code)+'</b> hələ tanınmır. <b>Bu hansı maldır?</b> Bir dəfə seçin — sonra hər dəfə özü tanıyacaq.';
+  $("scanMsg").innerHTML = msg;
+  const btn = p => '<button class="sm" data-bcpick="'+p+'">'+esc(pname(p))+'</button>';
+  $("scanPick").innerHTML = '<div class="scands">'+(ctx.cands||[]).filter(p=>p!==pid).map(btn).join("")+'</div>'+
+    '<input id="scanQ" placeholder="🔍 və ya kataloqda axtarın…" style="margin-top:8px"><div class="scands" id="scanRes"></div>';
+  const pick = e => { const b = e.target.closest("[data-bcpick]"); if (!b) return; const p = Number(b.dataset.bcpick); bcTeach(code, p); toast("Barkod yadda saxlandı: "+pname(p));
+    if (ctx.onPid(p, code) === false) toast(pname(p)+" bu siyahıda yoxdur"); scanClose(); };
+  $("scanPick").onclick = pick;
+  $("scanQ").oninput = e => { const q = e.target.value.trim().toLowerCase(); $("scanRes").innerHTML = q.length<2 ? "" : S.products.filter(p=>!p.deleted && String(p.name||"").toLowerCase().includes(q)).slice(0,12).map(p=>btn(p.id)).join(""); };
+}
+function bcBlock(){
+  const L = bcList(); if (!L.length) return "";
+  return '<details class="dcard"><summary><span class="dn">📷 Öyrədilmiş barkodlar</span><span class="pill p-mute">'+L.length+'</span></summary>'+
+    '<div class="irows">'+L.slice().sort((a,b)=>pname(a.pid).localeCompare(pname(b.pid))).map(b=>'<div class="irow"><div class="in pn"><span><b>'+esc(pname(b.pid))+'</b> <span class="mono meta">'+esc(b.code)+'</span></span><button class="sm badb" data-bcdel="'+esc(b.code)+'">Sil</button></div><div class="rmeta">öyrədən: '+esc(b.by||"")+(b.at?' · '+shortT(new Date(b.at)):"")+'</div></div>').join("")+'</div>'+
+    '<div class="hint">Səhv bağlanan barkodu silin — növbəti oxudanda yenidən soruşulacaq.</div></details>';
 }
 let trQ = "", trOpen = false;
 // v121: 🗑 Silinənlər — axtarış (mal, firma, #nömrə), malların miqdarı, tarixlər, geri qaytarma; tək silinən mallar da
@@ -4160,7 +4239,7 @@ function vCatalog(){
     P.map(p=>'<tr data-s="'+esc((p.name+" "+(p.size||"")).toLowerCase())+'" data-f="'+esc(p.firm||"-")+'"><td class="mono">'+p.id+'</td><td id="ph-'+p.id+'">'+thumb(p.id)+'</td><td>'+(admin?'<input class="pname" data-pname="'+p.id+'" value="'+esc(p.name)+'" aria-label="Məhsulun adı">':esc(p.name))+(ed?'<div class="pact">'+(byFirm&&p.firm===catFirm?'<button class="sm" data-unfirm="'+p.id+'">Firmadan çıxar</button>':"")+(admin?'<button class="sm badb" data-pdel="'+p.id+'">Sil</button>':"")+'</div>':"")+(p.fromExcel?' <span class="newtag">yeni</span>':"")+'</td><td>'+(admin?'<select data-punit="'+p.id+'" style="width:auto;padding:4px 6px;font-size:13px" aria-label="Vahid"><option value="">—</option>'+UNITS.concat(p.unit&&!UNITS.includes(p.unit)?[p.unit]:[]).map(u=>'<option'+(p.unit===u?" selected":"")+'>'+u+'</option>').join("")+'</select>':esc(p.unit||"—"))+'</td><td>'+(admin?'<input class="pname psz" data-psize="'+p.id+'" value="'+esc(p.size||"")+'" placeholder="məs. 40×80 sm" aria-label="Ölçü">':(p.size?'<span class="sz">'+esc(p.size)+'</span>':'<span class="meta">—</span>'))+'</td><td>'+
       (ed?'<select data-firm="'+p.id+'" style="width:auto;max-width:100%;padding:4px 6px;font-size:13px">'+firmOpts(p.firm)+'</select>':esc(p.firm||"—"))+'</td>'+
       '</tr>').join("")+'</tbody></table></div>';
-  return html;
+  return html + bcBlock();   // v126
 }
 
 // ===================== Hadisələr =====================
@@ -4350,6 +4429,13 @@ $("main").addEventListener("click", e => {
   if (d.aclose){ const [o,i] = itemOf(d.aclose); return sure(t, ()=>{ adminCloseItem(o,i); save(); render(); toast(pname(i.pid)+" bağlandı"); }); }
   if (d.adel){ const [oid,k] = d.adel.split("-").map(Number), o = S.orders.find(x=>x.id===oid); if (o) return sure(t, ()=>adminDelItem(o,k)); return; }
   if (d.restore) return sure(t, ()=>restoreOrder(Number(d.restore)));
+  if (d.scanord){ const o = S.orders.find(x=>x.id===Number(d.scanord)); if (!o) return;
+    return scanOpen({ title:"#"+o.id+" · "+(o.supplier||"Firmasız"), cands:[...new Set(o.items.map(i=>Number(i.pid)))],
+      onPid:(pid)=>{ const k0 = o.items.findIndex(i=>Number(i.pid)===pid && i.got==null), k = k0>=0 ? k0 : o.items.findIndex(i=>Number(i.pid)===pid);
+        if (k<0) return false; homeOpen.add(o.id); fullSet.add(o.id); render(); scanFocus($("got-"+o.id+"-"+k)); return true; } }); }
+  if (d.scanfirm){ return scanOpen({ title:"🏭 "+(frF||""), cands:[...document.querySelectorAll('[data-frq]')].map(e=>Number(e.dataset.frq)),
+      onPid:(pid)=>{ const e = document.querySelector('[data-frq="'+pid+'"]'); if (!e) return false; scanFocus(e); return true; } }); }
+  if (d.bcdel){ const b = (S.bcs||[]).find(x=>x.code===d.bcdel); if (b) return sure(t, ()=>{ b.deleted = { by:role, at:new Date().toISOString() }; save(); render(); toast("Barkod silindi"); }); return; }
   if (d.itrest){ const [a,b] = d.itrest.split("|").map(Number); return sure(t, ()=>restoreItem(a,b)); }
   if (d.arrit){ const [oid,k] = d.arrit.split("|").map(Number), S0 = arrSel[oid]; if (S0){ S0.has(k) ? S0.delete(k) : S0.add(k); keep(()=>{}); } return; }
   if (d.act==="reopen" || d.act==="restnone") return sure(t, ()=>orderAct(d.act, Number(d.id)));
@@ -4641,6 +4727,7 @@ function vFirm(){
       return '<div class="irow"><div class="in pn">'+thumb(Number(pid),1)+'<span><b>'+esc(pname(Number(pid)))+'</b> <span class="mono q">'+fmtN(tot)+(u?" "+esc(u):"")+'</span></span></div>'+
         '<div class="chips">'+rs.map(r=>'<span class="ic'+(r.pending?"":" bad")+'">#'+r.o.id+' · '+fmtN(r.rem)+(u?" "+esc(u):"")+' · '+fmtD(sentDay(r.o)).slice(0,5)+(r.pending?"":" · gəlməyib")+'</span>').join("")+'</div>'+
         '<div class="whin"><input type="text" inputmode="decimal" autocomplete="off" data-frq="'+pid+'" placeholder="gələn" value="'+esc(frQ[pid]||"")+'"><button class="sm" data-frfull="'+pid+'" data-q="'+tot+'">Hamısı ('+fmtN(tot)+')</button></div></div>'; }).join("") : '<div class="empty">✓ Bu firmadan gözlənilən mal yoxdur</div>')+
+    (pids.length ? '<button class="sm" data-scanfirm="1">📷 Barkodla qəbul</button>' : "")+
     (pids.length ? '<div class="box"><input id="frNote" placeholder="Qeyd (istəyə görə)"><button class="pri big" data-frgo="1">✓ Qəbul et → Satınalmaya göndər</button></div>' : "")+
     '<button class="sm linkb" data-frback="1">← Geri</button>';
 }
@@ -4779,7 +4866,7 @@ function vLedger(){
   const auto = q && list.length<=5;
   const col = { ok:"p-ok", warn:"p-warn", bad:"p-bad", wait:"p-mute" }, txt = { ok:"tam gəldi", warn:"az gəldi", bad:"gəlmədi", wait:"gözlənilir" };
   const quick = [["","","Hamısı (başlanğıcdan)"],[plusDays(-29),today(),"Son 30 gün"],[today().slice(0,8)+"01",today(),"Bu ay"],[plusDays(-6),today(),"Son 7 gün"]];
-  return '<h2>📊 Mal izləmə</h2><div class="meta">Hər mal: hansı gün nə qədər sifariş olunub, nə qədər və nə vaxt gəlib. <span class="pill p-ok">yaşıl — tam</span> <span class="pill p-warn">sarı — az</span> <span class="pill p-bad">qırmızı — gəlmədi</span> <span class="pill p-mute">boz — gözlənilir</span></div>'+
+  return bcBlock() + '<h2>📊 Mal izləmə</h2><div class="meta">Hər mal: hansı gün nə qədər sifariş olunub, nə qədər və nə vaxt gəlib. <span class="pill p-ok">yaşıl — tam</span> <span class="pill p-warn">sarı — az</span> <span class="pill p-bad">qırmızı — gəlmədi</span> <span class="pill p-mute">boz — gözlənilir</span></div>'+
     '<input id="lgQ" type="search" placeholder="🔍 Malın adını yazın…" value="'+esc(lgQ)+'">'+
     '<div class="seg">'+quick.map(([a,b,l])=>'<button class="'+(lgF===a&&lgT===b?"on":"")+'" data-lgr="'+a+'|'+b+'">'+l+'</button>').join("")+'</div>'+
     '<div class="row"><div class="grow"><div class="lbl">Tarixdən</div><input type="date" id="lgF" value="'+lgF+'"></div><div class="grow"><div class="lbl">Tarixədək</div><input type="date" id="lgT" value="'+lgT+'"></div>'+

@@ -271,3 +271,10 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v125 — Satış, Üzeyir və Elçin proqramdan çıxarıldı
 - Sahibin qərarı. `DEPTS`-dən (şöbə seçicisi, çat otaqları, iclas iştirakçıları), giriş siyahısından (`LOGINS`), Sifarişlər filtrindən, dayandırma şöbələrindən (`PRODEPTS`) silindi. `GONE_DEPTS`: bu şöbənin hesabı ilə girişdə “şöbə proqramdan çıxarılıb — Adminə müraciət edin”. Köhnə sifariş/tapşırıq məlumatları bazada qalır (silinmir).
 - Telegram: `/qosul satis|uzeyir|elcin` artıq işləmir, səhər/axşam şöbə planlarından çıxarıldı — Deploy lazımdır. Supabase-də bu hesabları silmək istəsəniz: Authentication → Users (istəyə görə).
+
+## v126 — 📷 Barkodla qəbul (1-ci mərhələ: barkod öyrənmə)
+- Sahibin seçimi: qalıq hələlik bir anbarda (Anbar), çıxışı yalnız anbardar verir, barkodsuz malın adını yazmaq kifayətdir, telefon kamerası.
+- `S.bcs` (meta `bc-<barkod>`): barkod → mal (`pid`), kim/nə vaxt öyrədib; bütün telefonlarda görünür. Kataloqa (product) yazılmır.
+- Qəbulda (“📷 Barkodla qəbul”: sifarişin qəbul qutusu və 🏭 Firma üzrə qəbul): `scanOpen` — kamera (Android: `BarcodeDetector`; iPhone: ZXing `@zxing/library@0.21.3` jsdelivr-dən lazım olanda), Bluetooth oxuyucu / əl ilə yazmaq sahəsi. Tanınan barkod → həmin malın “gələn” sahəsi fokuslanır (miqdarı anbardar yazır). Tanınmayan və ya bu siyahıda olmayan → “Bu hansı maldır?” (sifarişin malları + kataloqda axtarış) → `bcTeach` öyrənir/düzəldir.
+- “📷 Öyrədilmiş barkodlar” (Mal izləmə və Kataloq səhifələrində): siyahı və “Sil” (səhv bağlanan). Test: `tests/v126.js` (əl ilə yazma yolu; kamera brauzerdə sınanmır). v104/v106 bazar günləri tarixə görə düşür (əvvəldən).
+- Növbəti: 2-ci mərhələ — Anbar qalığı (başlanğıc sayım, 📤 Çıxış, Qalıq səhifəsi).
