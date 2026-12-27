@@ -52,8 +52,8 @@ const S13: React.FC<P> = ({ t }) => { const k = 1 - Math.exp(-2.8 * t); return <
 // 45.2 three "tomorrow"s
 const SAB = [{ at: 0.2, u: 0.75, c: 'namaza başlayaram' }, { at: 2.0, u: 2.7, c: 'ailəmə vaxt ayıraram' }, { at: 4.7, u: 5.15, c: 'özümü inkişaf etdirərəm' }];
 const S14: React.FC<P> = ({ t }) => <AbsoluteFill><Paper t={t} /><Sheets t={t} n={6} y0={250} y1={1700} size={230} seed={2} />
-  {SAB.map((s, i) => <React.Fragment key={i}><Line t={t} at={s.at} text="SABAH" x={60} align="left" y={375 + i * 400} size={290} width={960} mode="flip" ink={i === 2 ? 'deep' : 'ink'} weight={700} gap={0.05} /><Line t={t} at={s.u} text={s.c} x={72} align="left" y={545 + i * 400} size={96} width={920} mode="fade" ink="ink" italic gap={0.025} /></React.Fragment>)}
-  <Obj name={A.calendar} h={1000} x={mix(1650, -620, clamp(t / 6.9))} y={1610 + 40 * Math.sin(t * 1.3)} r={-10 + t * 5} /></AbsoluteFill>;
+  <Obj name={A.calendar} h={1000} x={mix(1650, -620, clamp(t / 6.9))} y={1610 + 40 * Math.sin(t * 1.3)} r={-10 + t * 5} />
+  {SAB.map((s, i) => <React.Fragment key={i}><Line t={t} at={s.at} text="SABAH" x={60} align="left" y={375 + i * 400} size={290} width={960} mode="flip" ink={i === 2 ? 'deep' : 'ink'} weight={700} gap={0.05} /><Line t={t} at={s.u} text={s.c} x={72} align="left" y={545 + i * 400} size={96} width={920} mode="fade" ink="ink" italic gap={0.025} /></React.Fragment>)}</AbsoluteFill>;
 // 52.1 a breath: type only
 const S15: React.FC<P> = ({ t }) => <AbsoluteFill style={{ background: '#040404' }}><AbsoluteFill style={{ transform: `scale(${1 + t * 0.012})` }}>
   <Line t={t} at={0.25} text="Amma" y={640} size={150} mode="word" ink="silver" weight={300} italic /><Line t={t} at={0.55} text="“sabah”" y={830} size={330} width={940} mode="wave" ink="lit" italic gap={0.05} />
