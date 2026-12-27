@@ -50,3 +50,11 @@ export const CARDS = [
   { at: 43.0, dur: 2.05, amount: '-14,400 san', label: 'Boş ekran vaxtı' },
   { at: 61.45, dur: 2.25, amount: '-28,800 san', label: 'Bitməyən təlaş' },
 ];
+
+/** ── "Studio" film (composition Studio): shot starts, fitted to the pauses of voice.mp3. dark = light @esgarow signature ── */
+export const STUDIO_AT = [
+  { id: 'herSeher', at: 0, dark: false }, { id: 'bank', at: 2.6, dark: true }, { id: 'sert', at: 6.2, dark: false }, { id: 'gece', at: 8.0, dark: true }, { id: 'sual', at: 14.5, dark: true }, { id: 'deyerli', at: 16.0, dark: true }, { id: 'hamimiz', at: 20.9, dark: false }, { id: 'zaman', at: 23.6, dark: false },
+  { id: 'verilir', at: 25.6, dark: false }, { id: 'bosuna', at: 29.3, dark: true }, { id: 'geri', at: 33.7, dark: true }, { id: 'yas20', at: 36.55, dark: true }, { id: 'ekran', at: 40.55, dark: true }, { id: 'sabah', at: 45.2, dark: false }, { id: 'teqvim', at: 52.1, dark: true },
+  { id: 'kecid', at: 56.1, dark: true }, { id: 'yas35', at: 59.25, dark: true }, { id: 'yas50', at: 63.85, dark: false }, { id: 'yas70', at: 70.25, dark: true }, { id: 'sonsuz', at: 76.2, dark: true }, { id: 'esr', at: 81.0, dark: true }, { id: 'aye', at: 91.6, dark: true }, { id: 'dord', at: 98.8, dark: false }, { id: 'final', at: 111.1, dark: true },
+] as const;
+export const STUDIO_END = 124.4;

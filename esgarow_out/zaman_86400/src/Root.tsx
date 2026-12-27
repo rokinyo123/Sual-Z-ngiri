@@ -3,9 +3,9 @@ import { AbsoluteFill, Audio, Composition, getStaticFiles, staticFile, useCurren
 import { AgeLine, BankCards, Counter } from './hud';
 import { Grain, clamp, useFonts } from './kit';
 import { LUKS_END, Luks } from './luks';
-import { STUDIO_END, Studio } from './studio';
+import { Studio } from './studio';
 import { VIEW } from './scenes';
-import { END, FPS, H, SCENES, W, endOf } from './timeline';
+import { END, FPS, H, SCENES, STUDIO_END, W, endOf } from './timeline';
 
 const WHIP = 4 / FPS;                                   // 4 frames out + 4 frames in
 const Zaman: React.FC = () => {
