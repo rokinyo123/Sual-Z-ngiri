@@ -325,7 +325,8 @@ span.thumb.empty{cursor:default}
 .scan .sbar{display:flex;gap:8px;align-items:center}.scan .sbar input{flex:1}
 .scan .smsg{font-size:15px;line-height:1.4}.scan .scands{display:flex;flex-direction:column;gap:6px}
 .scan .scands button{text-align:left;justify-content:flex-start}
-.skbc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.skbc .sm{padding:4px 10px}
+.skr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.skn{font-weight:700;min-width:0;overflow-wrap:anywhere}.skq{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.skbc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.skbc .sm{padding:3px 10px;font-size:.85em}.skbc .mono{font-size:.85em}
 .flash{animation:flash 1.6s ease-out 2}@keyframes flash{0%{box-shadow:0 0 0 4px #E8833A}100%{box-shadow:0 0 0 0 transparent}}
 .zoom{position:fixed;inset:0;z-index:30;background:rgba(20,10,4,.82);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .zoom[hidden]{display:none}
@@ -2737,7 +2738,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v128 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v129 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3507,7 +3508,7 @@ function vStock(){
   const bcCell = pid => { const cs = codesOf(pid); return '<span class="skbc">'+cs.map(c=>'<span class="mono meta">'+esc(c)+'</span>').join(" ")+'<button class="sm" data-skbc="'+pid+'">📷 '+(cs.length?'+':'Barkod')+'</button></span>'; };
   const tbl = (m, pm, filt, bc) => { const rows = [...m.entries()].filter(([pid])=>!filt || pname(pid).toLowerCase().includes(filt)).sort((a,b)=>pname(a[0]).localeCompare(pname(b[0])));
     return rows.length ? '<div class="irows">'+rows.map(([pid,q])=>{ const d = pm ? +(q-(pm.get(pid)||0)).toFixed(3) : null;
-      return '<div class="irow"><div class="in pn"><span><b>'+esc(pname(pid))+'</b></span><span class="mono"><b>'+fmtN(q)+'</b> '+esc(unitOf(pid))+(d ? ' <span class="pill '+(d>0?"p-ok":"p-bad")+'">'+(d>0?"+":"")+fmtN(d)+'</span>' : '')+'</span></div>'+(bc?bcCell(pid):'')+'</div>'; }).join("")+'</div>' : '<div class="empty">Mal yoxdur</div>'; };
+      return '<div class="irow skr"><span class="skn">'+esc(pname(pid))+'</span><span class="skq"><b>'+fmtN(q)+'</b> '+esc(unitOf(pid))+(d ? ' <span class="pill '+(d>0?"p-ok":"p-bad")+'">'+(d>0?"+":"")+fmtN(d)+'</span>' : '')+'</span>'+(bc?bcCell(pid):'')+'</div>'; }).join("")+'</div>' : '<div class="empty">Mal yoxdur</div>'; };
   let h = '<h2>📦 Anbar stoku · '+ST_WH+'</h2>';
   if (c){
     const m = cntSum(c), sel = stPid ? '<div class="spn">📷 <b>'+esc(pname(stPid))+'</b> <button class="sm linkb" data-skclr="1">dəyiş</button></div>' : "";
@@ -3517,7 +3518,7 @@ function vStock(){
       (stPid ? '' : '<input id="skName" list="skProds" autocomplete="off" placeholder="Malın adı (məs. Bercalad qara qəpik)"><datalist id="skProds">'+S.products.filter(p=>!p.deleted).map(p=>'<option value="'+esc(p.name)+'">').join("")+'</datalist>')+
       '<div class="row"><input id="skQ" type="text" inputmode="decimal" autocomplete="off" placeholder="Say'+(stPid && unitOf(stPid)?" ("+esc(unitOf(stPid))+")":"")+'"><button class="okb" data-skadd="1">+ Əlavə et</button></div>'+
       '<div class="hint">Eyni mal başqa rəfdə də varsa, yenə oxudub sayını yazın — üstünə gələcək.</div></div>'+
-      '<h3>Bu sayımda · '+m.size+'</h3>'+(m.size ? '<div class="irows">'+[...m.entries()].sort((a,b)=>pname(a[0]).localeCompare(pname(b[0]))).map(([pid,q])=>'<div class="irow"><div class="in pn"><span><b>'+esc(pname(pid))+'</b> <span class="mono">'+fmtN(q)+' '+esc(unitOf(pid))+'</span></span><button class="sm badb" data-skdel="'+pid+'">Sil</button></div></div>').join("")+'</div>' : '<div class="empty">Hələ mal yazılmayıb</div>')+
+      '<h3>Bu sayımda · '+m.size+'</h3>'+(m.size ? '<div class="irows">'+[...m.entries()].sort((a,b)=>pname(a[0]).localeCompare(pname(b[0]))).map(([pid,q])=>'<div class="irow skr"><span class="skn">'+esc(pname(pid))+'</span><span class="skq"><b>'+fmtN(q)+'</b> '+esc(unitOf(pid))+' <button class="sm badb" data-skdel="'+pid+'">Sil</button></span></div>').join("")+'</div>' : '<div class="empty">Hələ mal yazılmayıb</div>')+
       '<div class="row wrap"><button class="pri big" data-skend="1">✓ Sayımı bitir</button><button class="sm badb" data-skcancel="1">Sayımı ləğv et</button></div>';
   } else h += '<button class="pri big" data-sknew="1">➕ Yeni sayım başlat</button><div class="hint">Barkodla və ya adla malları sayın; bitirəndə cari stok yenilənir və əvvəlki sayımla fərq göstərilir.</div>';
   h += skPrev ? '<div class="card"><div class="lbl">📋 Exceldən gələn · '+skPrev.length+' mal'+(skPrev.filter(r=>!r.pid).length ? ' · <b>'+skPrev.filter(r=>!r.pid).length+' yeni</b> (kataloqa əlavə olunacaq)' : '')+'</div><div class="irows">'+

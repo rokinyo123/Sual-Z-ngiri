@@ -292,3 +292,5 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Each row of the current stock shows the product's learned barcodes (`codesOf`) and a "📷 Barkod" / "📷 +" button (`data-skbc=pid`).
 - It opens `scanOpen` with the new `ctx.onCode(code, oldPid)` mode (`scanGot` calls it before any pid lookup): the scanned (or typed) code is bound to that product with `bcTeach` and kept in `bc-*` meta. A code that belonged to another product is moved, with a toast saying so.
 - Stock Excel export now has a "Barkod" column.
+
+## v129 — stock rows: name left, qty right (`.skr` grid), barcode line under the name. Same layout in the open-count list.
