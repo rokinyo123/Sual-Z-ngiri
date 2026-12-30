@@ -287,3 +287,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - 📋 Exceldən yapışdır: paste rows copied from Excel/1C (Ctrl+C → Ctrl+V). `skParse`: tab-separated (or `;`/2+ spaces), finds name, first number = qty, 8–14 digit cell = barcode, a short text = unit; header and empty rows are skipped; duplicates summed. Preview marks "yeni" items (they are added to the catalog on import). With no open count, the import creates and finishes a count at once (`src:"excel"`); with an open count, the rows are added to it.
 - Ids/attrs use the `sk*` prefix (`st*` clashes with the stop section).
 - Next stages (not built): movements to production departments/tables deducting from stock; paper slip / invoice photo reading (needs an Anthropic API key in Supabase secrets — owner said "later").
+
+## v128 — barcode slot per item in Cari stok
+- Each row of the current stock shows the product's learned barcodes (`codesOf`) and a "📷 Barkod" / "📷 +" button (`data-skbc=pid`).
+- It opens `scanOpen` with the new `ctx.onCode(code, oldPid)` mode (`scanGot` calls it before any pid lookup): the scanned (or typed) code is bound to that product with `bcTeach` and kept in `bc-*` meta. A code that belonged to another product is moved, with a toast saying so.
+- Stock Excel export now has a "Barkod" column.
