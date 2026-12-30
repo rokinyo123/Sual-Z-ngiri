@@ -325,6 +325,7 @@ span.thumb.empty{cursor:default}
 .scan .sbar{display:flex;gap:8px;align-items:center}.scan .sbar input{flex:1}
 .scan .smsg{font-size:15px;line-height:1.4}.scan .scands{display:flex;flex-direction:column;gap:6px}
 .scan .scands button{text-align:left;justify-content:flex-start}
+.skbc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.skbc .sm{padding:4px 10px}
 .flash{animation:flash 1.6s ease-out 2}@keyframes flash{0%{box-shadow:0 0 0 4px #E8833A}100%{box-shadow:0 0 0 0 transparent}}
 .zoom{position:fixed;inset:0;z-index:30;background:rgba(20,10,4,.82);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .zoom[hidden]{display:none}
@@ -2736,7 +2737,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v127 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v128 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3401,6 +3402,7 @@ function scanGot(code){
   scanStop(); try { navigator.vibrate && navigator.vibrate(80); } catch(e){}
   const v = $("scanV"); if (v) v.hidden = true;
   const pid = pidByCode(code), ctx = scanCtx;
+  if (ctx.onCode){ ctx.onCode(code, pid); return scanClose(); }   // v128: barkodu konkret mala bağla
   if (pid && ctx.onPid(pid, code) !== false){ toast("📷 "+pname(pid)+" — miqdarı yazın"); return scanClose(); }
   // tanınmır və ya bu siyahıda yoxdur → hansı mal olduğunu soruş (öyrət / düzəlt)
   const msg = pid ? 'Bu barkod <b>'+esc(pname(pid))+'</b> malına bağlıdır, amma bu siyahıda yoxdur. Səhv bağlanıbsa, düzgün malı seçin:' : 'Barkod <b class="mono">'+esc(code)+'</b> hələ tanınmır. <b>Bu hansı maldır?</b> Bir dəfə seçin — sonra hər dəfə özü tanıyacaq.';
@@ -3461,8 +3463,8 @@ function stAddLine(pid, qty){
 function stExcel(c){
   if (!window.XLSX) return toast("Excel yüklənmədi — internetə baxın və 🔄 basın");
   const prev = cntDone().find(x=>String(x.doneAt) < String(c.doneAt||"9")), pm = prev ? cntSum(prev) : new Map(), m = cntSum(c);
-  const rows = [...m.entries()].map(([pid,q])=>({ "Mal": pname(pid), "Say": q, "Vahid": unitOf(pid), ...(prev ? { "Əvvəlki sayım": pm.get(pid)||0, "Fərq": +(q-(pm.get(pid)||0)).toFixed(3) } : {}) })).sort((a,b)=>a["Mal"].localeCompare(b["Mal"]));
-  const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(rows); ws["!cols"] = [{wch:34},{wch:10},{wch:8},{wch:14},{wch:10}];
+  const rows = [...m.entries()].map(([pid,q])=>({ "Mal": pname(pid), "Barkod": codesOf(pid).join(", "), "Say": q, "Vahid": unitOf(pid), ...(prev ? { "Əvvəlki sayım": pm.get(pid)||0, "Fərq": +(q-(pm.get(pid)||0)).toFixed(3) } : {}) })).sort((a,b)=>a["Mal"].localeCompare(b["Mal"]));
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(rows); ws["!cols"] = [{wch:34},{wch:16},{wch:10},{wch:8},{wch:14},{wch:10}];
   XLSX.utils.book_append_sheet(wb, ws, "Sayım"); XLSX.writeFile(wb, "Sayim_"+ST_WH+"_"+String(c.doneAt||c.at).slice(0,10)+".xlsx");
 }
 function stAct(d, t){
@@ -3486,6 +3488,10 @@ function stAct(d, t){
     const n = skPrev.length; skPrev = null;
     if (fresh){ c.status = "done"; c.doneAt = now; c.doneBy = role; }
     save(); render(); toast(fresh ? n+" mal Exceldən stoka yazıldı" : n+" mal açıq sayıma əlavə olundu"); return true; }
+  if (d.skbc){ const pid = Number(d.skbc);
+    scanOpen({ title:"Barkod · "+pname(pid), cands:[], onCode:(code, old)=>{
+      if (old && Number(old)===pid) return toast("Bu barkod artıq "+pname(pid)+" malındadır");
+      bcTeach(code, pid); toast(old ? "Barkod "+pname(old)+" malından götürülüb "+pname(pid)+" malına bağlandı" : "📷 Barkod yadda saxlandı: "+pname(pid)); render(); } }); return true; }
   if (d.skxls){ const c = cntList().find(x=>x.id===d.skxls); if (c) stExcel(c); return true; }
   return false;
 }
@@ -3498,9 +3504,10 @@ function bindStock(){
 function vStock(){
   if (!adminView()) return '<div class="empty">Bu bölmə yalnız Admin üçündür</div>';
   const c = cntOpen(), done = cntDone(), last = done[0], prev = done[1];
-  const tbl = (m, pm, filt) => { const rows = [...m.entries()].filter(([pid])=>!filt || pname(pid).toLowerCase().includes(filt)).sort((a,b)=>pname(a[0]).localeCompare(pname(b[0])));
+  const bcCell = pid => { const cs = codesOf(pid); return '<span class="skbc">'+cs.map(c=>'<span class="mono meta">'+esc(c)+'</span>').join(" ")+'<button class="sm" data-skbc="'+pid+'">📷 '+(cs.length?'+':'Barkod')+'</button></span>'; };
+  const tbl = (m, pm, filt, bc) => { const rows = [...m.entries()].filter(([pid])=>!filt || pname(pid).toLowerCase().includes(filt)).sort((a,b)=>pname(a[0]).localeCompare(pname(b[0])));
     return rows.length ? '<div class="irows">'+rows.map(([pid,q])=>{ const d = pm ? +(q-(pm.get(pid)||0)).toFixed(3) : null;
-      return '<div class="irow"><div class="in pn"><span><b>'+esc(pname(pid))+'</b></span><span class="mono"><b>'+fmtN(q)+'</b> '+esc(unitOf(pid))+(d ? ' <span class="pill '+(d>0?"p-ok":"p-bad")+'">'+(d>0?"+":"")+fmtN(d)+'</span>' : '')+'</span></div></div>'; }).join("")+'</div>' : '<div class="empty">Mal yoxdur</div>'; };
+      return '<div class="irow"><div class="in pn"><span><b>'+esc(pname(pid))+'</b></span><span class="mono"><b>'+fmtN(q)+'</b> '+esc(unitOf(pid))+(d ? ' <span class="pill '+(d>0?"p-ok":"p-bad")+'">'+(d>0?"+":"")+fmtN(d)+'</span>' : '')+'</span></div>'+(bc?bcCell(pid):'')+'</div>'; }).join("")+'</div>' : '<div class="empty">Mal yoxdur</div>'; };
   let h = '<h2>📦 Anbar stoku · '+ST_WH+'</h2>';
   if (c){
     const m = cntSum(c), sel = stPid ? '<div class="spn">📷 <b>'+esc(pname(stPid))+'</b> <button class="sm linkb" data-skclr="1">dəyiş</button></div>' : "";
@@ -3521,7 +3528,7 @@ function vStock(){
   if (last){
     const m = cntSum(last), pm = prev ? cntSum(prev) : null;
     h += '<h2>Cari stok <span class="cnt">'+m.size+'</span></h2><div class="meta">Son sayım: <b>'+shortT(new Date(last.doneAt))+'</b>'+(last.src==="excel"?' · Exceldən':'')+(prev?' · fərq '+shortT(new Date(prev.doneAt))+' sayımına görə':'')+'</div>'+
-      '<input id="skQry" type="search" placeholder="🔍 Stokda axtar" value="'+esc(stQry)+'">'+tbl(m, pm, stQry.trim().toLowerCase())+
+      '<input id="skQry" type="search" placeholder="🔍 Stokda axtar" value="'+esc(stQry)+'">'+tbl(m, pm, stQry.trim().toLowerCase(), true)+
       '<button class="sm" data-skxls="'+last.id+'">📥 Excel-ə yüklə</button>';
   }
   if (done.length > 1) h += '<h3>Əvvəlki sayımlar</h3>'+done.slice(1,30).map((x,k)=>{ const m = cntSum(x), pm = done[k+2] ? cntSum(done[k+2]) : null;
