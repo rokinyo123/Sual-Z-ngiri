@@ -278,3 +278,12 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Qəbulda (“📷 Barkodla qəbul”: sifarişin qəbul qutusu və 🏭 Firma üzrə qəbul): `scanOpen` — kamera (Android: `BarcodeDetector`; iPhone: ZXing `@zxing/library@0.21.3` jsdelivr-dən lazım olanda), Bluetooth oxuyucu / əl ilə yazmaq sahəsi. Tanınan barkod → həmin malın “gələn” sahəsi fokuslanır (miqdarı anbardar yazır). Tanınmayan və ya bu siyahıda olmayan → “Bu hansı maldır?” (sifarişin malları + kataloqda axtarış) → `bcTeach` öyrənir/düzəldir.
 - “📷 Öyrədilmiş barkodlar” (Mal izləmə və Kataloq səhifələrində): siyahı və “Sil” (səhv bağlanan). Test: `tests/v126.js` (əl ilə yazma yolu; kamera brauzerdə sınanmır). v104/v106 bazar günləri tarixə görə düşür (əvvəldən).
 - Növbəti: 2-ci mərhələ — Anbar qalığı (başlanğıc sayım, 📤 Çıxış, Qalıq səhifəsi).
+
+## v127 — 📦 Anbar stoku (sayım), yalnız Admin
+- New tab `stock` ("📦 Anbar stoku"), only in the Admin BY list; `vStock()` also guards with `adminView()`.
+- Data: meta `cnt-<id>` → `S.cnts = [{id, wh:"Anbar", at, by, status:"open"|"done", doneAt, doneBy, src?:"excel", deleted?, lines:[{pid, qty, at, by, src?}]}]`.
+- Flow: "➕ Yeni sayım başlat" → "📷 Barkod oxut" (scanOpen with `allowNew`: an unknown code can create a catalog product by the typed name, `data-bcnew`) or type the name (datalist; a new name → `ensureProd`) → qty → "+ Əlavə et". The same product added again is summed (`cntSum`). "✓ Sayımı bitir" → becomes the current stock.
+- Current stock = the latest finished count; the diff vs the previous count is shown per item (+/−); older counts are listed; Excel export (`stExcel`).
+- 📋 Exceldən yapışdır: paste rows copied from Excel/1C (Ctrl+C → Ctrl+V). `skParse`: tab-separated (or `;`/2+ spaces), finds name, first number = qty, 8–14 digit cell = barcode, a short text = unit; header and empty rows are skipped; duplicates summed. Preview marks "yeni" items (they are added to the catalog on import). With no open count, the import creates and finishes a count at once (`src:"excel"`); with an open count, the rows are added to it.
+- Ids/attrs use the `sk*` prefix (`st*` clashes with the stop section).
+- Next stages (not built): movements to production departments/tables deducting from stock; paper slip / invoice photo reading (needs an Anthropic API key in Supabase secrets — owner said "later").
