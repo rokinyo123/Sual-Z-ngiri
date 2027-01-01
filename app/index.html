@@ -325,6 +325,9 @@ span.thumb.empty{cursor:default}
 .scan .sbar{display:flex;gap:8px;align-items:center}.scan .sbar input{flex:1}
 .scan .smsg{font-size:15px;line-height:1.4}.scan .scands{display:flex;flex-direction:column;gap:6px}
 .scan .scands button{text-align:left;justify-content:flex-start}
+.ckrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ck.late{border-color:var(--bad,#d33)}.ckd{margin:4px 0}.ckimg{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:6px 0;object-fit:cover}
+.ckw{margin:6px 0 6px 18px;padding:0}.ckw li{margin:2px 0}.ckn{margin:4px 0}.ckc{margin:8px 0;padding:8px;border-radius:9px;background:var(--surface2,rgba(127,127,127,.08))}
+.ckm label{display:flex;flex-direction:column;font-size:.85em;gap:2px}.ckm input{width:110px}.ckneed{padding:6px 0;border-top:1px solid var(--line)}.ckneed.got{opacity:.65}.ckneed{flex-wrap:nowrap}.ckneed>span{flex:1;min-width:0}
 .skr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.skn{font-weight:700;min-width:0;overflow-wrap:anywhere}.skq{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .skbc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.skbc .sm{padding:3px 10px;font-size:.85em}.skbc .mono{font-size:.85em}
 .flash{animation:flash 1.6s ease-out 2}@keyframes flash{0%{box-shadow:0 0 0 4px #E8833A}100%{box-shadow:0 0 0 0 transparent}}
@@ -656,7 +659,7 @@ tr.lr-ok td:first-child{box-shadow:inset 3px 0 var(--ok)} tr.lr-warn td:first-ch
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ===================== Əsas siyahılar =====================
-const DEPTS = ["Anbar","Anbar (İnqilab)","Satınalma","Keyfiyyət","Texnoloq","İstehsalat","Çeşidləmə","Rəhbərlik","Admin"];
+const DEPTS = ["Anbar","Anbar (İnqilab)","Satınalma","Keyfiyyət","Texnoloq","İstehsalat","Çeşidləmə","Xüsusi tort","Rəhbərlik","Admin"];
 const GONE_DEPTS = ["Satış","Üzeyir","Elçin"];   // v125: sahibin qərarı — bu şöbələr proqramdan çıxarıldı (köhnə məlumatları qalır, giriş bağlıdır)
 // Gündəlik malları (Sədərək, meyvə, salat) Satınalma Təchizatçıya verir. Təchizatçı proqrama yazmır:
 // nə gəldiyini, nə gəlmədiyini Anbar qeyd edir, Keyfiyyət yoxlayır, gəlməyənə Satınalma cavab verir.
@@ -820,7 +823,8 @@ const Cloud = (() => {
     (S.rets||[]).forEach(x=>out.push(["meta", "rt-"+x.id, x]));
     (S.chats||[]).forEach(x=>out.push(["meta", "ch-"+x.id, x]));
     (S.bcs||[]).forEach(x=>out.push(["meta", "bc-"+x.id, x]));   // v126: barkod → mal
-    (S.cnts||[]).forEach(x=>out.push(["meta", "cnt-"+x.id, x]));   // v127: 📦 Anbar stoku — sayımlar
+    (S.cnts||[]).forEach(x=>out.push(["meta", "cnt-"+x.id, x]));
+    (S.cakes||[]).forEach(x=>out.push(["meta", "cake-"+x.id, x]));   // v130: 🎂 saytdan gələn xüsusi tort sifarişləri   // v127: 📦 Anbar stoku — sayımlar
     out.push(["meta","firms",{ firms:S.firms }], ["meta","reports",{ reports:S.reports||{} }], ["meta","catalog",{ catalogV:S.catalogV||0 }]);
     return out;
   }
@@ -860,6 +864,7 @@ const Cloud = (() => {
     else if (row.id.startsWith("ch-")) put(S.chats = S.chats||[], d, x=>"ch-"+x.id===row.id);
     else if (row.id.startsWith("bc-")) put(S.bcs = S.bcs||[], d, x=>"bc-"+x.id===row.id);
     else if (row.id.startsWith("cnt-")) put(S.cnts = S.cnts||[], d, x=>"cnt-"+x.id===row.id);
+    else if (row.id.startsWith("cake-")) put(S.cakes = S.cakes||[], d, x=>"cake-"+x.id===row.id);
     else if (row.id==="firms") S.firms = d.firms||[];
     else if (row.id==="reports") S.reports = d.reports||{};
     else if (row.id==="catalog") S.catalogV = d.catalogV;
@@ -923,7 +928,7 @@ const Cloud = (() => {
   function net(t){ const el = $("net"); if (el){ el.textContent = t; el.title = t==="✓" ? "Bazaya yazıldı" : t==="⚠" ? "İnternet yoxdur — sonra göndəriləcək" : "Göndərilir…"; } }
   function out(msg){ C.sess = null; C.me = null; keepSess(); loginView(msg); throw new Error("stop"); }
   // Giriş siyahısı: şöbə adı → istifadəçi adı (Supabase-də <ad>@almond.local)
-  const LOGINS = [["anbar","Anbar"],["inqilab","Anbar (İnqilab)"],["satinalma","Satınalma"],["keyfiyyet","Keyfiyyət"],["texnoloq","Texnoloq"],["rehberlik","Rəhbərlik"],["istehsalat","İstehsalat"],["cesidleme","Çeşidləmə"],["admin","Admin"]];
+  const LOGINS = [["anbar","Anbar"],["inqilab","Anbar (İnqilab)"],["satinalma","Satınalma"],["keyfiyyet","Keyfiyyət"],["texnoloq","Texnoloq"],["rehberlik","Rəhbərlik"],["istehsalat","İstehsalat"],["cesidleme","Çeşidləmə"],["tort","Xüsusi tort"],["admin","Admin"]];
   const lastLogin = () => { try { return localStorage.getItem("almond-last-login") || ""; } catch(e){ return ""; } };
   // "Parolu yadda saxla": işarələnibsə, uğurlu girişdən sonra şöbənin parolu YALNIZ bu cihazın brauzerində saxlanır;
   // işarəni götürəndə dərhal silinir. Parol səhv çıxsa da silinir.
@@ -1530,11 +1535,12 @@ function myWork(){
 function tabsFor(r){
   // Hər şöbə yalnız öz işinə lazım olan bölmələri görür; Rəhbərlik və Admin hamısını
   const T = { home:["🏠","Bu gün"], new:["➕","Sifariş"], orders:["📦","Sifarişlər"], buy:["🛒","Satınalma"], qc:["🔍","Keyfiyyət"],
-    days:["🚚","Gələcək mallar"], stock:["📦","Anbar stoku"], ledger:["📊","Mal izləmə"], xam:["🧪","Xammallar"], res:["⛔","Gəlməyənlər"], prob:["⚠","Problemlər"], ret:["↩","Qaytarma"], wk:["📅","Həftə yekunu"], arch:["📊","Statistika"], catalog:["📚","Kataloq"], tasks:["📝","Tapşırıqlar"], tcal:["📅","Təqvim"], meet:["📋","İclaslar"], qa:["🛡","Aktlar"], exp:["💰","Hesabat"] };
+    days:["🚚","Gələcək mallar"], stock:["📦","Anbar stoku"], cake:["🎂","Tort sifarişləri"], cakebuy:["🎂","Tortlar üçün"], ledger:["📊","Mal izləmə"], xam:["🧪","Xammallar"], res:["⛔","Gəlməyənlər"], prob:["⚠","Problemlər"], ret:["↩","Qaytarma"], wk:["📅","Həftə yekunu"], arch:["📊","Statistika"], catalog:["📚","Kataloq"], tasks:["📝","Tapşırıqlar"], tcal:["📅","Təqvim"], meet:["📋","İclaslar"], qa:["🛡","Aktlar"], exp:["💰","Hesabat"] };
   const BY = {
-    "Anbar":           ["home","new","orders","ret","wk","ledger","xam","days","qa"],
+    "Anbar":           ["home","new","orders","ret","wk","ledger","xam","days","qa","cakebuy"],
     "Anbar (İnqilab)": ["home","new","orders","ret","wk","ledger","xam","days","qa"],
-    "Satınalma":       ["home","buy","new","ret","wk","qa","orders","ledger","xam","days","prob","catalog"],
+    "Satınalma":       ["home","buy","cakebuy","new","ret","wk","qa","orders","ledger","xam","days","prob","catalog"],
+    "Xüsusi tort":     ["cake","cakebuy","new","orders"],
     "Keyfiyyət":       ["home","qc","new","qa","orders","wk","days"],
     "Texnoloq":        ["home","xam","new","orders","wk","days"],
     "Satış":           ["tasks","tcal","home","new","orders","wk"],
@@ -1543,7 +1549,7 @@ function tabsFor(r){
     "İstehsalat":      ["home","new","orders","wk","exp"],
     "Çeşidləmə":       ["home","new","orders","wk","exp"],
     "Rəhbərlik":       ["home","meet","tasks","qa","ret","wk","orders","ledger","xam","buy","qc","days","res","prob","arch"],
-    "Admin":           ["home","stock","meet","qa","ret","wk","orders","ledger","xam","buy","qc","days","res","prob","arch","catalog"],
+    "Admin":           ["home","stock","cake","cakebuy","meet","qa","ret","wk","orders","ledger","xam","buy","qc","days","res","prob","arch","catalog"],
   };
   return (BY[r] || ["home","orders","days"]).map(k=>[k, T[k][0], T[k][1]]);
 }
@@ -1643,9 +1649,10 @@ function render(){
   noorderFix(); arrSplitFix(); autoWeekClose(); rtHeal(); partDoneFix(); autoMissing(); stuckSignals(); qcSignals(); taskSignals(); meetSignals(); qaSignals(); rtSignals(); expirySignals(); reportSignals(); pushNotify(); dlDone = false;
   document.documentElement.style.setProperty("--dc", DEPT_C[role] || DEPT_C.Anbar);
   renderTabs();
-  $("main").innerHTML = { home:vHome, notif:vNotif, firm:vFirm, ledger:vLedger, xam:vXam, qc:vQc, buy:vBuy, prob:vProb, orders:vOrders, new:vNew, days:vDays, catalog:vCatalog, res:vRes, arch:vArch, tasks:vTasks, tcal:vTcal, meet:vMeet, stock:vStock, qa:vQa, ret:vRet, exp:vExp, chat:vChat, wk:vWeek }[tab]();
+  $("main").innerHTML = { home:vHome, notif:vNotif, firm:vFirm, ledger:vLedger, xam:vXam, qc:vQc, buy:vBuy, prob:vProb, orders:vOrders, new:vNew, days:vDays, catalog:vCatalog, res:vRes, arch:vArch, tasks:vTasks, tcal:vTcal, meet:vMeet, stock:vStock, cake:vCake, cakebuy:vCakeBuy, qa:vQa, ret:vRet, exp:vExp, chat:vChat, wk:vWeek }[tab]();
   if (tab==="new" && role!=="Satınalma") bindNew();
   if (tab==="stock") bindStock();
+  if (tab==="cake"){ const q = $("ckQ"); if (q) q.oninput = e => { ckQ = e.target.value; clearTimeout(window.__ck); window.__ck = setTimeout(()=>{ render(); const x = $("ckQ"); if (x){ x.focus(); x.setSelectionRange(x.value.length,x.value.length); } },300); }; }
   if ($("qPhoto")) $("qPhoto").onchange = async e => { const f = e.target.files[0]; if (!f) return; const [sm] = await shrink2(f, 1280, 1280); if (!sm) return toast("Şəkli oxumaq olmadı"); qDraft.photo = sm; render(); };
   if ($("chPhoto")) $("chPhoto").onchange = async e => { const f = e.target.files[0]; if (!f) return; const [sm] = await shrink2(f, 1280, 1280); if (!sm) return toast("Şəkli oxumaq olmadı"); chDraft.photo = sm; render(); };
   if (tab==="chat" && chRoom){ chMarkRead(chRoom); const L = $("chlist"); if (L) L.scrollTop = L.scrollHeight; }
@@ -2738,7 +2745,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v129 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v130 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3423,6 +3430,92 @@ function bcBlock(){
   return '<details class="dcard"><summary><span class="dn">📷 Öyrədilmiş barkodlar</span><span class="pill p-mute">'+L.length+'</span></summary>'+
     '<div class="irows">'+L.slice().sort((a,b)=>pname(a.pid).localeCompare(pname(b.pid))).map(b=>'<div class="irow"><div class="in pn"><span><b>'+esc(pname(b.pid))+'</b> <span class="mono meta">'+esc(b.code)+'</span></span><button class="sm badb" data-bcdel="'+esc(b.code)+'">Sil</button></div><div class="rmeta">öyrədən: '+esc(b.by||"")+(b.at?' · '+shortT(new Date(b.at)):"")+'</div></div>').join("")+'</div>'+
     '<div class="hint">Səhv bağlanan barkodu silin — növbəti oxudanda yenidən soruşulacaq.</div></details>';
+}
+// ===================== 🎂 Xüsusi tort (v130) =====================
+// Sayt (almond-experience) sifarişi WhatsApp-a göndərəndə eyni anda bazaya da yazır: meta cake-<saytdakı №> = { id, site:{...}, status, beh, price, buy }.
+// site: { no, at, date, time, delivery, address, name, phone, note, what[], link, photo, total, sure, kg, shape, tiers, laser, laserMat, tops[], text, number, deposit? }
+// Müştərinin adı/nömrəsi/behi yalnız Xüsusi tort və Admin ekranında görünür. Satınalma/Anbar tarix üzrə yalnız lazım olanları görür.
+const CK_ST = [["new","Yeni","p-warn"],["ok","Qəbul edildi","p-ok"],["work","Hazırlanır","p-ok"],["ready","Hazır","p-ok"],["done","Təhvil verildi","p-mute"],["cancel","Ləğv edildi","p-bad"]];
+const ckSt = k => CK_ST.find(x=>x[0]===k) || CK_ST[0];
+let ckF = "act", ckQ = "";
+const cakeList = () => (S.cakes||[]).filter(c=>c && c.site && !c.deleted);
+const ckSeeCust = () => role==="Xüsusi tort" || adminView();
+const ckDep = c => c.beh!=null && c.beh!=="" ? num(c.beh) : (num(c.site.deposit)||0);
+const ckPrice = c => c.price!=null && c.price!=="" ? num(c.price) : (c.site.sure ? num(c.site.total) : 0);
+const ckDay = d => { const n = daysTo(d); return n===0 ? "Bu gün" : n===1 ? "Sabah" : n===-1 ? "Dünən" : n<0 ? Math.abs(n)+" gün keçib" : n+" gün sonra"; };
+// Satınalma üçün: lazer kəsim + üst bəzək + rəqəm
+function ckNeeds(c){
+  const s = c.site, out = [];
+  if (s.laser) out.push(["laser", "Lazer kəsim: “"+s.laser+"”"+(s.laserMat?" ("+s.laserMat+")":"")]);
+  (s.tops||[]).forEach(t=>out.push(["top-"+t, "Üst bəzək: "+t]));
+  if (s.number) out.push(["number", "Rəqəm: "+s.number]);
+  return out;
+}
+function ckAct(d, t){
+  if (d.ckf){ ckF = d.ckf; render(); return true; }
+  if (d.ckst){ const [id, st] = d.ckst.split("|"), c = cakeList().find(x=>String(x.id)===id); if (!c) return true;
+    const go = ()=>{ c.status = st; (c.log = c.log||[]).push({ st, by:role, at:new Date().toISOString() }); save(); render(); toast("#"+c.id+" · "+ckSt(st)[1]); };
+    st==="cancel" ? sure(t, go) : go(); return true; }
+  if (d.ckbuy){ const [id, k] = d.ckbuy.split("|"), c = cakeList().find(x=>String(x.id)===id); if (!c) return true;
+    c.buy = c.buy||{}; if (c.buy[k]) delete c.buy[k]; else c.buy[k] = { by:role, at:new Date().toISOString() }; save(); render(); return true; }
+  if (d.cksave){ const c = cakeList().find(x=>String(x.id)===d.cksave); if (!c) return true;
+    const b = $("ckb-"+c.id), pr = $("ckp-"+c.id), m = $("ckm-"+c.id);
+    if (b) c.beh = b.value.trim()==="" ? null : num(b.value); if (pr) c.price = pr.value.trim()==="" ? null : num(pr.value); if (m) c.memo = m.value.trim();
+    save(); render(); toast("#"+c.id+" yadda saxlandı"); return true; }
+  return false;
+}
+function ckCard(c){
+  const s = c.site, st = ckSt(c.status), late = c.status!=="done" && c.status!=="cancel" && daysTo(s.date)<0, cust = ckSeeCust();
+  const needs = ckNeeds(c), price = ckPrice(c), dep = ckDep(c);
+  const nxt = { new:"ok", ok:"work", work:"ready", ready:"done" }[c.status||"new"];
+  return '<div class="card ck'+(late?' late':'')+'"><div class="ckrow"><b>🎂 #'+esc(s.no)+'</b><span class="pill '+st[2]+'">'+st[1]+'</span></div>'+
+    '<div class="ckd"><b>📅 '+fmtD(s.date)+(s.time?' · '+esc(s.time):'')+'</b> <span class="pill '+(daysTo(s.date)<=1?'p-warn':'p-mute')+'">'+ckDay(s.date)+'</span>'+(s.delivery?' · 🚚 Çatdırılma':' · 🏪 Özü götürəcək')+'</div>'+
+    (s.photo ? '<a href="'+esc(s.photo)+'" target="_blank" rel="noopener"><img class="ckimg" src="'+esc(s.photo)+'" alt="Müştərinin şəkli" loading="lazy"></a>' : '')+
+    '<ul class="ckw">'+(s.what||[]).map(l=>'<li>'+esc(l)+'</li>').join("")+'</ul>'+
+    (s.note ? '<div class="ckn">📝 '+esc(s.note)+'</div>' : '')+
+    (s.link ? '<a class="sm linkb" href="'+esc(s.link)+'" target="_blank" rel="noopener">🧊 3D dizaynı aç</a>' : '')+
+    (needs.length ? '<div class="meta">Satınalma: '+needs.map(([k,l])=>(c.buy&&c.buy[k]?'✅ ':'⏳ ')+esc(l)).join(" · ")+'</div>' : '')+
+    (cust ? '<div class="ckc">👤 <b>'+esc(s.name||"")+'</b> · <a href="tel:'+esc(String(s.phone||"").replace(/[^+\d]/g,""))+'">'+esc(s.phone||"")+'</a>'+
+        (s.phone ? ' · <a href="https://wa.me/'+esc(String(s.phone).replace(/\D/g,""))+'" target="_blank" rel="noopener">WhatsApp</a>' : '')+
+        (s.delivery && s.address ? '<div>📍 '+esc(s.address)+'</div>' : '')+'</div>'+
+      '<div class="row wrap ckm"><label>Yekun qiymət <input id="ckp-'+c.id+'" inputmode="decimal" value="'+(c.price!=null&&c.price!==""?esc(c.price):"")+'" placeholder="'+(s.total?fmtN(s.total)+(s.sure?"":" (təxmini)"):"")+'"></label>'+
+        '<label>Beh <input id="ckb-'+c.id+'" inputmode="decimal" value="'+(c.beh!=null&&c.beh!==""?esc(c.beh):(s.deposit?esc(s.deposit):""))+'" placeholder="0"></label>'+
+        '<span class="meta">Qalıq: <b>'+(price ? fmtN(Math.max(0, +(price-dep).toFixed(2)))+' ₼' : '—')+'</b></span></div>'+
+      '<input id="ckm-'+c.id+'" value="'+esc(c.memo||"")+'" placeholder="Öz qeydiniz (müştəri görmür)"><button class="sm" data-cksave="'+c.id+'">💾 Yadda saxla</button>'+
+      '<div class="row wrap">'+(nxt ? '<button class="okb" data-ckst="'+c.id+'|'+nxt+'">→ '+ckSt(nxt)[1]+'</button>' : '')+
+        (c.status!=="cancel" && c.status!=="done" ? '<button class="sm badb" data-ckst="'+c.id+'|cancel">Ləğv et</button>' : '')+
+        (c.status==="cancel" || c.status==="done" ? '<button class="sm" data-ckst="'+c.id+'|ok">↺ Geri aç</button>' : '')+'</div>'
+      : '')+
+    '</div>';
+}
+function vCake(){
+  const all = cakeList(), act = all.filter(c=>c.status!=="done" && c.status!=="cancel");
+  const F = { act:["Aktiv", act], new:["Yeni", all.filter(c=>(c.status||"new")==="new")], today:["Bu gün", act.filter(c=>c.site.date===today())], tom:["Sabah", act.filter(c=>c.site.date===plusDays(1))], done:["Təhvil / ləğv", all.filter(c=>c.status==="done"||c.status==="cancel")] };
+  const q = ckQ.trim().toLowerCase();
+  let list = F[ckF] ? F[ckF][1] : act;
+  if (q) list = all.filter(c=>[c.site.no,c.site.name,c.site.phone,c.site.laser,(c.site.what||[]).join(" ")].join(" ").toLowerCase().includes(q));
+  list = list.slice().sort((a,b)=>ckF==="done" ? String(b.site.date).localeCompare(a.site.date) : (String(a.site.date)+a.site.time).localeCompare(String(b.site.date)+b.site.time));
+  return '<h2>🎂 Xüsusi tort sifarişləri</h2>'+
+    '<div class="chips">'+Object.entries(F).map(([k,[l,a]])=>'<button class="ic'+(ckF===k?' on':'')+'" data-ckf="'+k+'">'+l+' <b>'+a.length+'</b></button>').join("")+'</div>'+
+    '<input id="ckQ" type="search" placeholder="🔍 № , ad, nömrə, lazer adı" value="'+esc(ckQ)+'">'+
+    (list.length ? list.map(ckCard).join("") : '<div class="empty">'+(all.length ? 'Bu siyahıda sifariş yoxdur' : 'Hələ saytdan sifariş gəlməyib. Müştəri saytda “WhatsApp ilə sifariş et” basanda sifariş burada avtomatik görünəcək.')+'</div>');
+}
+// Satınalma / Anbar: tarix üzrə — hansı gün hansı tort, nə lazımdır (müştəri məlumatı yoxdur)
+function vCakeBuy(){
+  const canMark = role==="Satınalma" || adminView();
+  const list = cakeList().filter(c=>c.status!=="done" && c.status!=="cancel" && ckNeeds(c).length && (daysTo(c.site.date)>=-1 || ckNeeds(c).some(([k])=>!(c.buy&&c.buy[k]))))
+    .sort((a,b)=>(String(a.site.date)+a.site.time).localeCompare(String(b.site.date)+b.site.time));
+  const days = [...new Set(list.map(c=>c.site.date))];
+  const left = list.reduce((n,c)=>n+ckNeeds(c).filter(([k])=>!(c.buy&&c.buy[k])).length, 0);
+  return '<h2>🎂 Tortlar üçün lazım olanlar</h2><div class="hint">Lazer kəsim, üst bəzək və rəqəm — tortun gününün səhəri və ya 1 gün əvvəl alınır. '+(canMark?'Aldıqca “✓ Alındı” basın.':'')+'</div>'+
+    (left ? '<div class="meta">Alınmalı: <b>'+left+'</b></div>' : '')+
+    (days.length ? days.map(d=>'<h3>📅 '+fmtD(d)+' · '+ckDay(d)+'</h3>'+list.filter(c=>c.site.date===d).map(c=>{
+      const s = c.site;
+      return '<div class="card"><div class="ckrow"><b>🎂 #'+esc(s.no)+(s.time?' · '+esc(s.time):'')+'</b><span class="meta">'+esc([s.kg?s.kg+" kq":"", s.shape||""].filter(Boolean).join(" · "))+'</span></div>'+
+        ckNeeds(c).map(([k,l])=>{ const b = c.buy&&c.buy[k]; return '<div class="ckrow ckneed'+(b?' got':'')+'"><span>'+(b?'✅ ':'⏳ ')+esc(l)+(b?' <span class="meta">'+esc(b.by)+' · '+shortT(new Date(b.at))+'</span>':'')+'</span>'+
+          (canMark ? '<button class="sm'+(b?'':' okb')+'" data-ckbuy="'+c.id+'|'+esc(k)+'">'+(b?'↺':'✓ Alındı')+'</button>' : '')+'</div>'; }).join("")+
+        (s.link ? '<a class="sm linkb" href="'+esc(s.link)+'" target="_blank" rel="noopener">🧊 3D dizayn</a>' : '')+'</div>';
+    }).join("")).join("") : '<div class="empty">Yaxın günlərdə tortlar üçün alınmalı bir şey yoxdur</div>');
 }
 // ===================== 📦 Anbar stoku · sayım (v127, yalnız Admin) =====================
 // Sayım: barkodu oxut (və ya adı yaz) → sayını yaz → sayıma düşür (eyni mal təkrar oxudulsa üstünə gəlir). “Sayımı bitir” → cari stok.
@@ -4556,6 +4649,7 @@ $("main").addEventListener("click", e => {
   if (d.scanfirm){ return scanOpen({ title:"🏭 "+(frF||""), cands:[...document.querySelectorAll('[data-frq]')].map(e=>Number(e.dataset.frq)),
       onPid:(pid)=>{ const e = document.querySelector('[data-frq="'+pid+'"]'); if (!e) return false; scanFocus(e); return true; } }); }
   if (stAct(d, t)) return;
+  if (ckAct(d, t)) return;
   if (d.bcdel){ const b = (S.bcs||[]).find(x=>x.code===d.bcdel); if (b) return sure(t, ()=>{ b.deleted = { by:role, at:new Date().toISOString() }; save(); render(); toast("Barkod silindi"); }); return; }
   if (d.itrest){ const [a,b] = d.itrest.split("|").map(Number); return sure(t, ()=>restoreItem(a,b)); }
   if (d.arrit){ const [oid,k] = d.arrit.split("|").map(Number), S0 = arrSel[oid]; if (S0){ S0.has(k) ? S0.delete(k) : S0.add(k); keep(()=>{}); } return; }
