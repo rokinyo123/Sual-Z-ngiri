@@ -319,3 +319,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Owner's rule: cake price + delivery fee = total; total − deposit received = what the customer owes (70 + 10 − 20 = 60). `c.price`, `c.ship` (only when the effective `delivery` is true), `c.beh`; `ckSum(c)` draws it and updates while typing, `change` saves, and every status button takes the typed amounts first (`ckTake`).
 - `site.deposit` is only what the customer promised: it is shown with "✓ Beh alındı" (`data-ckgot`) and is NOT subtracted until staff confirm it (before v133 it was).
 - "Düzəliş et" can switch pickup/delivery (`ed.delivery` boolean).
+## v134 — Exceldə firma adı = sifarişin firması
+- Owner's rule: Anbar/İnqilab anbarı write the supplier's name at the top of the Excel list; after Ctrl+C → Ctrl+V the order must already carry that firm, Satınalma must not pick a firm per item.
+- `firmHead(text)`: a known firm (findFirm) or the text itself. Used for: the row above a "Məhsul" block (skipping up to 2 blank rows; a row with a qty next to it is not a firm), a qty-less line in column-pair sheets, a single-cell line above/inside a headed table (parseHeader) and in parseRows.
+- `sendOrder` / `sendSheets`: the Excel firm now overrides the catalog firm (`x.firm = i.firm`). New firm names are added to `S.firms`.
+- Draft view shows "🏢 <firma>" above each pasted group. Satınalma still can change a firm with the per-item select.

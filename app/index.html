@@ -2745,7 +2745,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v133 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v134 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -4048,6 +4048,8 @@ function vDays(){
 //  2) sütun cütləri "ad | miqdar" (həftəlik vərəq): miqdarı boş olan sətir firma başlığıdır.
 const normName = n => String(n).toLowerCase().replace(/i̇/g,"i").replace(/\s+/g," ").trim();
 const normQty = q => String(q).trim().replace(/^(\d+(?:[.,]\d+)?)\s*([^\d\s.,].*)$/,"$1 $2");
+// v132: Exceldə malların üstündə yazılan firma adı — kataloqda varsa oradakı yazılışla, yoxdursa olduğu kimi götürülür
+const firmHead = h => { const t = String(h??"").replace(/\s+/g," ").trim(); if (!t || SKIPW.test(t) || isNumC(t) || /^[\d\s.,:\/-]+$/.test(t)) return ""; return findFirm(t) || t; };
 const findFirm = h => { const n = normName(h); return n ? S.firms.find(f=>normName(f).startsWith(n) || n.startsWith(normName(f))) || "" : ""; };
 // Exceldə boş sətirlə ayrılmış mal dəstələri ayrı-ayrı sifariş olur (məs. tərəvəz bir yerdən, süd məhsulları başqa yerdən)
 const ord = n => n+"-"+(["cu","ci","ci","cü","cü","ci","cı","ci","ci","cu"][n%10]);
@@ -4092,7 +4094,7 @@ function parseOrderAoa(A){
   A.forEach((row,r)=>row.forEach((v,c)=>{ if (normName(v)==="məhsul") heads.push([r,c]); }));
   if (heads.length){
     heads.forEach(([r,c])=>{
-      const firm = findFirm(txt((A[r-1]||[])[c])); B.cut();
+      let firm = ""; for (let rr=r-1; rr>=0 && rr>=r-3; rr--){ const v = txt((A[rr]||[])[c]); if (!v) continue; firm = findFirm(v) || (txt((A[rr]||[])[c+1]) ? "" : firmHead(v)); break; } B.cut();   // v132: arada boş sətir ola bilər
       // başlıq sətrində "Məhsul"dan sonrakı sütunlar: sifariş miqdarı və (varsa) qalıq
       const hdr = (A[r]||[]).map(normName); let qc = c+1, lc = -1, qset = false;
       for (let j=1; j<=5; j++){ const h = hdr[c+j]||""; if (!qset && QTYRE.test(h)){ qc = c+j; qset = true; } if (lc<0 && LEFTRE.test(h)) lc = c+j; }
@@ -4113,7 +4115,7 @@ function parseOrderAoa(A){
     A.forEach(row=>{ const n = txt(row[c]), q = txt(row[c+1]);
       if (!n && !q){ B.cut(); return; }
       if (!n || SKIPW.test(n) || isNumC(n)) return;
-      if (!q){ firm = findFirm(n); B.cut(); return; }
+      if (!q){ firm = firmHead(n) || firm; B.cut(); return; }
       if (!/\d/.test(q)) return;
       B.push({name:n, qty:normQty(q), firm});
     });
@@ -4137,21 +4139,28 @@ function parseHeader(A){
     if (n>=0 && q>=0){ hr = r; cN = n; cQ = q; cL = row.findIndex(c=>LEFTRE.test(c)); cU = row.findIndex(c=>/^(vahid|ölçü|olcu|ö\/v|ö\\v|ed\.?|əd\.?)/.test(c)); }
   }
   const B = blocker(out);
+  const solo = r => { const c = (r||[]).map(txt).filter(Boolean); return c.length===1 ? firmHead(c[0]) : ""; };
+  let firm = "";
+  for (let r=hr-1; r>=0; r--){ const f = solo(A[r]); if (f){ firm = f; break; } }
   if (hr>=0){
-    A.slice(hr+1).forEach(r=>{ const n = txt(r[cN]), q = txt(r[cQ]); if (!n && !q){ B.cut(); return; } if (!n || !q || SKIP.test(n) || isNum(n)) return;
+    A.slice(hr+1).forEach(r=>{ const n = txt(r[cN]), q = txt(r[cQ]); if (!n && !q){ const f = solo(r); if (f){ firm = f; B.cut(); return; } B.cut(); return; }
+      if (n && !q && solo(r)){ firm = solo(r); B.cut(); return; }
+      if (!n || !q || SKIP.test(n) || isNum(n)) return;
       const lf = cL>=0 ? txt(r[cL]) : "";
-      B.push({ name:n, qty: normQty(cU>=0 && txt(r[cU]) && isNum(q) ? q+" "+txt(r[cU]) : q), firm:"", left: lf ? normQty(cU>=0 && txt(r[cU]) && isNum(lf) ? lf+" "+txt(r[cU]) : lf) : "" }); });
+      B.push({ name:n, qty: normQty(cU>=0 && txt(r[cU]) && isNum(q) ? q+" "+txt(r[cU]) : q), firm, left: lf ? normQty(cU>=0 && txt(r[cU]) && isNum(lf) ? lf+" "+txt(r[cU]) : lf) : "" }); });
   }
   return out;
 }
 function parseRows(A){
-  const txt = v => String(v??"").trim(), out = [], isNum = isNumC, SKIP = SKIPW, B = blocker(out);
+  const txt = v => String(v??"").trim(), out = [], isNum = isNumC, SKIP = SKIPW, B = blocker(out); let firm = "";
   A.forEach(r=>{
-    const cells = r.map(txt); if (!cells.some(Boolean)){ B.cut(); return; } const ni = cells.findIndex(c=>c && /[a-zəıöüçşğ]/i.test(c) && !isNum(c));
+    const cells = r.map(txt); if (!cells.some(Boolean)){ B.cut(); return; }
+    const one = cells.filter(Boolean); if (one.length===1 && firmHead(one[0]) && !/\d/.test(one[0])){ firm = firmHead(one[0]); B.cut(); return; }
+    const ni = cells.findIndex(c=>c && /[a-zəıöüçşğ]/i.test(c) && !isNum(c));
     if (ni<0 || SKIP.test(cells[ni]) || cells[ni].length<2) return;
     const qi = cells.findIndex((c,k)=>k>ni && isNum(c)); if (qi<0) return;
     const u = cells[qi+1] && /^[a-zəıöüçşğ.]{1,8}$/i.test(cells[qi+1]) ? " "+cells[qi+1] : "";
-    B.push({ name:cells[ni], qty:normQty(cells[qi]+u), firm:"" });
+    B.push({ name:cells[ni], qty:normQty(cells[qi]+u), firm });
   });
   return out;
 }
@@ -4285,7 +4294,7 @@ function vNew(){
   if (role==="Satınalma") return vBuyNew();
   const filled = draft.items.filter(i=>i.pid||i.pname).length;
   const nb = new Set(draft.items.map(i=>i.blk||0)).size;
-  const items = datalist() + draft.items.map((it,k)=>(nb>1 && (k===0 || (draft.items[k-1].blk||0)!==(it.blk||0)) ? '<div class="blkh">'+ord((it.blk||0)+1)+' dəstə · ayrıca sifariş</div>' : "")+'<div class="it wl'+(needDep()?" wdep":"")+(!it.pid&&it.imp&&it.pname?" newp":"")+'"><input list="plist" placeholder="Məhsul..." data-ii="'+k+'" data-f="pname" value="'+esc(it.pid?pname(it.pid):(it.pname||""))+'"><input placeholder="'+esc(it.pid&&punit(it.pid)?punit(it.pid):"15 kq")+'" data-ii="'+k+'" data-f="qty" value="'+esc(it.qty)+'"><input class="lft-in" placeholder="qalıq" title="Anbarda nə qədər qalıb" data-ii="'+k+'" data-f="left" value="'+esc(it.left||"")+'">'+(needDep()?depSel('data-ii="'+k+'" data-f="dep"', it.dep||""):"")+'<button class="sm" data-del="'+k+'" aria-label="Sil">×</button></div>'+((st=>st?'<div class="stopw">⛔ <b>'+esc(st.ces)+'</b> dayandırılıb'+(st.dept?' ('+esc(st.dept)+')':"")+' — bu xammal sifariş olunmamalıdır. Başqa iş üçün lazımdırsa, göndərə bilərsiniz.</div>':"")(it.pid?stopOf(it.pid):null))).join("");
+  const items = datalist() + draft.items.map((it,k)=>((k===0 || (draft.items[k-1].blk||0)!==(it.blk||0)) && (nb>1 || it.firm) ? '<div class="blkh">'+(it.firm ? '🏢 '+esc(it.firm)+(nb>1?' · ayrıca sifariş':'') : ord((it.blk||0)+1)+' dəstə · ayrıca sifariş')+'</div>' : "")+'<div class="it wl'+(needDep()?" wdep":"")+(!it.pid&&it.imp&&it.pname?" newp":"")+'"><input list="plist" placeholder="Məhsul..." data-ii="'+k+'" data-f="pname" value="'+esc(it.pid?pname(it.pid):(it.pname||""))+'"><input placeholder="'+esc(it.pid&&punit(it.pid)?punit(it.pid):"15 kq")+'" data-ii="'+k+'" data-f="qty" value="'+esc(it.qty)+'"><input class="lft-in" placeholder="qalıq" title="Anbarda nə qədər qalıb" data-ii="'+k+'" data-f="left" value="'+esc(it.left||"")+'">'+(needDep()?depSel('data-ii="'+k+'" data-f="dep"', it.dep||""):"")+'<button class="sm" data-del="'+k+'" aria-label="Sil">×</button></div>'+((st=>st?'<div class="stopw">⛔ <b>'+esc(st.ces)+'</b> dayandırılıb'+(st.dept?' ('+esc(st.dept)+')':"")+' — bu xammal sifariş olunmamalıdır. Başqa iş üçün lazımdırsa, göndərə bilərsiniz.</div>':"")(it.pid?stopOf(it.pid):null))).join("");
   return '<div class="card">'+
     (role==="Texnoloq"?'<label class="row chk"><input type="checkbox" id="nNew"'+(draft.newProd?" checked":"")+' style="width:auto"> <b>🆕 Yeni çeşid</b> <span class="meta">— istehsalatda yeni məhsul: onun yeni xammalı</span></label>':"")+
     (role==="Texnoloq"?'<label class="row chk"><input type="checkbox" id="nSample"'+(draft.sample && !draft.newProd?" checked":"")+' style="width:auto"> <b>🧪 Nümunə</b> <span class="meta">— yeni mal sınağı (Keyfiyyətdən keçmir)</span></label>':"")+
@@ -4331,7 +4340,7 @@ function sendOrder(){
   const items = draft.items.filter(i=>i.pid && String(i.qty).trim()).map(i=>{ const x = {pid:Number(i.pid),qty:withUnit(i.qty,Number(i.pid))};
     if (String(i.left||"").trim()) x.left = withUnit(i.left, Number(i.pid));
     if (i.dep) x.dep = i.dep; x.blk = i.blk||0;
-    if (i.firm && !pfirm(x.pid)) x.firm = i.firm;   // Excel-də firma başlığı varsa və kataloqda firma yoxdursa
+    if (i.firm) x.firm = i.firm;   // v132: Exceldə malların üstündə yazılan firma — Satınalma ayrıca seçmir
     if (tech) x.tech = true; return x; });
   if (!items.length) return $("nErr").textContent = "Ən azı bir mal və miqdar yazın.";
   // v110: bu mal artıq başqa açıq sifarişdə gözlənilirsə — təkrar yazmamaq üçün xəbərdarlıq
@@ -4342,6 +4351,7 @@ function sendOrder(){
   if (REQ_W.includes(role)){ if (!draft.need) return $("nErr").textContent = "Malın nə vaxt lazım olduğunu seçin (gün və saat).";
     if (new Date(draft.need) < new Date()) return $("nErr").textContent = "Lazım olan vaxt keçmişdə ola bilməz."; }
   if (!REQ_W.includes(role) && draft.need && String(draft.need).slice(0,10) < today()) return $("nErr").textContent = "Lazım olan gün keçmişdə ola bilməz.";   // v123: istəyə görə
+  items.forEach(x=>{ if (x.firm && !isDriver(x.firm) && !(S.firms||[]).some(f=>f.toLowerCase()===x.firm.toLowerCase())){ (S.firms = S.firms||[]).push(x.firm); S.firms.sort((a,b)=>a.localeCompare(b,"az")); } });
   const blks = [...new Set(items.map(i=>i.blk))].sort((a,b)=>a-b);
   const made = blks.map((b,n)=>{ const its = items.filter(i=>i.blk===b); its.forEach(i=>delete i.blk);
     return makeOrder(its, [draft.note.trim(), blks.length>1?ord(n+1)+" dəstə":""].filter(Boolean).join(" · "), draft.photos.slice(), draft.files.slice()); });
@@ -4375,7 +4385,7 @@ function sendSheets(){
     const bl = [...new Set(all.map(r=>r.blk||0))];
     bl.forEach((b,bi)=>{ const rows = all.filter(r=>(r.blk||0)===b);
     const items = rows.map(r=>{ const pid = matchPid(r.name) || ensureProd(r.name, r.firm); const x = { pid:Number(pid), qty:withUnit(r.qty, Number(pid)) }; if (r.left) x.left = withUnit(r.left, Number(pid));
-      if (r.firm && !pfirm(x.pid)) x.firm = r.firm; if (tech) x.tech = true; if (needDep() && depOf(n)) x.dep = depOf(n); return x; });
+      if (r.firm) x.firm = r.firm; if (tech) x.tech = true; if (needDep() && depOf(n)) x.dep = depOf(n); return x; });
     const one = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(one, draft.wb.Sheets[n], n.slice(0,31));
     const b64 = XLSX.write(one,{type:"base64",bookType:"xlsx"});
     const file = { name:draft.xls.name.replace(/\.[^.]+$/,"")+" — "+n+".xlsx", size:Math.round(b64.length*3/4), data:"data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,"+b64, xls:true, by:role, at:new Date().toISOString() };
