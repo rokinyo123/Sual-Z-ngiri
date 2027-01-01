@@ -20,6 +20,6 @@ t=np.arange(n)/R;env=.05*(1+.35*np.sin(t*.37))*np.clip(t/1.5,0,1);a=(np.stack(ch
 w=wave.open('out/air.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(R);w.writeframes(a.tobytes());w.close()
 i=['-f','concat','-i','out/s/list.txt','-i','public/audio/voice.mp3','-i','out/air.wav'];f=[f'[1]loudnorm=I=-15:TP=-2,aresample=48000,apad=whole_dur={END}[v]','[2]anull[air]'];m='[v][air]'
 for k,(s,at,v) in enumerate(ev,3):
-    i+=['-i',f'{E}/{s}.mp3'];cut=',atrim=0:1.5,afade=t=out:st=1.2:d=.3' if s=='typing' else '';f.append(f'[{k}]aresample=48000{cut},adelay={int(max(0,at)*1000)}:all=1,volume={v}[a{k}]');m+=f'[a{k}]'
-f.append(f'{m}amix={len(ev)+2}:normalize=0:duration=first,alimiter=limit=.84:level=0,afade=t=out:st={END-.6}:d=0.6[o]')
+    i+=['-i',f'{E}/{s}.mp3'];cut=',atrim=0:1.5,afade=t=out:st=1.2:d=0.3' if s=='typing' else '';f.append(f'[{k}]aresample=48000{cut},adelay={int(max(0,at)*1000)}:all=1,volume={v}[a{k}]');m+=f'[a{k}]'
+f.append(f'{m}amix={len(ev)+2}:normalize=0:duration=first,volume=1.8dB,alimiter=limit=.84:level=0,afade=t=out:st={END-.6}:d=0.6[o]')
 subprocess.run(['ffmpeg','-v','error','-y',*i,'-filter_complex',';'.join(f),'-map','0:v','-map','[o]','-c:v','copy','-c:a','aac','-b:a','192k','-t',str(END),'-movflags','+faststart','out/yol.mp4'],check=True)

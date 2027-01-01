@@ -71,7 +71,7 @@ const Parch: React.FC<{ t: number }> = ({ t }) => {
   const cnt = t < b.n99 ? 0 : Math.min(99, Math.ceil(out3((t - b.n99) / 1.5) * 99)), kill = clamp((t - b.kill - 0.35) / 0.28);
   const nr = ease((t - b.near) / 1.1), fr = ease((t - b.far) / 1.1), gy = mix(690, 800, nr), by = mix(1490, 1620, fr), py = 1085;
   const k1 = (t - b.sch - 0.3) / 1.6, k2 = (t - b.land) / 1.9, go = ease((t - b.set) / (b.die - b.set + 0.45)), dead = clamp((t - b.die - 0.35) / 0.5), me = clamp((t - b.meas) / 1.2), sp = clamp((t - b.span + 0.1) / 0.4), fg = ease((t - b.forg) / 1.4), dr = ease((t - b.dirn - 0.2) / 1.1), ar = clamp((t - b.notyet) / 0.5);
-  const push = 1 + 0.16 * ease((t - b.notyet) / 3.2), dotY = mix(1440, py, go), dotX = 540 + 42 * Math.sin(go * Math.PI * 2) * (1 - go * 0.999), mid = 1190;
+  const push = 1 + 0.16 * ease((t - b.notyet) / 3.2) + 0.022 * (1 - Math.cos((t - b.had) * 0.42)), dotY = mix(1440, py, go), dotX = 540 + 42 * Math.sin(go * Math.PI * 2) * (1 - go * 0.999), mid = 1190;
   const topText = (a: number, z: number, el: React.ReactNode, top = 190) => <B t={t} a={a} z={z} style={{ top, textAlign: 'center' }}>{el}</B>;
   return <AbsoluteFill style={{ background: '#1a1008', overflow: 'hidden' }}>
     <div style={{ position: 'absolute', width: W, height: 3840, transform: `translateY(${-roll}px) scale(${push})`, transformOrigin: `540px ${Y(py)}px` }}><Img src={staticFile('assets/parchment.jpg')} style={{ width: W, height: 3840 }} />
@@ -105,7 +105,8 @@ const Parch: React.FC<{ t: number }> = ({ t }) => {
     {topText(b.forg, b.notyet - 0.05, <Txt ink size={140} color="#6d4a08">Və bağışlandı.</Txt>, 210)}
     {topText(b.notyet, b.dirn - 0.05, <Txt ink size={104}>Mənzilə çatmamışdı.</Txt>, 210)}
     {topText(b.dirn, b.ayah + 0.3, <Txt ink size={112} pad={80}><Say t={t} p="istiqamətini dəyişmişdi" show="İstiqamətini dəyişmişdi." /></Txt>, 180)}
-    <AbsoluteFill style={{ background: 'radial-gradient(75% 58% at 50% 50%,rgba(255,214,140,.06),rgba(30,14,4,.42) 100%)' }} />
+    <AbsoluteFill style={{ background: `radial-gradient(${75 + 2.5 * Math.sin(t * 2.3) + 1.5 * Math.sin(t * 5.9)}% ${58 + 2 * Math.sin(t * 2.9)}% at ${50 + 9 * Math.sin(t * 0.5)}% ${48 + 6 * Math.cos(t * 0.37)}%,rgba(255,206,120,${0.12 + 0.035 * Math.sin(t * 3.7) + 0.02 * Math.sin(t * 8.3)}),rgba(30,14,4,.44) 100%)` }} />
+    <svg width={W} height={H} style={{ position: 'absolute' }}>{Array.from({ length: 46 }, (_, i) => { const y = (rnd(i, 2) * 2000 - t * (16 + 34 * rnd(i, 5)) + 90000) % 2000 - 40; return <circle key={i} cx={rnd(i) * W + 34 * Math.sin(t * 0.6 + i)} cy={y} r={2 + 4 * rnd(i, 3)} fill="#fff0c4" opacity={(0.25 + 0.45 * rnd(i, 4)) * (0.6 + 0.4 * Math.sin(t * 1.7 + i * 2))} />; })}</svg>
     <B t={t} a={b.n99} z={b.notyet + 0.1} style={{ top: 1735, textAlign: 'center' }}><div style={{ fontFamily: INK, fontSize: 34, color: 'rgba(44,26,14,.8)' }}>Buxari 3470 · Müslim 2766</div></B></AbsoluteFill>; };
 
 // ── III. the verse ─────────────────────────────────────────────
