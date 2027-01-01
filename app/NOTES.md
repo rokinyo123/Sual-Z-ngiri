@@ -324,3 +324,7 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - `firmHead(text)`: a known firm (findFirm) or the text itself. Used for: the row above a "Məhsul" block (skipping up to 2 blank rows; a row with a qty next to it is not a firm), a qty-less line in column-pair sheets, a single-cell line above/inside a headed table (parseHeader) and in parseRows.
 - `sendOrder` / `sendSheets`: the Excel firm now overrides the catalog firm (`x.firm = i.firm`). New firm names are added to `S.firms`.
 - Draft view shows "🏢 <firma>" above each pasted group. Satınalma still can change a firm with the per-item select.
+
+## v135 — Satınalma firma seçmir
+- Owner: "Satınalma seçim etməsin, hansı şirkətə gedir bölməsi olmasın". The accept box (`acceptBox`) now only lists "Hansı firmadan nə gələcək": firm heading + items, read-only. No per-item `data-dest` select, no "yadda saxla" checkbox; OK is never disabled. Items without a firm show under "Firma yazılmayıb" and are accepted as they are (`acceptOrder` no longer blocks; `o.supplier` skips empty names).
+- The firm comes from the Excel header the warehouse pastes (v134) or the catalog. Moving an item to another firm after acceptance (`moveItem`) is unchanged.
