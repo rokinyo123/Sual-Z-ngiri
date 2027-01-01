@@ -294,3 +294,11 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Stock Excel export now has a "Barkod" column.
 
 ## v129 — stock rows: name left, qty right (`.skr` grid), barcode line under the name. Same layout in the open-count list.
+
+## v130 — 🎂 Xüsusi tort (sayt → anbar proqramı)
+- New dept/login "Xüsusi tort" (`tort` in LOGINS; Supabase: add user `tort@almond.local` + `almond.add_member('tort@almond.local','Xüsusi tort')`). Tabs: `cake` (Tort sifarişləri), `cakebuy` (Tortlar üçün), new, orders. Admin: cake + cakebuy. Satınalma and Anbar: cakebuy.
+- Data: meta `cake-<site order №>` = `{ id, site:{no, at, date, time, delivery, address, name, phone, note, what[], link, photo, total, sure, kg, shape, tiers, laser, laserMat, tops[], text, number, deposit?}, status:new|ok|work|ready|done|cancel, log[], beh, price, memo, buy:{key:{by,at}} }`.
+- Written by the customer site (repo `rokinyo123/almond-experience`, `lib/anbar.ts`, called from `placeOrder` for cake orders) through `almond.cake_in(p_key, p)` (file `supabase-tort.sql`): security definer, checks sha256 of `ANBAR_KEY` against `almond.cake_key` (set with `almond.set_cake_key('...')` in the SQL editor). A re-sent order only replaces `data.site`; app fields stay. Without `ANBAR_KEY` in Vercel the site sends nothing.
+- Customer name/phone/beh/price/memo are shown only to Xüsusi tort and Admin (`ckSeeCust`). NOTE: the data itself is in almond.records, readable by every logged-in member.
+- `cakebuy`: by date, active cakes with needs (`ckNeeds`: laser cut, each top, number). Satınalma/Admin mark "✓ Alındı" (`data-ckbuy`); Anbar sees only.
+- Beh: the owner will add a deposit field on the site; if `site.deposit` comes, it fills beh; staff can overwrite.
