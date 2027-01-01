@@ -1,0 +1,6 @@
+node_modules/
+out/
+chk/
+public/assets/
+public/audio/*.mp3
+*.log
