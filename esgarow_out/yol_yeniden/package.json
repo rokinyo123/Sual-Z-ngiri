@@ -7,6 +7,7 @@
   "render": "remotion render src/index.ts Zaman out/zaman_86400.mp4"
  },
  "dependencies": {
+  "@fontsource/amiri": "6.0.2",
   "@fontsource/bona-nova": "6.0.3",
   "@fontsource/lexend": "6.0.3",
   "@remotion/cli": "4.0.242",
