@@ -16,7 +16,7 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
      buyTabs:tabsFor("Satınalma").some(t=>t[0]==="cakebuy"), anbar:tabsFor("Anbar").some(t=>t[0]==="cakebuy"), login:DEPTS.includes("Xüsusi tort") }));
   // beh + qiymət
   await p.fill('#ckp-1001','100'); await p.fill('#ckb-1001','30'); await p.click('[data-cksave="1001"]'); await p.waitForTimeout(200);
-  const qal = await p.evaluate(()=>document.querySelector('#main').innerText.includes("Qalıq: 70"));
+  const qal = await p.evaluate(()=>document.querySelector('#main').innerText.replace(/\s+/g," ").includes("Müştərinin borcu 70 ₼"));
   await p.click('[data-ckst="1001|ok"]'); await p.waitForTimeout(150);
   const st = await p.evaluate(()=>S.cakes[0].status);
   // Satınalma görünüşü: müştəri məlumatı yox, lazım olanlar var

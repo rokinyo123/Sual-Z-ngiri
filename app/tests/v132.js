@@ -22,7 +22,7 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   if (process.env.SHOT) await p.screenshot({ path:process.env.SHOT+'2.png' });
   // saytdan eyni sifariş təkrar gəlsə, təsdiq və düzəlişlər qalır
   const keep = await p.evaluate(()=>({ st:S.cakes[0].status, name:ckE(S.cakes[0]).name, site:S.cakes[0].site.name }));
-  const checks = { yeni:a.includes("zəng gözləyir")&&a.includes("#1001"), wa:wa==="https://wa.me/994501234567", beh:a.includes("Qalıq: 65"), edit:e.includes("Nigar Əliyeva")&&e.includes("Nizami 10")&&e.includes("Ad günün mübarək"), wa2:wa2==="https://wa.me/994559998877", gone, ok:ok.includes("#1001")&&ok.includes("Təsdiq olundu"), keep:keep.st==="ok"&&keep.name==="Nigar Əliyeva"&&keep.site==="Nigar" };
+  const checks = { yeni:a.includes("zəng gözləyir")&&a.includes("#1001"), wa:wa==="https://wa.me/994501234567", beh:a.replace(/\s+/g," ").includes("Müştərinin borcu 90 ₼")&&a.includes("25 ₼ beh verəcəyini"), edit:e.includes("Nigar Əliyeva")&&e.includes("Nizami 10")&&e.includes("Ad günün mübarək"), wa2:wa2==="https://wa.me/994559998877", gone, ok:ok.includes("#1001")&&ok.includes("Təsdiq olundu"), keep:keep.st==="ok"&&keep.name==="Nigar Əliyeva"&&keep.site==="Nigar" };
   console.log(JSON.stringify(checks)); if (Object.values(checks).includes(false)) errs.push("v132 failed");
   console.log('JS', errs); await br.close();
 })();

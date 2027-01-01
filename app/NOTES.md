@@ -314,3 +314,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Name, phone, address and the text on the cake are editable too (`CK_ED`). Phone links use the edited number; `ckWa` adds 994 to local numbers.
 - The site's panel (`/admin`) shows whether each cake order reached this app and can send it again (`passOn` → `cake_in`, same card).
 - `supabase-tort.sql` must be run again for v132: `anon` had no USAGE on schema `almond`, so `cake_in` failed from the site with any key. The new version grants it after revoking every table and function from `anon`, then allows only `cake_in`.
+
+## v133 — tort: hesab (qiymət + çatdırılma − beh = borc)
+- Owner's rule: cake price + delivery fee = total; total − deposit received = what the customer owes (70 + 10 − 20 = 60). `c.price`, `c.ship` (only when the effective `delivery` is true), `c.beh`; `ckSum(c)` draws it and updates while typing, `change` saves, and every status button takes the typed amounts first (`ckTake`).
+- `site.deposit` is only what the customer promised: it is shown with "✓ Beh alındı" (`data-ckgot`) and is NOT subtracted until staff confirm it (before v133 it was).
+- "Düzəliş et" can switch pickup/delivery (`ed.delivery` boolean).

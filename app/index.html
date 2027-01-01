@@ -327,7 +327,7 @@ span.thumb.empty{cursor:default}
 .scan .scands button{text-align:left;justify-content:flex-start}
 .ckrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ck.late{border-color:var(--bad,#d33)}.ckd{margin:4px 0}.ckimg{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:6px 0;object-fit:cover}
 .ckw{margin:6px 0 6px 18px;padding:0}.ckw li{margin:2px 0}.ckn{margin:4px 0}.ckc{margin:8px 0;padding:8px;border-radius:9px;background:var(--surface2,rgba(127,127,127,.08))}
-.ckm label{display:flex;flex-direction:column;font-size:.85em;gap:2px}.ckm input{width:110px}.ckneed{padding:6px 0;border-top:1px solid var(--line)}.ckneed.got{opacity:.65}.ckneed{flex-wrap:nowrap}.cked{margin:6px 0;padding:8px;border-radius:9px;border:1px dashed var(--line)}.ckform{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:8px 0}.ckform label{display:flex;flex-direction:column;font-size:.85em;gap:2px}.ckform .row{grid-column:1/-1}.ckneed>span{flex:1;min-width:0}
+.ckm label{display:flex;flex-direction:column;font-size:.85em;gap:2px}.ckm input{width:110px}.cksum{margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px}.cksum .ckrow{padding:3px 0}.cksum .ckdebt,.cksum .ckpaid{margin-top:4px;padding-top:7px;border-top:1px solid var(--line);font-size:1.12em}.ckneed{padding:6px 0;border-top:1px solid var(--line)}.ckneed.got{opacity:.65}.ckneed{flex-wrap:nowrap}.cked{margin:6px 0;padding:8px;border-radius:9px;border:1px dashed var(--line)}.ckform{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:8px 0}.ckform label{display:flex;flex-direction:column;font-size:.85em;gap:2px}.ckform .row{grid-column:1/-1}.ckneed>span{flex:1;min-width:0}
 .skr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.skn{font-weight:700;min-width:0;overflow-wrap:anywhere}.skq{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .skbc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.skbc .sm{padding:3px 10px;font-size:.85em}.skbc .mono{font-size:.85em}
 .flash{animation:flash 1.6s ease-out 2}@keyframes flash{0%{box-shadow:0 0 0 4px #E8833A}100%{box-shadow:0 0 0 0 transparent}}
@@ -2745,7 +2745,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v132 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v133 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3439,7 +3439,7 @@ function bcBlock(){
 // yalnız bundan sonra Satınalma/Anbar "Tortlar üçün" siyahısında görür. Razılaşmadan sonra dəyişən sətir yenidən ⏳ olur və "dəyişdi" nişanı alır (chg).
 const CK_ST = [["new","Yeni · zəng gözləyir","p-warn"],["ok","Təsdiq olundu","p-ok"],["work","Hazırlanır","p-ok"],["ready","Hazır","p-ok"],["done","Təhvil verildi","p-mute"],["cancel","Ləğv edildi","p-bad"]];
 const ckSt = k => CK_ST.find(x=>x[0]===k) || CK_ST[0];
-const CK_ED = [["name","Müştərinin adı","text"],["phone","Telefon","tel"],["address","Çatdırılma ünvanı","text"],["date","Tarix","date"],["time","Saat","time"],["kg","Çəki (kq)","decimal"],["laser","Lazer kəsim ad","text"],["laserMat","Lazer kəsimin materialı","text"],["tops","Üst bəzək (vergüllə)","text"],["text","Tortun üstündəki yazı","text"],["number","Rəqəm","text"],["note","Qeyd","text"]];
+const CK_ED = [["name","Müştərinin adı","text"],["phone","Telefon","tel"],["delivery","Təhvil","deliv"],["address","Çatdırılma ünvanı","text"],["date","Tarix","date"],["time","Saat","time"],["kg","Çəki (kq)","decimal"],["laser","Lazer kəsim ad","text"],["laserMat","Lazer kəsimin materialı","text"],["tops","Üst bəzək (vergüllə)","text"],["text","Tortun üstündəki yazı","text"],["number","Rəqəm","text"],["note","Qeyd","text"]];
 let ckF = "new", ckQ = "", ckEd = null;
 const cakeList = () => (S.cakes||[]).filter(c=>c && c.site && !c.deleted);
 const ckE = c => Object.assign({}, c.site, c.ed||{});          // razılaşdırılmış (effektiv) məlumat
@@ -3447,8 +3447,25 @@ const ckAgreed = c => ["ok","work","ready"].includes(c.status);
 const ckSeeCust = () => role==="Xüsusi tort" || adminView();
 // 050… və 50… nömrələri WhatsApp linkində ölkə kodu ilə olmalıdır
 const ckWa = v => { const n = String(v||"").replace(/\D/g,"").replace(/^00/,""); return n.length===10 && n[0]==="0" ? "994"+n.slice(1) : n.length===9 ? "994"+n : n; };
-const ckDep = c => c.beh!=null && c.beh!=="" ? num(c.beh) : (num(c.site.deposit)||0);
+// v133: beh = yalnız həqiqətən alınan pul; müştərinin saytda yazdığı beh (site.deposit) "✓ Alındı" basılana qədər borcdan çıxılmır
+const ckDep = c => c.beh!=null && c.beh!=="" ? num(c.beh) : 0;
 const ckPrice = c => c.price!=null && c.price!=="" ? num(c.price) : (c.site.sure ? num(c.site.total) : 0);
+const ckShip = c => ckE(c).delivery ? num(c.ship) : 0;
+const ckAz = n => fmtN(Math.round(n*100)/100)+" ₼";
+// Hesab: tort + çatdırılma = ümumi; ümumi − beh = müştərinin borcu
+function ckSum(c){
+  const price = ckPrice(c), ship = ckShip(c), dep = ckDep(c), del = ckE(c).delivery, all = price+ship, debt = Math.round((all-dep)*100)/100;
+  const row = (l,v,k) => '<div class="ckrow'+(k?' '+k:'')+'"><span>'+l+'</span><b>'+v+'</b></div>';
+  return row("Tort", price ? ckAz(price) : "qiymət yazılmayıb")+
+    (del ? row("🚚 Çatdırılma", c.ship!=null&&c.ship!=="" ? ckAz(ship) : "yazılmayıb") : "")+
+    (price ? row("Ümumi", ckAz(all))+row("Beh alınıb", dep ? "− "+ckAz(dep) : "0 ₼")+
+      (debt>0 ? row("Müştərinin borcu", ckAz(debt), "ckdebt") : debt===0 ? row("✅ Tam ödənilib", "0 ₼", "ckpaid") : row("⚠ Artıq ödənilib", ckAz(-debt), "ckdebt")) : "");
+}
+// Yazılan məbləğləri karta götürür (düymə basılmasa da itməsin)
+function ckTake(c){
+  [["p","price"],["s","ship"],["b","beh"]].forEach(([k,f])=>{ const el = $("ck"+k+"-"+c.id); if (el) c[f] = el.value.trim()==="" ? null : Math.max(0, num(el.value)); });
+  const m = $("ckm-"+c.id); if (m) c.memo = m.value.trim();
+}
 const ckDay = d => { const n = daysTo(d); return n===0 ? "Bu gün" : n===1 ? "Sabah" : n===-1 ? "Dünən" : n<0 ? Math.abs(n)+" gün keçib" : n+" gün sonra"; };
 const ckTops = v => Array.isArray(v) ? v : String(v||"").split(",").map(x=>x.trim()).filter(Boolean);
 // Satınalma üçün: lazer kəsim + üst bəzək + rəqəm (razılaşdırılmış məlumatdan)
@@ -3462,9 +3479,9 @@ function ckNeeds(c){
 function ckSaveEd(c){
   const before = new Map(ckNeeds(c)), ed = Object.assign({}, c.ed||{});
   CK_ED.forEach(([k])=>{ const el = $("cke-"+k+"-"+c.id); if (!el) return; let v = el.value.trim();
-    const orig = k==="tops" ? ckTops(c.site.tops).join(", ") : String(c.site[k]??"");
+    const orig = k==="delivery" ? String(!!c.site.delivery) : k==="tops" ? ckTops(c.site.tops).join(", ") : String(c.site[k]??"");
     if (v===orig) { delete ed[k]; return; }
-    ed[k] = k==="tops" ? ckTops(v) : k==="kg" ? (v===""?"":num(v)) : v; });
+    ed[k] = k==="delivery" ? v==="true" : k==="tops" ? ckTops(v) : k==="kg" ? (v===""?"":num(v)) : v; });
   c.ed = Object.keys(ed).length ? ed : undefined; if (!c.ed) delete c.ed;
   if (ckAgreed(c)){ const now = new Date().toISOString(); c.buy = c.buy||{}; c.chg = c.chg||{};
     ckNeeds(c).forEach(([k,l])=>{ if (before.get(k)!==l){ delete c.buy[k]; c.chg[k] = now; } }); }
@@ -3475,22 +3492,24 @@ function ckAct(d, t){
   if (d.cked){ ckEd = ckEd===d.cked ? null : d.cked; render(); return true; }
   if (d.ckedsave){ const c = cakeList().find(x=>String(x.id)===d.ckedsave); if (!c) return true; ckSaveEd(c); ckEd = null; save(); render(); toast("#"+c.id+" düzəldildi"); return true; }
   if (d.ckst){ const [id, st] = d.ckst.split("|"), c = cakeList().find(x=>String(x.id)===id); if (!c) return true;
-    const go = ()=>{ c.status = st; (c.log = c.log||[]).push({ st, by:role, at:new Date().toISOString() }); if (st==="ok" && !c.agreedAt) c.agreedAt = new Date().toISOString(); save(); render(); toast("#"+c.id+" · "+ckSt(st)[1]+(st==="ok"?" — Satınalma artıq görür":"")); };
+    const go = ()=>{ ckTake(c); c.status = st; (c.log = c.log||[]).push({ st, by:role, at:new Date().toISOString() }); if (st==="ok" && !c.agreedAt) c.agreedAt = new Date().toISOString(); save(); render(); toast("#"+c.id+" · "+ckSt(st)[1]+(st==="ok"?" — Satınalma artıq görür":"")); };
     st==="cancel" ? sure(t, go) : go(); return true; }
   if (d.ckbuy){ const [id, k] = d.ckbuy.split("|"), c = cakeList().find(x=>String(x.id)===id); if (!c) return true;
     c.buy = c.buy||{}; if (c.buy[k]) delete c.buy[k]; else { c.buy[k] = { by:role, at:new Date().toISOString() }; if (c.chg) delete c.chg[k]; } save(); render(); return true; }
+  if (d.ckgot){ const c = cakeList().find(x=>String(x.id)===d.ckgot); if (!c) return true;
+    ckTake(c); c.beh = num(c.site.deposit); (c.log = c.log||[]).push({ st:"beh", by:role, at:new Date().toISOString() }); save(); render(); toast("#"+c.id+" · "+ckAz(c.beh)+" beh alındı"); return true; }
   if (d.cksave){ const c = cakeList().find(x=>String(x.id)===d.cksave); if (!c) return true;
-    const b = $("ckb-"+c.id), pr = $("ckp-"+c.id), m = $("ckm-"+c.id);
-    if (b) c.beh = b.value.trim()==="" ? null : num(b.value); if (pr) c.price = pr.value.trim()==="" ? null : num(pr.value); if (m) c.memo = m.value.trim();
+    ckTake(c);
     save(); render(); toast("#"+c.id+" yadda saxlandı"); return true; }
   return false;
 }
 function ckCard(c){
   const o = c.site, s = ckE(c), st = ckSt(c.status), late = c.status!=="done" && c.status!=="cancel" && daysTo(s.date)<0, cust = ckSeeCust();
-  const needs = ckNeeds(c), price = ckPrice(c), dep = ckDep(c), ed = c.ed||{};
+  const needs = ckNeeds(c), ed = c.ed||{};
   const nxt = { new:"ok", ok:"work", work:"ready", ready:"done" }[c.status||"new"];
-  const edv = k => k==="tops" ? ckTops(s.tops).join(", ") : String(s[k]??"");
-  const changed = Object.keys(ed).map(k=>{ const f = CK_ED.find(x=>x[0]===k); return f ? '<li><b>'+esc(f[1])+':</b> '+esc(edv(k)||"—")+' <span class="meta">(saytda: '+esc(k==="tops"?ckTops(o.tops).join(", "):(o[k]??"")||"—")+')</span></li>' : ""; }).join("");
+  const way = v => v ? "Çatdırılma" : "Özü götürəcək";
+  const edv = k => k==="delivery" ? way(s.delivery) : k==="tops" ? ckTops(s.tops).join(", ") : String(s[k]??"");
+  const changed = Object.keys(ed).map(k=>{ const f = CK_ED.find(x=>x[0]===k); return f ? '<li><b>'+esc(f[1])+':</b> '+esc(edv(k)||"—")+' <span class="meta">(saytda: '+esc(k==="delivery"?way(o.delivery):k==="tops"?ckTops(o.tops).join(", "):(o[k]??"")||"—")+')</span></li>' : ""; }).join("");
   return '<div class="card ck'+(late?' late':'')+'"><div class="ckrow"><b>🎂 #'+esc(o.no)+'</b><span class="pill '+st[2]+'">'+st[1]+'</span></div>'+
     '<div class="ckd"><b>📅 '+fmtD(s.date)+(s.time?' · '+esc(s.time):'')+'</b> <span class="pill '+(daysTo(s.date)<=1?'p-warn':'p-mute')+'">'+ckDay(s.date)+'</span>'+(s.delivery?' · 🚚 Çatdırılma':' · 🏪 Özü götürəcək')+'</div>'+
     (c.status==="new" && cust ? '<div class="hint">Müştəriyə zəng edin və ya WhatsApp-da yazın. Səhv varsa, “✏️ Düzəliş et” ilə düzəldin. Tam razılaşandan sonra “✓ OK · təsdiq olundu” basın: sifariş “Təsdiq olunanlar”a keçəcək və Satınalma yalnız onda görəcək.</div>' : '')+
@@ -3500,15 +3519,17 @@ function ckCard(c){
     (s.note ? '<div class="ckn">📝 '+esc(s.note)+'</div>' : '')+
     (o.link ? '<a class="sm linkb" href="'+esc(o.link)+'" target="_blank" rel="noopener">🧊 3D dizaynı aç</a>' : '')+
     (needs.length ? '<div class="meta">Satınalma'+(ckAgreed(c)?'':' (təsdiqdən sonra görəcək)')+': '+needs.map(([k,l])=>(c.buy&&c.buy[k]?'✅ ':'⏳ ')+esc(l)).join(" · ")+'</div>' : '')+
-    (cust ? (ckEd===String(c.id) ? '<div class="ckform">'+CK_ED.map(([k,l,ty])=>'<label>'+esc(l)+'<input id="cke-'+k+'-'+c.id+'" '+(ty==="date"?'type="date"':ty==="time"?'type="time"':ty==="decimal"?'inputmode="decimal"':ty==="tel"?'type="tel"':'')+' value="'+esc(edv(k))+'"></label>').join("")+
+    (cust ? (ckEd===String(c.id) ? '<div class="ckform">'+CK_ED.map(([k,l,ty])=>ty==="deliv" ? '<label>'+esc(l)+'<select id="cke-'+k+'-'+c.id+'"><option value="false"'+(s.delivery?'':' selected')+'>Özü götürəcək</option><option value="true"'+(s.delivery?' selected':'')+'>Çatdırılma</option></select></label>' : '<label>'+esc(l)+'<input id="cke-'+k+'-'+c.id+'" '+(ty==="date"?'type="date"':ty==="time"?'type="time"':ty==="decimal"?'inputmode="decimal"':ty==="tel"?'type="tel"':'')+' value="'+esc(edv(k))+'"></label>').join("")+
           '<div class="row wrap"><button class="okb" data-ckedsave="'+c.id+'">💾 Düzəlişi yadda saxla</button><button class="sm" data-cked="'+c.id+'">Bağla</button></div></div>'
         : (c.status!=="done" && c.status!=="cancel" ? '<button class="sm" data-cked="'+c.id+'">✏️ Düzəliş et</button>' : ''))+
       '<div class="ckc">👤 <b>'+esc(s.name||"")+'</b> · <a href="tel:'+esc(String(s.phone||"").replace(/[^+\d]/g,""))+'">📞 '+esc(s.phone||"")+'</a>'+
         (s.phone ? ' · <a href="https://wa.me/'+esc(ckWa(s.phone))+'" target="_blank" rel="noopener">WhatsApp</a>' : '')+
         (s.delivery && s.address ? '<div>📍 '+esc(s.address)+'</div>' : '')+'</div>'+
-      '<div class="row wrap ckm"><label>Yekun qiymət <input id="ckp-'+c.id+'" inputmode="decimal" value="'+(c.price!=null&&c.price!==""?esc(c.price):"")+'" placeholder="'+(o.total?fmtN(o.total)+(o.sure?"":" (təxmini)"):"")+'"></label>'+
-        '<label>Beh <input id="ckb-'+c.id+'" inputmode="decimal" value="'+(c.beh!=null&&c.beh!==""?esc(c.beh):(o.deposit?esc(o.deposit):""))+'" placeholder="0"></label>'+
-        '<span class="meta">Qalıq: <b>'+(price ? fmtN(Math.max(0, +(price-dep).toFixed(2)))+' ₼' : '—')+'</b></span></div>'+
+      '<div class="row wrap ckm"><label>Tortun qiyməti, ₼ <input data-ckmoney="'+c.id+'" id="ckp-'+c.id+'" inputmode="decimal" value="'+(c.price!=null&&c.price!==""?esc(c.price):"")+'" placeholder="'+(o.total?fmtN(o.total)+(o.sure?"":" (təxmini)"):"")+'"></label>'+
+        (s.delivery ? '<label>Çatdırılma, ₼ <input data-ckmoney="'+c.id+'" id="cks-'+c.id+'" inputmode="decimal" value="'+(c.ship!=null&&c.ship!==""?esc(c.ship):"")+'" placeholder="0"></label>' : '')+
+        '<label>Alınan beh, ₼ <input data-ckmoney="'+c.id+'" id="ckb-'+c.id+'" inputmode="decimal" value="'+(c.beh!=null&&c.beh!==""?esc(c.beh):"")+'" placeholder="0"></label></div>'+
+      (num(o.deposit) && (c.beh==null||c.beh==="") ? '<div class="row wrap"><span class="meta">Müştəri saytda '+ckAz(num(o.deposit))+' beh verəcəyini yazıb</span><button class="sm" data-ckgot="'+c.id+'">✓ Beh alındı</button></div>' : '')+
+      '<div class="cksum" id="cksum-'+c.id+'">'+ckSum(c)+'</div>'+
       '<input id="ckm-'+c.id+'" value="'+esc(c.memo||"")+'" placeholder="Öz qeydiniz (müştəri görmür)"><button class="sm" data-cksave="'+c.id+'">💾 Yadda saxla</button>'+
       '<div class="row wrap">'+(nxt ? '<button class="okb" data-ckst="'+c.id+'|'+nxt+'">'+(nxt==="ok"?'✓ OK · təsdiq olundu':'→ '+ckSt(nxt)[1])+'</button>' : '')+
         (c.status!=="cancel" && c.status!=="done" ? '<button class="sm badb" data-ckst="'+c.id+'|cancel">Ləğv et</button>' : '')+
@@ -4714,6 +4735,12 @@ $("main").addEventListener("change", async e => {
   if (el.dataset.file){ const o=S.orders.find(x=>x.id===Number(el.dataset.file)); o.files=o.files||[]; for (const f of el.files){ const x=await readFile(f); if (x){ o.files.push(x); addLog(o,"Fayl əlavə edildi",x.name); } } save(); render(); return; }
   if (el.dataset.photo){ const o=S.orders.find(x=>x.id===Number(el.dataset.photo)); for (const f of el.files){ const x = await shrink(f); if (x) o.photos.push(x); else toast(f.name+": bu şəkli açmaq olmadı"); } addLog(o,"Şəkil əlavə edildi",""); save(); render(); }
 });
+// 🎂 məbləğ yazıldıqca hesab dərhal yenilənir; xanadan çıxanda yadda saxlanır
+["input","change"].forEach(ev=>$("main").addEventListener(ev, e => {
+  const id = e.target.dataset && e.target.dataset.ckmoney; if (!id) return;
+  const c = cakeList().find(x=>String(x.id)===id); if (!c) return;
+  ckTake(c); const box = $("cksum-"+id); if (box) box.innerHTML = ckSum(c); if (ev==="change") save();
+}));
 $("main").addEventListener("input", e => {
   const el=e.target;
   if (el.dataset.qcw){ const [o,i]=itemOf(el.dataset.qcw); i.qcWhy = el.value; save(); }
