@@ -302,3 +302,9 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - Customer name/phone/beh/price/memo are shown only to Xüsusi tort and Admin (`ckSeeCust`). NOTE: the data itself is in almond.records, readable by every logged-in member.
 - `cakebuy`: by date, active cakes with needs (`ckNeeds`: laser cut, each top, number). Satınalma/Admin mark "✓ Alındı" (`data-ckbuy`); Anbar sees only.
 - Beh: the owner will add a deposit field on the site; if `site.deposit` comes, it fills beh; staff can overwrite.
+
+## v131 — tort sifarişində razılaşma mərhələsi
+- A site order arrives as status `new` = "Razılaşdırılır": only Xüsusi tort/Admin see it. `cakebuy` shows only `ckAgreed` (ok/work/ready).
+- "✏️ Düzəliş et" (`data-cked`) edits date, time, kg, laser, laserMat, tops (comma list), number, note into `c.ed`; `ckE(c)` = site + ed is what everyone uses (needs, dates, filters). Values equal to the site's are dropped from ed. The card shows the agreed changes next to "saytda: …" and keeps the site's original lines.
+- "✓ Razılaşdırıldı" (`new → ok`, sets `agreedAt`) makes it visible to Satınalma/Anbar.
+- An edit after agreement: every need whose text changed loses its "Alındı" and gets `c.chg[key]` → a "dəyişdi" pill in Satınalma until it is bought again.
