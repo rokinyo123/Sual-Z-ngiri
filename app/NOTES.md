@@ -313,3 +313,4 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - `cake` tab chips: Yeni (`new`, default), ✓ Təsdiq olunanlar (`ckAgreed`: ok/work/ready), Bu gün, Sabah, Təhvil / ləğv. The `new → ok` button reads "✓ OK · təsdiq olundu"; labels of the two statuses changed, keys did not.
 - Name, phone, address and the text on the cake are editable too (`CK_ED`). Phone links use the edited number; `ckWa` adds 994 to local numbers.
 - The site's panel (`/admin`) shows whether each cake order reached this app and can send it again (`passOn` → `cake_in`, same card).
+- `supabase-tort.sql` must be run again for v132: `anon` had no USAGE on schema `almond`, so `cake_in` failed from the site with any key. The new version grants it after revoking every table and function from `anon`, then allows only `cake_in`.

@@ -48,7 +48,11 @@ begin
   insert into almond.history (kind, id, version, data) values ('meta', i, nv, d);
   return jsonb_build_object('ok', true, 'id', i, 'version', nv);
 end $$;
-revoke execute on function almond.cake_in(text, jsonb) from public;
+-- v132: sayt (anon) sxemə girə bilsin, amma yalnız cake_in-i çağıra bilsin: cədvəllər və qalan funksiyalar ona bağlı qalır.
+-- Bu icazə olmadan saytın sorğusu "permission denied for schema almond" alır.
+revoke all on all tables in schema almond from public, anon;
+revoke execute on all functions in schema almond from public, anon;
+grant usage on schema almond to anon;
 grant execute on function almond.cake_in(text, jsonb) to anon, authenticated;
 
 -- Tort şöbəsinin girişi (Authentication → Users → Add user: tort@almond.local, parol, Auto Confirm), sonra:
