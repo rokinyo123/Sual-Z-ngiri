@@ -308,3 +308,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 - "✏️ Düzəliş et" (`data-cked`) edits date, time, kg, laser, laserMat, tops (comma list), number, note into `c.ed`; `ckE(c)` = site + ed is what everyone uses (needs, dates, filters). Values equal to the site's are dropped from ed. The card shows the agreed changes next to "saytda: …" and keeps the site's original lines.
 - "✓ Razılaşdırıldı" (`new → ok`, sets `agreedAt`) makes it visible to Satınalma/Anbar.
 - An edit after agreement: every need whose text changed loses its "Alındı" and gets `c.chg[key]` → a "dəyişdi" pill in Satınalma until it is bought again.
+
+## v132 — tort: “Yeni” → OK → “Təsdiq olunanlar”
+- `cake` tab chips: Yeni (`new`, default), ✓ Təsdiq olunanlar (`ckAgreed`: ok/work/ready), Bu gün, Sabah, Təhvil / ləğv. The `new → ok` button reads "✓ OK · təsdiq olundu"; labels of the two statuses changed, keys did not.
+- Name, phone, address and the text on the cake are editable too (`CK_ED`). Phone links use the edited number; `ckWa` adds 994 to local numbers.
+- The site's panel (`/admin`) shows whether each cake order reached this app and can send it again (`passOn` → `cake_in`, same card).

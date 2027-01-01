@@ -2745,7 +2745,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v131 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v132 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3434,16 +3434,19 @@ function bcBlock(){
 // ===================== 🎂 Xüsusi tort (v130, v131) =====================
 // Sayt (almond-experience) sifarişi WhatsApp-a göndərəndə eyni anda bazaya da yazır: meta cake-<saytdakı №> = { id, site:{...}, status, beh, price, buy, ed, chg }.
 // site: { no, at, date, time, delivery, address, name, phone, note, what[], link, photo, total, sure, kg, shape, tiers, laser, laserMat, tops[], text, number, deposit? }
-// v131: sifariş "Razılaşdırılır" (new) gəlir — yalnız tort şöbəsi/Admin görür. İşçi WhatsApp-da razılaşanda kartda düzəldir (ed) və "✓ Razılaşdırıldı" basır;
+// v132: siyahılar "Yeni" və "Təsdiq olunanlar"; ad, telefon, ünvan və yazı da düzəldilir.
+// v131: sifariş "Yeni · zəng gözləyir" (new) gəlir — yalnız tort şöbəsi/Admin görür. İşçi WhatsApp-da razılaşanda kartda düzəldir (ed) və "✓ Razılaşdırıldı" basır;
 // yalnız bundan sonra Satınalma/Anbar "Tortlar üçün" siyahısında görür. Razılaşmadan sonra dəyişən sətir yenidən ⏳ olur və "dəyişdi" nişanı alır (chg).
-const CK_ST = [["new","Razılaşdırılır","p-warn"],["ok","Razılaşdırıldı","p-ok"],["work","Hazırlanır","p-ok"],["ready","Hazır","p-ok"],["done","Təhvil verildi","p-mute"],["cancel","Ləğv edildi","p-bad"]];
+const CK_ST = [["new","Yeni · zəng gözləyir","p-warn"],["ok","Təsdiq olundu","p-ok"],["work","Hazırlanır","p-ok"],["ready","Hazır","p-ok"],["done","Təhvil verildi","p-mute"],["cancel","Ləğv edildi","p-bad"]];
 const ckSt = k => CK_ST.find(x=>x[0]===k) || CK_ST[0];
-const CK_ED = [["date","Tarix","date"],["time","Saat","time"],["kg","Çəki (kq)","decimal"],["laser","Lazer kəsim ad","text"],["laserMat","Lazer kəsimin materialı","text"],["tops","Üst bəzək (vergüllə)","text"],["number","Rəqəm","text"],["note","Qeyd","text"]];
-let ckF = "act", ckQ = "", ckEd = null;
+const CK_ED = [["name","Müştərinin adı","text"],["phone","Telefon","tel"],["address","Çatdırılma ünvanı","text"],["date","Tarix","date"],["time","Saat","time"],["kg","Çəki (kq)","decimal"],["laser","Lazer kəsim ad","text"],["laserMat","Lazer kəsimin materialı","text"],["tops","Üst bəzək (vergüllə)","text"],["text","Tortun üstündəki yazı","text"],["number","Rəqəm","text"],["note","Qeyd","text"]];
+let ckF = "new", ckQ = "", ckEd = null;
 const cakeList = () => (S.cakes||[]).filter(c=>c && c.site && !c.deleted);
 const ckE = c => Object.assign({}, c.site, c.ed||{});          // razılaşdırılmış (effektiv) məlumat
 const ckAgreed = c => ["ok","work","ready"].includes(c.status);
 const ckSeeCust = () => role==="Xüsusi tort" || adminView();
+// 050… və 50… nömrələri WhatsApp linkində ölkə kodu ilə olmalıdır
+const ckWa = v => { const n = String(v||"").replace(/\D/g,"").replace(/^00/,""); return n.length===10 && n[0]==="0" ? "994"+n.slice(1) : n.length===9 ? "994"+n : n; };
 const ckDep = c => c.beh!=null && c.beh!=="" ? num(c.beh) : (num(c.site.deposit)||0);
 const ckPrice = c => c.price!=null && c.price!=="" ? num(c.price) : (c.site.sure ? num(c.site.total) : 0);
 const ckDay = d => { const n = daysTo(d); return n===0 ? "Bu gün" : n===1 ? "Sabah" : n===-1 ? "Dünən" : n<0 ? Math.abs(n)+" gün keçib" : n+" gün sonra"; };
@@ -3490,24 +3493,24 @@ function ckCard(c){
   const changed = Object.keys(ed).map(k=>{ const f = CK_ED.find(x=>x[0]===k); return f ? '<li><b>'+esc(f[1])+':</b> '+esc(edv(k)||"—")+' <span class="meta">(saytda: '+esc(k==="tops"?ckTops(o.tops).join(", "):(o[k]??"")||"—")+')</span></li>' : ""; }).join("");
   return '<div class="card ck'+(late?' late':'')+'"><div class="ckrow"><b>🎂 #'+esc(o.no)+'</b><span class="pill '+st[2]+'">'+st[1]+'</span></div>'+
     '<div class="ckd"><b>📅 '+fmtD(s.date)+(s.time?' · '+esc(s.time):'')+'</b> <span class="pill '+(daysTo(s.date)<=1?'p-warn':'p-mute')+'">'+ckDay(s.date)+'</span>'+(s.delivery?' · 🚚 Çatdırılma':' · 🏪 Özü götürəcək')+'</div>'+
-    (c.status==="new" && cust ? '<div class="hint">Müştəri ilə WhatsApp-da razılaşın, lazım olsa “✏️ Düzəliş et” ilə dəyişin, sonra “✓ Razılaşdırıldı” basın — Satınalma yalnız onda görəcək.</div>' : '')+
+    (c.status==="new" && cust ? '<div class="hint">Müştəriyə zəng edin və ya WhatsApp-da yazın. Səhv varsa, “✏️ Düzəliş et” ilə düzəldin. Tam razılaşandan sonra “✓ OK · təsdiq olundu” basın: sifariş “Təsdiq olunanlar”a keçəcək və Satınalma yalnız onda görəcək.</div>' : '')+
     (o.photo ? '<a href="'+esc(o.photo)+'" target="_blank" rel="noopener"><img class="ckimg" src="'+esc(o.photo)+'" alt="Müştərinin şəkli" loading="lazy"></a>' : '')+
     (changed ? '<div class="cked"><b>✏️ Razılaşdırılmış dəyişikliklər</b><ul class="ckw">'+changed+'</ul></div>' : '')+
     '<div class="meta">'+(changed?'Saytdan gələn ilk sifariş:':'Sifariş:')+'</div><ul class="ckw">'+(o.what||[]).map(l=>'<li>'+esc(l)+'</li>').join("")+'</ul>'+
     (s.note ? '<div class="ckn">📝 '+esc(s.note)+'</div>' : '')+
     (o.link ? '<a class="sm linkb" href="'+esc(o.link)+'" target="_blank" rel="noopener">🧊 3D dizaynı aç</a>' : '')+
-    (needs.length ? '<div class="meta">Satınalma'+(ckAgreed(c)?'':' (razılaşmadan sonra görəcək)')+': '+needs.map(([k,l])=>(c.buy&&c.buy[k]?'✅ ':'⏳ ')+esc(l)).join(" · ")+'</div>' : '')+
-    (cust ? (ckEd===String(c.id) ? '<div class="ckform">'+CK_ED.map(([k,l,ty])=>'<label>'+esc(l)+'<input id="cke-'+k+'-'+c.id+'" '+(ty==="date"?'type="date"':ty==="time"?'type="time"':ty==="decimal"?'inputmode="decimal"':'')+' value="'+esc(edv(k))+'"></label>').join("")+
+    (needs.length ? '<div class="meta">Satınalma'+(ckAgreed(c)?'':' (təsdiqdən sonra görəcək)')+': '+needs.map(([k,l])=>(c.buy&&c.buy[k]?'✅ ':'⏳ ')+esc(l)).join(" · ")+'</div>' : '')+
+    (cust ? (ckEd===String(c.id) ? '<div class="ckform">'+CK_ED.map(([k,l,ty])=>'<label>'+esc(l)+'<input id="cke-'+k+'-'+c.id+'" '+(ty==="date"?'type="date"':ty==="time"?'type="time"':ty==="decimal"?'inputmode="decimal"':ty==="tel"?'type="tel"':'')+' value="'+esc(edv(k))+'"></label>').join("")+
           '<div class="row wrap"><button class="okb" data-ckedsave="'+c.id+'">💾 Düzəlişi yadda saxla</button><button class="sm" data-cked="'+c.id+'">Bağla</button></div></div>'
         : (c.status!=="done" && c.status!=="cancel" ? '<button class="sm" data-cked="'+c.id+'">✏️ Düzəliş et</button>' : ''))+
-      '<div class="ckc">👤 <b>'+esc(o.name||"")+'</b> · <a href="tel:'+esc(String(o.phone||"").replace(/[^+\d]/g,""))+'">'+esc(o.phone||"")+'</a>'+
-        (o.phone ? ' · <a href="https://wa.me/'+esc(String(o.phone).replace(/\D/g,""))+'" target="_blank" rel="noopener">WhatsApp</a>' : '')+
+      '<div class="ckc">👤 <b>'+esc(s.name||"")+'</b> · <a href="tel:'+esc(String(s.phone||"").replace(/[^+\d]/g,""))+'">📞 '+esc(s.phone||"")+'</a>'+
+        (s.phone ? ' · <a href="https://wa.me/'+esc(ckWa(s.phone))+'" target="_blank" rel="noopener">WhatsApp</a>' : '')+
         (s.delivery && s.address ? '<div>📍 '+esc(s.address)+'</div>' : '')+'</div>'+
       '<div class="row wrap ckm"><label>Yekun qiymət <input id="ckp-'+c.id+'" inputmode="decimal" value="'+(c.price!=null&&c.price!==""?esc(c.price):"")+'" placeholder="'+(o.total?fmtN(o.total)+(o.sure?"":" (təxmini)"):"")+'"></label>'+
         '<label>Beh <input id="ckb-'+c.id+'" inputmode="decimal" value="'+(c.beh!=null&&c.beh!==""?esc(c.beh):(o.deposit?esc(o.deposit):""))+'" placeholder="0"></label>'+
         '<span class="meta">Qalıq: <b>'+(price ? fmtN(Math.max(0, +(price-dep).toFixed(2)))+' ₼' : '—')+'</b></span></div>'+
       '<input id="ckm-'+c.id+'" value="'+esc(c.memo||"")+'" placeholder="Öz qeydiniz (müştəri görmür)"><button class="sm" data-cksave="'+c.id+'">💾 Yadda saxla</button>'+
-      '<div class="row wrap">'+(nxt ? '<button class="okb" data-ckst="'+c.id+'|'+nxt+'">'+(nxt==="ok"?'✓ Razılaşdırıldı':'→ '+ckSt(nxt)[1])+'</button>' : '')+
+      '<div class="row wrap">'+(nxt ? '<button class="okb" data-ckst="'+c.id+'|'+nxt+'">'+(nxt==="ok"?'✓ OK · təsdiq olundu':'→ '+ckSt(nxt)[1])+'</button>' : '')+
         (c.status!=="cancel" && c.status!=="done" ? '<button class="sm badb" data-ckst="'+c.id+'|cancel">Ləğv et</button>' : '')+
         (c.status==="cancel" || c.status==="done" ? '<button class="sm" data-ckst="'+c.id+'|ok">↺ Geri aç</button>' : '')+'</div>'
       : '')+
@@ -3515,16 +3518,16 @@ function ckCard(c){
 }
 function vCake(){
   const all = cakeList(), act = all.filter(c=>c.status!=="done" && c.status!=="cancel"), dt = c => ckE(c).date;
-  const F = { act:["Aktiv", act], new:["Razılaşdırılır", all.filter(c=>(c.status||"new")==="new")], today:["Bu gün", act.filter(c=>dt(c)===today())], tom:["Sabah", act.filter(c=>dt(c)===plusDays(1))], done:["Təhvil / ləğv", all.filter(c=>c.status==="done"||c.status==="cancel")] };
+  const F = { new:["Yeni", all.filter(c=>(c.status||"new")==="new")], ok:["✓ Təsdiq olunanlar", all.filter(ckAgreed)], today:["Bu gün", act.filter(c=>dt(c)===today())], tom:["Sabah", act.filter(c=>dt(c)===plusDays(1))], done:["Təhvil / ləğv", all.filter(c=>c.status==="done"||c.status==="cancel")] };
   const q = ckQ.trim().toLowerCase();
-  let list = F[ckF] ? F[ckF][1] : act;
+  let list = F[ckF] ? F[ckF][1] : F.new[1];
   if (q) list = all.filter(c=>{ const s = ckE(c); return [s.no,s.name,s.phone,s.laser,(s.what||[]).join(" ")].join(" ").toLowerCase().includes(q); });
   const key = c => String(ckE(c).date)+(ckE(c).time||"");
   list = list.slice().sort((a,b)=>ckF==="done" ? key(b).localeCompare(key(a)) : key(a).localeCompare(key(b)));
   return '<h2>🎂 Xüsusi tort sifarişləri</h2>'+
     '<div class="chips">'+Object.entries(F).map(([k,[l,a]])=>'<button class="ic'+(ckF===k?' on':'')+'" data-ckf="'+k+'">'+l+' <b>'+a.length+'</b></button>').join("")+'</div>'+
     '<input id="ckQ" type="search" placeholder="🔍 № , ad, nömrə, lazer adı" value="'+esc(ckQ)+'">'+
-    (list.length ? list.map(ckCard).join("") : '<div class="empty">'+(all.length ? 'Bu siyahıda sifariş yoxdur' : 'Hələ saytdan sifariş gəlməyib. Müştəri saytda “WhatsApp ilə sifariş et” basanda sifariş burada avtomatik görünəcək.')+'</div>');
+    (list.length ? list.map(ckCard).join("") : '<div class="empty">'+(all.length ? 'Bu siyahıda sifariş yoxdur' : 'Hələ saytdan sifariş gəlməyib. Müştəri saytda tort sifarişi verəndə burada, “Yeni” siyahısında avtomatik görünəcək.')+'</div>');
 }
 // Satınalma / Anbar: yalnız razılaşdırılmış tortlar, tarix üzrə — nə lazımdır (müştəri məlumatı yoxdur)
 function vCakeBuy(){

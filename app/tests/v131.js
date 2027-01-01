@@ -22,7 +22,7 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   const b1 = await p.evaluate(()=>{ const t = document.querySelector('#main').innerText; return { shown:t.includes("#1001"), leyla:t.includes("“Leyla”"), nigar:t.includes("“Nigar”"), mak:t.includes("Makaron"), badam:t.includes("Badam"), day:t.includes(fmtD(plusDays(3))) }; });
   await p.click('[data-ckbuy="1001|laser"]'); await p.waitForTimeout(100);
   // razılaşmadan sonra yenə dəyişir: ad Aysel → laser yenidən ⏳ + "dəyişdi"
-  await p.evaluate(()=>{ role="Xüsusi tort"; tab="cake"; render(); });
+  await p.evaluate(()=>{ role="Xüsusi tort"; tab="cake"; ckF="ok"; render(); });
   await p.click('[data-cked="1001"]'); await p.fill('#cke-laser-1001','Aysel'); await p.click('[data-ckedsave="1001"]'); await p.waitForTimeout(150);
   await p.evaluate(()=>{ role="Satınalma"; tab="cakebuy"; render(); });
   const b2 = await p.evaluate(()=>({ bought:!!(S.cakes[0].buy||{}).laser, chg:document.querySelector('#main').innerText.includes("dəyişdi"), aysel:document.querySelector('#main').innerText.includes("Aysel"), top:!!(S.cakes[0].buy||{})["top-Çiyələk"] }));
