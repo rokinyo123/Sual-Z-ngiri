@@ -328,3 +328,8 @@ Navy design: splash `#spl` (inline in `<body>`, auto-hides after 2.3s), login `n
 ## v135 — Satınalma firma seçmir
 - Owner: "Satınalma seçim etməsin, hansı şirkətə gedir bölməsi olmasın". The accept box (`acceptBox`) now only lists "Hansı firmadan nə gələcək": firm heading + items, read-only. No per-item `data-dest` select, no "yadda saxla" checkbox; OK is never disabled. Items without a firm show under "Firma yazılmayıb" and are accepted as they are (`acceptOrder` no longer blocks; `o.supplier` skips empty names).
 - The firm comes from the Excel header the warehouse pastes (v134) or the catalog. Moving an item to another firm after acceptance (`moveItem`) is unchanged.
+
+## v136 — Satınalma: yalnız mallar + "OK — gördüm"; kataloq Satınalmada yoxdur
+- Owner: when Anbar/İnqilab send an order, Satınalma just presses OK so the warehouse knows it was seen; no firm heading, no "Firma yazılmayıb", no split by firm; the Kataloq/firms section not for Satınalma.
+- `acceptBox` = item list + note + "✓ OK — gördüm". `acceptOrder` unchanged inside (items keep any firm they had), notification: "✓ Satınalma #N sifarişini gördü".
+- `catalog` removed from Satınalma's tabs (Admin keeps it). Order form hint and send toast no longer mention firms.
