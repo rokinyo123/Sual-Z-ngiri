@@ -7,7 +7,8 @@ const HELPER = eval('(' + fs.readFileSync(path.join(__dirname,'helper.txt'),'utf
   await p.goto('http://127.0.0.1:8799/app/index.html'); await p.evaluate(()=>{localStorage.clear();localStorage.setItem("almond-theme","light");}); await p.reload(); await p.waitForTimeout(2700);
   await p.evaluate(HELPER);
   const r = {};
-  r.tabs = await p.evaluate(()=>{ V.reset(); role="Satınalma"; tab="home"; render(); return tabsFor("Satınalma").map(t=>t[0]); });
+  r.tabs = await p.evaluate(()=>{ V.reset(); role="Admin"; tab="home"; render(); return tabsFor("Satınalma").map(t=>t[0]); });   // v136: Kataloq yalnız Admində
+  if (r.tabs.includes("catalog")) errs.push("Satınalmada kataloq olmamalıdır");
   await p.evaluate(()=>{ tab="catalog"; render(); });
   await p.fill('#fN','Yeni Firma MMC'); await p.click('#fAdd'); await p.waitForTimeout(200);
   await p.fill('#pN','Test məhsulu'); await p.selectOption('#pF','Yeni Firma MMC'); await p.click('#pAdd'); await p.waitForTimeout(200);

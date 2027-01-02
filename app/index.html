@@ -1539,7 +1539,7 @@ function tabsFor(r){
   const BY = {
     "Anbar":           ["home","new","orders","ret","wk","ledger","xam","days","qa","cakebuy"],
     "Anbar (İnqilab)": ["home","new","orders","ret","wk","ledger","xam","days","qa"],
-    "Satınalma":       ["home","buy","cakebuy","new","ret","wk","qa","orders","ledger","xam","days","prob","catalog"],
+    "Satınalma":       ["home","buy","cakebuy","new","ret","wk","qa","orders","ledger","xam","days","prob"],   // v136: Kataloq Satınalmada yoxdur
     "Xüsusi tort":     ["cake","cakebuy","new","orders"],
     "Keyfiyyət":       ["home","qc","new","qa","orders","wk","days"],
     "Texnoloq":        ["home","xam","new","orders","wk","days"],
@@ -2745,7 +2745,7 @@ function vHome(){
 function footHtml(){
   let html = '';
   const canAsk = (()=>{ try { return "Notification" in window && Notification.permission==="default"; } catch(e){ return false; } })();
-  html += '<div class="foot"><span class="meta">v135 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
+  html += '<div class="foot"><span class="meta">v136 · sınaq</span> · '+(!isStandalone()?'<button class="linkb" id="install">📲 Telefona yüklə</button> · ':"")+(canAsk?'<button class="linkb" id="notif">🔔 Bildirişləri aç</button> · ':"")+''+(ONLINE?'Siz: <b>'+esc(role)+'</b> · <button class="linkb" id="out2">🚪 Hesabdan çıxış</button> · <button class="linkb" id="tgtest">📨 Telegram sınağı</button>':'Məlumatlar bu cihazda saxlanılır · <button class="linkb" id="reset">Hamısını sıfırla</button>')+'</div>';
   return html;
 }
 // Anbar / İnqilab "Bu gün": yuxarıda 4 rəqəm, sonra yalnız indi ediləcək işlər; Keyfiyyəti gözləyənlər qısa sətir
@@ -3160,21 +3160,12 @@ const destOpts = sel => '<option value="">— seçin —</option><optgroup label
   '<optgroup label="Firmalar">'+S.firms.map(f=>'<option'+(sel===f?" selected":"")+'>'+esc(f)+'</option>').join("")+'</optgroup>'+(sel && !isDriver(sel) && !S.firms.includes(sel)?'<option selected>'+esc(sel)+'</option>':"");
 const etaDraft = {};   // Satınalmanın seçdiyi günlər (səhifə yenilənəndə itməsin)
 const remember = {};
-function acceptBox(o){
-  const G = firmGroups(o);   // v135: Satınalma firma seçmir — firma Anbarın Excelindən / kataloqdan gəlir
+function acceptBox(o){   // v136: Satınalma firma görmür/seçmir — yalnız mallar və OK ("gördüm")
   const needBox = o.needAt ? '<div class="'+(needLate(o)?"stk":"spn")+'">📅 '+esc(o.reqFrom||o.from||"")+' üçün lazımdır: <b>'+needTxt(o)+'</b> — gəliş günü budur, malı bu günə qədər təmin edin</div>' : "";
-  const body = G.map(g=>{
-    const key = o.id+"|"+g.firm;
-    const dateIn = true ? '' : '<label class="qby"><span>📅 Gəliş günü</span><input type="date" data-eta="'+esc(key)+'" value="'+(etaDraft[key]||etaDraft[o.id+"|*"]||o.eta||(o.needAt && o.needAt.slice(0,10)>=today() ? o.needAt.slice(0,10) : isDriver(g.firm)?today():plusDays(1)))+'" min="'+today()+'"'+(o.needAt?' max="'+o.needAt.slice(0,10)+'"':"")+' aria-label="Gəliş günü"></label>';
-    const head = !g.firm ? '<div class="pn"><b>Firma yazılmayıb</b><span class="meta">'+g.idx.length+' mal</span></div>'+dateIn
-      : '<div class="pn"><b>'+(isDriver(g.firm)?"🚚 ":"")+esc(g.firm)+'</b><span class="meta">'+g.idx.length+' mal</span></div>'+dateIn;
-    return '<div class="fgrp">'+head+g.idx.map(k=>{ const i = o.items[k];
-      return '<div class="rrow"><span class="nm">'+esc(pname(i.pid))+'</span><span class="meta mono">'+esc(i.qty)+'</span></div>'; }).join("")+'</div>';
-  }).join("");
-  const allDate = false ? '<label class="qby"><span>📅 Hamısı üçün eyni gün</span><input type="date" data-etaall="'+o.id+'" value="'+esc(etaDraft[o.id+"|*"]||"")+'" min="'+today()+'"></label>' : "";
-  return '<div class="box">'+needBox+ansBox(o)+'<div class="lbl">Hansı firmadan nə gələcək</div>'+allDate+(needDay(o)?'<div class="hint">Gəliş günü — sifarişi verənin yazdığı gün.</div>':'')+body+
+  const list = '<div class="fgrp">'+o.items.map(i=>'<div class="rrow"><span class="nm">'+esc(pname(i.pid))+'</span><span class="meta mono">'+esc(i.qty)+'</span></div>').join("")+'</div>';
+  return '<div class="box">'+needBox+ansBox(o)+'<div class="lbl">Mallar · '+o.items.length+'</div>'+list+
     '<input id="spn-'+o.id+'" placeholder="Qeyd (məs. qabartma tozu yenidir, yoxlayın)">'+whoChips("a"+o.id,[o.wh],o)+
-    '<button class="pri big" data-act="accept" data-id="'+o.id+'"'+'>'+"✓ OK · "+(G.length>1?G.length+" firma · bir sifariş":"Anbar gözləsin")+'</button></div>';
+    '<button class="pri big" data-act="accept" data-id="'+o.id+'">✓ OK — gördüm</button></div>';
 }
 function acceptOrder(o){
   const G = firmGroups(o), parts = [];
@@ -3195,9 +3186,9 @@ function acceptOrder(o){
   addLog(o, "Satınalma OK verdi", parts.map(pt=>pt.sup+(pt.eta?" · "+fmtD(pt.eta):"")+" · "+pt.items.length+" mal").join(" | ")+(note?" · "+note:""));
   const list = parts.map(pt=>({ eta:pt.eta, supplier:pt.sup }));
   if (note && to.length){ o.noteTo = to; notify(to, "note", "#"+o.id+" · Satınalma: "+note, (o.eta?"Gəliş "+fmtD(o.eta)+" · ":"")+"mal gələndə baxın", [], o.id); }
-  notify([o.wh,o.from].filter(r=>!to.includes(r)||!note), "ok", "Satınalma #"+o.id+" sifarişini təsdiqlədi", list.map(x=>(x.eta?fmtD(x.eta)+" · ":"")+(x.supplier||"Firmasız")).join(" | ")+(note?" · “"+note+"”":""), [], o.id);
+  notify([o.wh,o.from].filter(r=>!to.includes(r)||!note), "ok", "✓ Satınalma #"+o.id+" sifarişini gördü", (o.eta?"Gəliş "+fmtD(o.eta):"")+(note?(o.eta?" · ":"")+"“"+note+"”":""), [], o.id);   // v136
   save(); render();
-  toast(list.length>1 ? "Bir sifariş · "+list.length+" firma · "+o.wh+" gözləyir" : o.wh+" gözləyir"+(list[0].eta?" · "+fmtD(list[0].eta):""));
+  toast("OK · "+o.wh+" bildi ki, gördünüz");
 }
 // Mal gəlməmiş, başqa firmaya/sürücüyə keçir: həmin firmanın eyni gün gələn sifarişinə qoşulur və ya yeni hissə açılır
 function moveItem(key){
@@ -4300,7 +4291,7 @@ function vNew(){
     (pickWh(role) ? '<div class="row"><span class="hint" style="white-space:nowrap">Hara gəlsin:</span><select id="nWh">'+WAREHOUSES.map(w=>'<option'+(draft.wh===w?" selected":"")+'>'+w+'</option>').join("")+'</select></div>' : "")+
     (!REQ_W.includes(role) ? '<label class="qby"><span>📅 Nə vaxta lazımdır (istəyə görə) — yazsanız, mal bu günə qədər gəlməlidir</span><input type="date" id="nNeedD" min="'+today()+'" value="'+esc(String(draft.need||"").slice(0,10))+'"></label>' : "")+
     (REQ_W.includes(role) ? '<div class="row"><span class="hint" style="white-space:nowrap">Nə vaxt lazımdır:</span><input type="datetime-local" id="nNeed" min="'+dtLocal(new Date())+'" value="'+esc(draft.need||"")+'"></div>' : "")+
-    (REQ_W.includes(role) ? "" : '<div class="hint">Mallar kataloqa görə firmalara avtomatik bölünəcək. Firmanı Satınalma seçir; mal yazdığınız günə qədər gəlməlidir.</div>')+
+    (REQ_W.includes(role) ? "" : '<div class="hint">Sifariş Satınalmaya gedir; Satınalma “OK” basanda sizə xəbər gəlir. Mal yazdığınız günə qədər gəlməlidir.</div>')+
     '<div class="items-edit box"><div class="row" style="justify-content:space-between"><div class="lbl">Mallar'+(filled?' · '+filled:"")+'</div><div class="row">'+
       '<label class="btnlink">📥 Excel<input type="file" id="nXls" accept=".xlsx,.xlsm,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="fpick"></label>'+
       '<label class="btnlink">📷 Şəkil<input type="file" id="nPhoto" accept="image/*" multiple class="fpick"></label></div></div>'+
@@ -4358,9 +4349,8 @@ function sendOrder(){
   draft = newDraft();
   if (made.length>1){ tab = "home"; render(); return toast(made.length+" sifariş Satınalmaya göndərildi: "+made.map(x=>"#"+x.id).join(", ")); }
   if (tech) notify(["Anbar"], "note", "Texnoloq yeni mal sifariş etdi · #"+o.id, "Satınalma təmin edəcək; mal gələndə Keyfiyyət yoxlayacaq, Anbar qəbul edəcək, sonra Texnoloq dadına baxacaq", o.items.map(i=>pname(i.pid)+" "+i.qty), o.id);
-  const nf = o.items.filter(i=>!dest(i)).length;
   if (o.req){ tab = "home"; render(); return toast("Sifariş #"+o.id+" → "+o.wh); }
-  tab = "home"; render(); toast("Sifariş #"+o.id+" Satınalmaya göndərildi"+(nf?" · "+nf+" malın firması kataloqda yoxdur, Satınalma seçəcək":""));
+  tab = "home"; render(); toast("Sifariş #"+o.id+" Satınalmaya göndərildi");
 }
 function makeOrder(items, note, photos, files){
   const now = new Date().toISOString(), tech = role==="Texnoloq";
